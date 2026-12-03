@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bản chất hoạt động của LLM: Sinh từng Token theo Xác suất</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Thanh cuộn nhẹ cho nền sáng */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+
+        /* Thanh trượt to rõ để trình chiếu */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 22px;
+            width: 22px;
+            border-radius: 50%;
+            background: #2563eb;
+            cursor: pointer;
+            margin-top: -8px;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.4);
+            border: 2px solid #ffffff;
+            transition: transform 0.15s;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+
+        /* Hiệu ứng xuất hiện Token */
+        @keyframes tokenPop {
+            0% {
+                opacity: 0;
+                transform: translateY(10px) scale(0.85);
+            }
+            70% {
+                transform: translateY(-2px) scale(1.04);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        .token-enter {
+            animation: tokenPop 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Hiệu ứng lắc xúc xắc */
+        @keyframes diceShake {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(-18deg) scale(1.15); }
+            50% { transform: rotate(18deg) scale(1.2); }
+            75% { transform: rotate(-12deg) scale(1.15); }
+        }
+        .dice-rolling {
+            animation: diceShake 0.35s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-900 h-screen overflow-hidden flex flex-col selection:bg-blue-200 selection:text-blue-900">
+
+    <!-- Thanh tiêu đề đơn giản, chữ to rõ -->
+    <header class="bg-white border-b border-slate-200 shadow-sm shrink-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center shadow-md shadow-blue-600/20 shrink-0">
+                    <i data-lucide="cpu" class="w-6 h-6 text-white"></i>
+                </div>
+                <div class="truncate">
+                    <h1 class="font-extrabold text-lg sm:text-xl tracking-tight text-slate-900 truncate">
+                        Bản chất hoạt động của LLM (ChatGPT / Gemini)
+                    </h1>
+                    <p class="text-xs sm:text-sm text-slate-500 hidden sm:block">
+                        Mô hình không "hiểu" cả đoạn văn — nó chỉ đoán <strong>từng từ (token) tiếp theo</strong> dựa trên xác suất.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Chọn chủ đề mẫu -->
+            <div class="hidden md:flex items-center gap-2" id="prompt-selector-desktop"></div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="btn-info" class="px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-sm font-semibold flex items-center gap-2 transition border border-blue-200">
+                    <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Tóm tắt nguyên lý</span>
+                </button>
+                <button id="btn-reset" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold flex items-center gap-2 transition border border-slate-300" title="Làm lại từ đầu">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4 text-rose-600"></i>
+                    <span class="hidden sm:inline">Làm lại</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Không gian chính Full-screen -->
+    <main class="flex-1 min-h-0 max-w-7xl w-full mx-auto px-4 sm:px-6 py-3 sm:py-4 flex flex-col gap-3 sm:gap-4 overflow-hidden">
+
+        <!-- BƯỚC 1: CHUỖI VĂN BẢN ĐẦU VÀO & KẾT QUẢ SINH RA -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm shrink-0 flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <span class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-bold uppercase tracking-wide">Bước 1</span>
+                    <h2 class="text-base sm:text-lg font-bold text-slate-800">Chuỗi Token hiện tại (Đầu vào + Đã sinh)</h2>
+                    <!-- Chọn chủ đề trên màn hình nhỏ -->
+                    <div class="flex md:hidden items-center gap-1" id="prompt-selector"></div>
+                </div>
+
+                <!-- Các nút điều khiển to rõ -->
+                <div class="flex items-center gap-2">
+                    <button id="btn-step" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 font-bold text-sm flex items-center gap-2 transition border border-slate-300 shadow-xs">
+                        <i data-lucide="step-forward" class="w-4 h-4 text-blue-600"></i>
+                        <span>Sinh 1 từ</span>
+                    </button>
+
+                    <button id="btn-play" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-sm flex items-center gap-2 transition shadow-md shadow-blue-600/20">
+                        <i data-lucide="play" class="w-4 h-4 fill-current" id="play-icon"></i>
+                        <span id="play-text">Tự động chạy</span>
+                    </button>
+
+                    <!-- Tốc độ -->
+                    <div class="hidden sm:flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200">
+                        <button data-speed="1500" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-900 transition">Chậm</button>
+                        <button data-speed="900" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-blue-600 shadow-xs transition">Vừa</button>
+                        <button data-speed="400" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-900 transition">Nhanh</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Khung chứa các thẻ Token to rõ -->
+            <div id="context-window" class="min-h-[68px] max-h-[105px] overflow-y-auto bg-slate-50 border-2 border-slate-200 rounded-xl px-4 py-3 flex flex-wrap items-center gap-2 content-start">
+                <!-- Các thẻ token được render tại đây -->
+            </div>
+
+            <!-- Dòng trạng thái & Câu hoàn chỉnh -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-0.5">
+                <div id="status-message" class="text-sm text-slate-600 flex items-center gap-2 font-medium truncate">
+                    <i data-lucide="info" class="w-4 h-4 text-blue-600 shrink-0"></i>
+                    <span class="truncate">Nhấn <strong>"Sinh 1 từ"</strong> hoặc <strong>"Tự động chạy"</strong> để xem LLM chọn từ tiếp theo.</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0 bg-blue-50/70 border border-blue-200 rounded-xl px-3 py-1.5 max-w-full sm:max-w-lg">
+                    <span class="text-xs uppercase tracking-wider text-blue-700 font-bold shrink-0">Văn bản:</span>
+                    <p id="plain-text-output" class="text-sm text-slate-900 font-semibold truncate"></p>
+                    <button id="btn-copy" class="text-slate-500 hover:text-blue-600 transition shrink-0 ml-1" title="Sao chép văn bản">
+                        <i data-lucide="copy" class="w-4 h-4" id="copy-icon"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- BƯỚC 2 & 3: BẢNG XÁC SUẤT & ĐIỀU CHỈNH ĐỘ SÁNG TẠO -->
+        <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 overflow-hidden">
+
+            <!-- Cột trái (8 phần): Bảng xác suất dự đoán từ tiếp theo -->
+            <section class="lg:col-span-8 min-h-0 bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col justify-between overflow-hidden">
+                <div class="flex items-center justify-between gap-2 mb-3 shrink-0">
+                    <div class="flex items-center gap-2.5">
+                        <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold uppercase tracking-wide">Bước 2</span>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-800">
+                            Xác suất các từ ứng viên tiếp theo
+                        </h2>
+                    </div>
+
+                    <!-- Trạng thái gieo xúc xắc -->
+                    <div id="sampler-badge" class="flex items-center gap-2 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl">
+                        <i data-lucide="dices" id="dice-icon" class="w-5 h-5 text-amber-600"></i>
+                        <span class="text-xs sm:text-sm font-bold text-amber-900" id="sampler-status">Chờ gieo xúc xắc...</span>
+                    </div>
+                </div>
+
+                <!-- Danh sách thanh xác suất to rõ -->
+                <div id="probability-bars" class="flex-1 min-h-0 flex flex-col justify-center gap-2 overflow-y-auto pr-1">
+                    <!-- Thanh xác suất render động -->
+                </div>
+
+                <!-- Thanh phổ xác suất 0% -> 100% (Minh họa bốc thăm có trọng số) -->
+                <div class="mt-3 pt-3 border-t border-slate-200 shrink-0">
+                    <div class="flex items-center justify-between text-xs sm:text-sm mb-1.5">
+                        <span class="font-bold text-slate-700 flex items-center gap-1.5">
+                            <i data-lucide="target" class="w-4 h-4 text-blue-600"></i>
+                            Vòng quay xác suất (0% &rarr; 100%) — Từ nào chiếm diện tích lớn dễ trúng hơn
+                        </span>
+                        <span id="roll-readout" class="font-mono font-bold text-amber-600">Kết quả: --</span>
+                    </div>
+                    <div class="relative h-7 w-full bg-slate-200 rounded-lg overflow-hidden border border-slate-300 flex" id="roulette-bar">
+                        <!-- Các đoạn màu theo tỉ lệ % -->
+                    </div>
+                    <!-- Kim chỉ kết quả -->
+                    <div class="relative w-full h-3">
+                        <div id="roulette-needle" class="absolute top-0.5 -translate-x-1/2 transition-all duration-300 opacity-0 flex flex-col items-center" style="left: 0%;">
+                            <div class="w-0 h-0 border-l-[7px] border-l-transparent border-r-[7px] border-r-transparent border-b-[9px] border-b-rose-600"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Cột phải (4 phần): Điều chỉnh Temperature đơn giản -->
+            <section class="lg:col-span-4 min-h-0 bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-3 overflow-y-auto">
+                <div class="flex flex-col gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold uppercase tracking-wide">Thử nghiệm</span>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-800">Độ sáng tạo (Temperature)</h2>
+                    </div>
+
+                    <!-- Thanh trượt Temperature -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <label for="slider-temp" class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                                <i data-lucide="flame" class="w-4 h-4 text-orange-500"></i>
+                                Mức Temperature
+                            </label>
+                            <span id="val-temp" class="font-mono text-base font-extrabold text-blue-700 bg-blue-100 px-2.5 py-0.5 rounded-lg border border-blue-200">0.7</span>
+                        </div>
+                        <input type="range" id="slider-temp" min="0.0" max="2.0" step="0.1" value="0.7" class="w-full my-2">
+                        <div class="flex justify-between text-xs text-slate-500 font-semibold">
+                            <span>0.0 (An toàn)</span>
+                            <span>0.7 (Cân bằng)</span>
+                            <span>2.0 (Ngẫu hứng)</span>
+                        </div>
+                        <p id="desc-temp" class="text-xs sm:text-sm text-slate-600 mt-3 leading-relaxed bg-white p-2.5 rounded-lg border border-slate-200">
+                            <strong class="text-slate-900">Cân bằng:</strong> Ưu tiên từ hợp lý nhất nhưng vẫn thỉnh thoảng chọn từ mới mẻ.
+                        </p>
+                    </div>
+
+                    <!-- Bộ lọc Top-K rút gọn -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <label for="slider-topk" class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                                <i data-lucide="filter" class="w-4 h-4 text-emerald-600"></i>
+                                Giới hạn ứng viên (Top-K)
+                            </label>
+                            <span id="val-topk" class="font-mono text-base font-extrabold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-lg border border-emerald-200">5</span>
+                        </div>
+                        <input type="range" id="slider-topk" min="1" max="5" step="1" value="5" class="w-full my-2">
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+                            Chỉ giữ lại <strong id="topk-inline" class="text-emerald-700">5</strong> từ có xác suất cao nhất để bốc thăm.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Ghi nhớ cốt lõi cho sinh viên -->
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs sm:text-sm text-amber-950 leading-relaxed flex gap-2.5 shrink-0">
+                    <i data-lucide="sparkles" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+                    <div>
+                        <strong>Điểm mấu chốt:</strong> Từ vừa chọn xong sẽ được nối vào cuối câu, sau đó mô hình lặp lại quá trình đoán từ tiếp theo!
+                    </div>
+                </div>
+            </section>
+        </div>
+
+    </main>
+
+    <!-- Hộp thoại giải thích ngắn gọn cho sinh viên -->
+    <div id="info-modal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white border border-slate-200 rounded-2xl max-w-xl w-full p-6 shadow-2xl relative">
+            <button id="btn-close-modal" class="absolute top-4 right-4 p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <h3 class="text-xl font-extrabold text-slate-900 mb-4 flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center">
+                    <i data-lucide="brain-circuit" class="w-5 h-5"></i>
+                </span>
+                3 Ý chính về cách LLM hoạt động
+            </h3>
+
+            <div class="space-y-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <h4 class="font-bold text-slate-900 mb-1">1. Sinh từng Token một (Autoregressive)</h4>
+                    <p class="text-sm text-slate-600">
+                        ChatGPT hay Gemini không suy nghĩ sẵn cả câu trả lời. Chúng tính toán xác suất và nhả ra <strong>từng mảnh từ (token)</strong> một, nối đuôi nhau cho đến khi gặp dấu kết thúc.
+                    </p>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <h4 class="font-bold text-slate-900 mb-1">2. Bản chất là "Bốc thăm theo xác suất"</h4>
+                    <p class="text-sm text-slate-600">
+                        Từ nào xuất hiện nhiều trong dữ liệu huấn luyện với ngữ cảnh đó sẽ có tỉ lệ % cao hơn. Mô hình gieo xúc xắc ngẫu nhiên theo tỉ lệ này nên cùng một câu hỏi có thể cho ra câu trả lời khác nhau.
+                    </p>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <h4 class="font-bold text-slate-900 mb-1">3. Temperature điều chỉnh độ "liều"</h4>
+                    <p class="text-sm text-slate-600">
+                        <strong>Temperature = 0:</strong> Luôn chọn từ % cao nhất (chính xác nhưng lặp lại).<br>
+                        <strong>Temperature cao:</strong> Chia đều cơ hội cho các từ % thấp (sáng tạo hơn nhưng dễ "bịa" thông tin).
+                    </p>
+                </div>
+            </div>
+
+            <div class="mt-5 flex justify-end">
+                <button id="btn-got-it" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition">
+                    Đã hiểu, quay lại Demo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Mô phỏng trực quan bản chất sinh Token của LLM dành cho giảng dạy
+         */
+
+        // Dữ liệu kịch bản tiếng Việt dễ hiểu, trực quan cho sinh viên
+        const SCENARIOS = {
+            ai: {
+                id: 'ai',
+                label: 'Ví dụ 1: Trí tuệ nhân tạo',
+                promptTokens: [
+                    { text: 'Trí' },
+                    { text: ' tuệ' },
+                    { text: ' nhân' },
+                    { text: ' tạo' },
+                    { text: ' đang' },
+                    { text: ' giúp' },
+                    { text: ' con' },
+                    { text: ' người' }
+                ],
+                transitions: {
+                    'START': [
+                        { token: ' làm', logit: 4.9 },
+                        { token: ' học', logit: 4.3 },
+                        { token: ' sáng', logit: 3.6 },
+                        { token: ' tiết', logit: 2.8 },
+                        { token: ' khám', logit: 2.0 }
+                    ],
+                    ' làm': [
+                        { token: ' việc', logit: 5.2 },
+                        { token: ' chủ', logit: 3.8 },
+                        { token: ' thay', logit: 2.9 },
+                        { token: ' giàu', logit: 2.1 },
+                        { token: ' thơ', logit: 1.4 }
+                    ],
+                    ' học': [
+                        { token: ' tập', logit: 5.1 },
+                        { token: ' ngoại', logit: 4.1 },
+                        { token: ' lập', logit: 3.5 },
+                        { token: ' nhanh', logit: 2.8 },
+                        { token: ' hỏi', logit: 2.2 }
+                    ],
+                    ' sáng': [
+                        { token: ' tạo', logit: 5.5 },
+                        { token: ' chế', logit: 3.6 },
+                        { token: ' tác', logit: 3.1 },
+                        { token: ' suốt', logit: 2.2 },
+                        { token: ' mắt', logit: 1.1 }
+                    ],
+                    ' tiết': [
+                        { token: ' kiệm', logit: 5.6 },
+                        { token: ' lộ', logit: 2.5 },
+                        { token: ' chế', logit: 1.9 },
+                        { token: ' tấu', logit: 1.2 },
+                        { token: ' mục', logit: 0.9 }
+                    ],
+                    ' khám': [
+                        { token: ' phá', logit: 5.4 },
+                        { token: ' bệnh', logit: 4.2 },
+                        { token: ' xét', logit: 2.7 },
+                        { token: ' nghiệm', logit: 2.0 },
+                        { token: ' điền', logit: 1.1 }
+                    ],
+                    'STEP_2': [
+                        { token: ' hiệu', logit: 4.8 },
+                        { token: ' nhanh', logit: 4.4 },
+                        { token: ' thông', logit: 3.7 },
+                        { token: ' dễ', logit: 3.1 },
+                        { token: ' sáng', logit: 2.2 }
+                    ],
+                    'STEP_3': [
+                        { token: ' quả', logit: 5.1 },
+                        { token: ' chóng', logit: 4.5 },
+                        { token: ' minh', logit: 4.0 },
+                        { token: ' dàng', logit: 3.4 },
+                        { token: ' tạo', logit: 2.6 }
+                    ],
+                    'STEP_4': [
+                        { token: ' hơn', logit: 5.3 },
+                        { token: ' mỗi', logit: 4.0 },
+                        { token: ' trong', logit: 3.5 },
+                        { token: ' vượt', logit: 2.5 },
+                        { token: '.', logit: 3.2 }
+                    ],
+                    'END': [
+                        { token: '.', logit: 5.5 },
+                        { token: '!', logit: 3.3 },
+                        { token: ' nữa', logit: 2.4 },
+                        { token: ' đấy', logit: 1.8 },
+                        { token: ' mãi', logit: 1.2 }
+                    ]
+                }
+            },
+            weather: {
+                id: 'weather',
+                label: 'Ví dụ 2: Đời sống',
+                promptTokens: [
+                    { text: 'Hôm' },
+                    { text: ' nay' },
+                    { text: ' trời' },
+                    { text: ' Sài' },
+                    { text: ' Gòn' },
+                    { text: ' nắng' },
+                    { text: ' đẹp' },
+                    { text: ',' }
+                ],
+                transitions: {
+                    'START': [
+                        { token: ' chúng', logit: 4.8 },
+                        { token: ' mình', logit: 4.2 },
+                        { token: ' gió', logit: 3.6 },
+                        { token: ' rất', logit: 2.9 },
+                        { token: ' cà', logit: 2.1 }
+                    ],
+                    ' chúng': [
+                        { token: ' ta', logit: 5.3 },
+                        { token: ' mình', logit: 4.4 },
+                        { token: ' tôi', logit: 3.5 },
+                        { token: ' bạn', logit: 2.4 },
+                        { token: ' nó', logit: 1.5 }
+                    ],
+                    ' mình': [
+                        { token: ' cùng', logit: 5.0 },
+                        { token: ' đi', logit: 4.5 },
+                        { token: ' nên', logit: 3.7 },
+                        { token: ' ra', logit: 2.8 },
+                        { token: ' ghé', logit: 2.0 }
+                    ],
+                    ' gió': [
+                        { token: ' thổi', logit: 5.1 },
+                        { token: ' mát', logit: 4.6 },
+                        { token: ' nhẹ', logit: 3.9 },
+                        { token: ' lộng', logit: 2.7 },
+                        { token: ' bay', logit: 1.8 }
+                    ],
+                    ' rất': [
+                        { token: ' thích', logit: 5.2 },
+                        { token: ' hợp', logit: 4.5 },
+                        { token: ' đẹp', logit: 3.6 },
+                        { token: ' mát', logit: 2.9 },
+                        { token: ' vui', logit: 2.1 }
+                    ],
+                    ' cà': [
+                        { token: ' phê', logit: 5.8 },
+                        { token: ' pháo', logit: 2.2 },
+                        { token: ' rem', logit: 1.6 },
+                        { token: ' ri', logit: 1.2 },
+                        { token: ' chua', logit: 0.9 }
+                    ],
+                    'STEP_2': [
+                        { token: ' đi', logit: 5.0 },
+                        { token: ' uống', logit: 4.3 },
+                        { token: ' dạo', logit: 3.8 },
+                        { token: ' chụp', logit: 2.9 },
+                        { token: ' ngắm', logit: 2.2 }
+                    ],
+                    'STEP_3': [
+                        { token: ' cà', logit: 4.9 },
+                        { token: ' chơi', logit: 4.4 },
+                        { token: ' phố', logit: 3.9 },
+                        { token: ' ảnh', logit: 3.1 },
+                        { token: ' cảnh', logit: 2.4 }
+                    ],
+                    'STEP_4': [
+                        { token: ' phê', logit: 5.2 },
+                        { token: ' nhé', logit: 4.5 },
+                        { token: ' thôi', logit: 3.8 },
+                        { token: ' nào', logit: 3.1 },
+                        { token: '.', logit: 3.4 }
+                    ],
+                    'END': [
+                        { token: '.', logit: 5.5 },
+                        { token: '!', logit: 3.8 },
+                        { token: ' nhé', logit: 2.7 },
+                        { token: ' nha', logit: 2.1 },
+                        { token: ' nào', logit: 1.5 }
+                    ]
+                }
+            }
+        };
+
+        // Bảng màu tươi sáng, độ tương phản cao cho trình chiếu
+        const BAR_COLORS = [
+            { bg: 'bg-blue-600', lightBg: 'bg-blue-50', text: 'text-blue-700', border: 'border-blue-300' },
+            { bg: 'bg-indigo-600', lightBg: 'bg-indigo-50', text: 'text-indigo-700', border: 'border-indigo-300' },
+            { bg: 'bg-emerald-600', lightBg: 'bg-emerald-50', text: 'text-emerald-700', border: 'border-emerald-300' },
+            { bg: 'bg-amber-500', lightBg: 'bg-amber-50', text: 'text-amber-700', border: 'border-amber-300' },
+            { bg: 'bg-purple-600', lightBg: 'bg-purple-50', text: 'text-purple-700', border: 'border-purple-300' }
+        ];
+
+        // Trạng thái ứng dụng
+        const state = {
+            scenarioKey: 'ai',
+            generatedTokens: [],
+            temperature: 0.7,
+            topK: 5,
+            isPlaying: false,
+            isStepping: false,
+            speedMs: 900,
+            playTimer: null,
+            currentCandidates: [],
+            isFinished: false
+        };
+
+        // Tham chiếu DOM
+        const elPromptSelector = document.getElementById('prompt-selector');
+        const elPromptSelectorDesktop = document.getElementById('prompt-selector-desktop');
+        const elContextWindow = document.getElementById('context-window');
+        const elStatusMessage = document.getElementById('status-message');
+        const elPlainText = document.getElementById('plain-text-output');
+        const elProbBars = document.getElementById('probability-bars');
+        const elRouletteBar = document.getElementById('roulette-bar');
+        const elRouletteNeedle = document.getElementById('roulette-needle');
+        const elRollReadout = document.getElementById('roll-readout');
+        const elSamplerStatus = document.getElementById('sampler-status');
+        const elDiceIcon = document.getElementById('dice-icon');
+
+        const sliderTemp = document.getElementById('slider-temp');
+        const valTemp = document.getElementById('val-temp');
+        const descTemp = document.getElementById('desc-temp');
+
+        const sliderTopK = document.getElementById('slider-topk');
+        const valTopK = document.getElementById('val-topk');
+        const topkInline = document.getElementById('topk-inline');
+
+        const btnStep = document.getElementById('btn-step');
+        const btnPlay = document.getElementById('btn-play');
+        const playIcon = document.getElementById('play-icon');
+        const playText = document.getElementById('play-text');
+        const btnReset = document.getElementById('btn-reset');
+        const btnCopy = document.getElementById('btn-copy');
+        const copyIcon = document.getElementById('copy-icon');
+
+        const infoModal = document.getElementById('info-modal');
+        const btnInfo = document.getElementById('btn-info');
+        const btnCloseModal = document.getElementById('btn-close-modal');
+        const btnGotIt = document.getElementById('btn-got-it');
+
+        lucide.createIcons();
+
+        function escapeHtml(str) {
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        /**
+         * Tính xác suất Softmax theo Temperature và Top-K
+         */
+        function computeProbabilities(rawCandidates, temperature, topK) {
+            const sorted = [...rawCandidates].sort((a, b) => b.logit - a.logit);
+
+            const active = sorted.map((item, index) => ({
+                ...item,
+                filteredOut: index >= topK
+            }));
+
+            const validItems = active.filter(item => !item.filteredOut);
+
+            if (temperature <= 0.01) {
+                return active.map((item, idx) => ({
+                    ...item,
+                    prob: !item.filteredOut && idx === 0 ? 1.0 : 0.0
+                }));
+            }
+
+            const maxLogit = Math.max(...validItems.map(i => i.logit));
+            const exps = validItems.map(i => Math.exp((i.logit - maxLogit) / temperature));
+            const sumExps = exps.reduce((acc, val) => acc + val, 0);
+
+            let validIdx = 0;
+            return active.map(item => {
+                if (item.filteredOut) {
+                    return { ...item, prob: 0 };
+                }
+                const p = exps[validIdx] / sumExps;
+                validIdx++;
+                return { ...item, prob: p };
+            });
+        }
+
+        /**
+         * Lấy danh sách ứng viên tiếp theo dựa trên ngữ cảnh hiện tại
+         */
+        function getNextRawCandidates() {
+            const scenario = SCENARIOS[state.scenarioKey];
+            const stepCount = state.generatedTokens.length;
+
+            if (stepCount === 0) {
+                return scenario.transitions['START'];
+            }
+
+            const lastToken = state.generatedTokens[stepCount - 1].text;
+            if (stepCount === 1 && scenario.transitions[lastToken]) {
+                return scenario.transitions[lastToken];
+            }
+
+            if (stepCount === 1) return scenario.transitions['STEP_2'];
+            if (stepCount === 2) return scenario.transitions['STEP_3'];
+            if (stepCount === 3) return scenario.transitions['STEP_4'];
+            return scenario.transitions['END'];
+        }
+
+        /**
+         * Hiển thị nút chọn ví dụ mẫu
+         */
+        function renderPromptSelector() {
+            [elPromptSelector, elPromptSelectorDesktop].forEach(container => {
+                if (!container) return;
+                container.innerHTML = '';
+                Object.values(SCENARIOS).forEach(sc => {
+                    const isActive = sc.id === state.scenarioKey;
+                    const btn = document.createElement('button');
+                    btn.className = `px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition border ${
+                        isActive
+                            ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
+                            : 'bg-slate-100 text-slate-600 border-slate-300 hover:bg-slate-200'
+                    }`;
+                    btn.textContent = sc.label;
+                    btn.onclick = () => {
+                        stopAutoPlay();
+                        state.scenarioKey = sc.id;
+                        resetSimulation();
+                    };
+                    container.appendChild(btn);
+                });
+            });
+        }
+
+        /**
+         * Hiển thị chuỗi Token (Đầu vào + Các từ đã sinh)
+         */
+        function renderContextWindow() {
+            const scenario = SCENARIOS[state.scenarioKey];
+            elContextWindow.innerHTML = '';
+
+            // Token đề bài ban đầu
+            scenario.promptTokens.forEach(tok => {
+                elContextWindow.appendChild(createTokenChip(tok.text, false, false));
+            });
+
+            // Token mô hình đã sinh thêm
+            state.generatedTokens.forEach((tok, index) => {
+                const isLatest = index === state.generatedTokens.length - 1;
+                elContextWindow.appendChild(createTokenChip(tok.text, true, isLatest, tok.prob));
+            });
+
+            // Con trỏ nhấp nháy chờ từ tiếp theo
+            if (!state.isFinished) {
+                const cursor = document.createElement('span');
+                cursor.className = 'inline-block w-2.5 h-7 bg-blue-600 rounded-sm animate-pulse ml-1';
+                elContextWindow.appendChild(cursor);
+            }
+
+            elContextWindow.scrollTop = elContextWindow.scrollHeight;
+
+            const allTokens = [...scenario.promptTokens, ...state.generatedTokens];
+            elPlainText.textContent = allTokens.map(t => t.text).join('');
+        }
+
+        function createTokenChip(text, isGenerated, isLatest, prob = null) {
+            const wrapper = document.createElement('div');
+            const displayText = text.trim() === '' ? '␣' : text;
+
+            wrapper.className = `inline-flex items-baseline gap-1.5 px-3 py-1.5 rounded-xl text-base sm:text-lg font-bold transition-all select-none ${
+                isGenerated
+                    ? 'bg-blue-100 border-2 border-blue-400 text-blue-900 shadow-xs'
+                    : 'bg-white border border-slate-300 text-slate-800 shadow-2xs'
+            } ${isLatest ? 'token-enter ring-2 ring-blue-500/40' : ''}`;
+
+            const wordSpan = document.createElement('span');
+            wordSpan.textContent = displayText;
+            wrapper.appendChild(wordSpan);
+
+            if (isGenerated && prob !== null) {
+                const pctSpan = document.createElement('span');
+                pctSpan.className = 'text-xs font-mono font-semibold text-blue-700 bg-white/80 px-1.5 py-0.5 rounded-md';
+                pctSpan.textContent = `${(prob * 100).toFixed(0)}%`;
+                wrapper.appendChild(pctSpan);
+            }
+
+            return wrapper;
+        }
+
+        /**
+         * Hiển thị các thanh xác suất to rõ
+         */
+        function renderProbabilityDistribution(selectedToken = null) {
+            const rawCandidates = getNextRawCandidates();
+            state.currentCandidates = computeProbabilities(rawCandidates, state.temperature, state.topK);
+
+            elProbBars.innerHTML = '';
+            elRouletteBar.innerHTML = '';
+
+            state.currentCandidates.forEach((cand, idx) => {
+                const color = BAR_COLORS[idx % BAR_COLORS.length];
+                const pct = (cand.prob * 100).toFixed(1);
+                const isSelected = selectedToken && selectedToken.token === cand.token;
+                const displayToken = cand.token.trim() === '' ? '␣' : cand.token;
+
+                const row = document.createElement('button');
+                row.type = 'button';
+                row.disabled = cand.filteredOut || state.isStepping;
+                row.title = cand.filteredOut
+                    ? 'Bị loại bởi bộ lọc Top-K'
+                    : `Nhấn để chọn thử từ "${displayToken}" (${pct}%)`;
+
+                row.className = `w-full text-left flex items-center gap-3 px-3.5 py-2.5 rounded-xl border-2 transition-all ${
+                    cand.filteredOut
+                        ? 'opacity-40 bg-slate-100 border-slate-200 cursor-not-allowed'
+                        : isSelected
+                            ? 'bg-amber-100 border-amber-500 ring-2 ring-amber-400/50 scale-[1.01]'
+                            : 'bg-slate-50 hover:bg-blue-50/50 border-slate-200 hover:border-blue-300 cursor-pointer'
+                }`;
+
+                row.onclick = () => {
+                    if (!cand.filteredOut && !state.isStepping) {
+                        commitChosenToken(cand, null);
+                    }
+                };
+
+                row.innerHTML = `
+                    <!-- Thứ hạng & Từ ứng viên -->
+                    <div class="w-32 sm:w-40 shrink-0 flex items-center gap-2">
+                        <span class="text-sm font-bold text-slate-400 w-5">${idx + 1}.</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-base sm:text-lg font-extrabold text-slate-900 truncate shadow-2xs">
+                            "${escapeHtml(displayToken)}"
+                        </span>
+                    </div>
+
+                    <!-- Thanh phần trăm trực quan -->
+                    <div class="flex-1 h-6 bg-slate-200 rounded-lg overflow-hidden relative flex items-center p-0.5">
+                        <div class="h-full rounded-md ${color.bg} transition-all duration-300 ease-out" style="width: ${Math.max(cand.prob * 100, cand.prob > 0 ? 2 : 0)}%"></div>
+                        ${cand.filteredOut ? '<span class="ml-2 text-xs font-bold text-rose-600">Bị loại (Ngoài Top-K)</span>' : ''}
+                    </div>
+
+                    <!-- Số phần trăm to rõ -->
+                    <div class="w-20 sm:w-24 shrink-0 text-right font-mono">
+                        <span class="text-base sm:text-lg font-extrabold ${isSelected ? 'text-amber-700' : 'text-slate-900'}">${pct}%</span>
+                    </div>
+                `;
+
+                elProbBars.appendChild(row);
+
+                // Phân đoạn trên thanh vòng quay xác suất
+                if (cand.prob > 0) {
+                    const seg = document.createElement('div');
+                    seg.className = `h-full ${color.bg} transition-all duration-300 border-r border-white/50 flex items-center justify-center overflow-hidden`;
+                    seg.style.width = `${cand.prob * 100}%`;
+                    if (cand.prob >= 0.14) {
+                        seg.innerHTML = `<span class="text-xs font-bold text-white truncate px-1.5">${escapeHtml(displayToken)} (${(cand.prob * 100).toFixed(0)}%)</span>`;
+                    }
+                    elRouletteBar.appendChild(seg);
+                }
+            });
+        }
+
+        /**
+         * Thực hiện 1 bước sinh token có hiệu ứng bốc thăm xác suất
+         */
+        function stepGeneration() {
+            if (state.isStepping) return;
+
+            if (state.isFinished) {
+                resetSimulation();
+                return;
+            }
+
+            state.isStepping = true;
+            btnStep.disabled = true;
+
+            elDiceIcon.classList.add('dice-rolling');
+            elSamplerStatus.textContent = 'Đang gieo xúc xắc...';
+            elStatusMessage.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 text-blue-600 animate-spin shrink-0"></i><span class="truncate">Đang bốc thăm ngẫu nhiên theo tỉ lệ xác suất...</span>`;
+            lucide.createIcons();
+
+            const roll = Math.random();
+            let cumulative = 0;
+            let chosen = state.currentCandidates.find(c => !c.filteredOut) || state.currentCandidates[0];
+
+            for (const cand of state.currentCandidates) {
+                if (cand.filteredOut || cand.prob <= 0) continue;
+                cumulative += cand.prob;
+                if (roll <= cumulative) {
+                    chosen = cand;
+                    break;
+                }
+            }
+
+            const rollPct = (roll * 100).toFixed(1);
+            elRouletteNeedle.style.opacity = '1';
+            elRouletteNeedle.style.left = `${rollPct}%`;
+            elRollReadout.textContent = `Kim dừng tại: ${rollPct}%`;
+
+            renderProbabilityDistribution(chosen);
+
+            const stepDelay = Math.min(400, state.speedMs * 0.45);
+            setTimeout(() => {
+                elDiceIcon.classList.remove('dice-rolling');
+                commitChosenToken(chosen, rollPct);
+                state.isStepping = false;
+                btnStep.disabled = false;
+            }, stepDelay);
+        }
+
+        /**
+         * Nối token vừa chọn vào câu và chuẩn bị cho bước tiếp theo
+         */
+        function commitChosenToken(chosen, rollPct) {
+            state.generatedTokens.push({
+                text: chosen.token,
+                prob: chosen.prob
+            });
+
+            const isStopToken =
+                chosen.token === '.' ||
+                chosen.token === '!' ||
+                state.generatedTokens.length >= 5;
+
+            if (isStopToken) {
+                state.isFinished = true;
+                stopAutoPlay();
+            }
+
+            renderContextWindow();
+
+            const cleanName = chosen.token.trim();
+            elSamplerStatus.textContent = rollPct !== null
+                ? `Trúng "${cleanName}" (${rollPct}%)`
+                : `Đã chọn "${cleanName}"`;
+
+            if (state.isFinished) {
+                elStatusMessage.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i><span class="truncate">Hoàn thành câu! Nhấn <strong>"Làm lại"</strong> để thử với mức Temperature khác.</span>`;
+            } else {
+                elStatusMessage.innerHTML = `<i data-lucide="sparkles" class="w-4 h-4 text-blue-600 shrink-0"></i><span class="truncate">Đã nối từ <strong>"${escapeHtml(cleanName)}"</strong> (${(chosen.prob * 100).toFixed(1)}%) vào câu &rarr; Tiếp tục đoán từ sau đó!</span>`;
+                renderProbabilityDistribution(null);
+            }
+            lucide.createIcons();
+        }
+
+        function startAutoPlay() {
+            if (state.isFinished) {
+                resetSimulation();
+            }
+            state.isPlaying = true;
+            playIcon.setAttribute('data-lucide', 'pause');
+            playText.textContent = 'Tạm dừng';
+            lucide.createIcons();
+
+            stepGeneration();
+            state.playTimer = setInterval(() => {
+                if (!state.isFinished && !state.isStepping) {
+                    stepGeneration();
+                } else if (state.isFinished) {
+                    stopAutoPlay();
+                }
+            }, state.speedMs);
+        }
+
+        function stopAutoPlay() {
+            state.isPlaying = false;
+            if (state.playTimer) {
+                clearInterval(state.playTimer);
+                state.playTimer = null;
+            }
+            playIcon.setAttribute('data-lucide', 'play');
+            playText.textContent = 'Tự động chạy';
+            lucide.createIcons();
+        }
+
+        function resetSimulation() {
+            stopAutoPlay();
+            state.generatedTokens = [];
+            state.isFinished = false;
+            state.isStepping = false;
+            btnStep.disabled = false;
+
+            elRouletteNeedle.style.opacity = '0';
+            elRouletteNeedle.style.left = '0%';
+            elRollReadout.textContent = 'Kết quả: --';
+            elSamplerStatus.textContent = 'Chờ gieo xúc xắc...';
+            elStatusMessage.innerHTML = `<i data-lucide="info" class="w-4 h-4 text-blue-600 shrink-0"></i><span class="truncate">Nhấn <strong>"Sinh 1 từ"</strong> hoặc <strong>"Tự động chạy"</strong> để xem LLM chọn từ tiếp theo.</span>`;
+
+            renderPromptSelector();
+            renderContextWindow();
+            renderProbabilityDistribution(null);
+            lucide.createIcons();
+        }
+
+        // Sự kiện nút điều khiển
+        btnStep.addEventListener('click', () => {
+            stopAutoPlay();
+            stepGeneration();
+        });
+
+        btnPlay.addEventListener('click', () => {
+            if (state.isPlaying) {
+                stopAutoPlay();
+            } else {
+                startAutoPlay();
+            }
+        });
+
+        btnReset.addEventListener('click', resetSimulation);
+
+        // Nút chọn tốc độ
+        document.querySelectorAll('.speed-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.speedMs = parseInt(btn.dataset.speed, 10);
+                document.querySelectorAll('.speed-btn').forEach(b => {
+                    b.classList.remove('bg-white', 'text-blue-600', 'shadow-xs');
+                    b.classList.add('text-slate-500');
+                });
+                btn.classList.add('bg-white', 'text-blue-600', 'shadow-xs');
+                btn.classList.remove('text-slate-500');
+
+                if (state.isPlaying) {
+                    stopAutoPlay();
+                    startAutoPlay();
+                }
+            });
+        });
+
+        // Thanh trượt Temperature
+        sliderTemp.addEventListener('input', (e) => {
+            state.temperature = parseFloat(e.target.value);
+            valTemp.textContent = state.temperature.toFixed(1);
+
+            if (state.temperature === 0) {
+                descTemp.innerHTML = `<strong class="text-blue-700">An toàn tuyệt đối (0.0):</strong> Luôn chọn duy nhất từ có % cao nhất. Kết quả giống hệt nhau mỗi lần chạy.`;
+            } else if (state.temperature <= 0.8) {
+                descTemp.innerHTML = `<strong class="text-slate-900">Cân bằng (${state.temperature.toFixed(1)}):</strong> Ưu tiên từ hợp lý nhất nhưng vẫn thỉnh thoảng chọn từ mới mẻ.`;
+            } else if (state.temperature <= 1.4) {
+                descTemp.innerHTML = `<strong class="text-amber-700">Sáng tạo (${state.temperature.toFixed(1)}):</strong> San đều xác suất giúp các từ ít gặp có nhiều cơ hội được chọn hơn.`;
+            } else {
+                descTemp.innerHTML = `<strong class="text-rose-600">Ngẫu hứng (${state.temperature.toFixed(1)}):</strong> Các từ gần như ngang cơ hội nhau, câu văn dễ trở nên khó đoán.`;
+            }
+
+            if (!state.isFinished) {
+                renderProbabilityDistribution(null);
+            }
+        });
+
+        // Thanh trượt Top-K
+        sliderTopK.addEventListener('input', (e) => {
+            state.topK = parseInt(e.target.value, 10);
+            valTopK.textContent = state.topK;
+            topkInline.textContent = state.topK;
+
+            if (!state.isFinished) {
+                renderProbabilityDistribution(null);
+            }
+        });
+
+        // Sao chép văn bản
+        btnCopy.addEventListener('click', () => {
+            const textToCopy = elPlainText.textContent;
+            const tempInput = document.createElement('textarea');
+            tempInput.value = textToCopy;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            copyIcon.setAttribute('data-lucide', 'check');
+            copyIcon.classList.add('text-emerald-600');
+            lucide.createIcons();
+            setTimeout(() => {
+                copyIcon.setAttribute('data-lucide', 'copy');
+                copyIcon.classList.remove('text-emerald-600');
+                lucide.createIcons();
+            }, 1500);
+        });
+
+        // Hộp thoại nguyên lý
+        btnInfo.addEventListener('click', () => {
+            infoModal.classList.remove('hidden');
+            infoModal.classList.add('flex');
+        });
+
+        [btnCloseModal, btnGotIt].forEach(btn => {
+            btn.addEventListener('click', () => {
+                infoModal.classList.add('hidden');
+                infoModal.classList.remove('flex');
+            });
+        });
+
+        infoModal.addEventListener('click', (e) => {
+            if (e.target === infoModal) {
+                infoModal.classList.add('hidden');
+                infoModal.classList.remove('flex');
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            resetSimulation();
+        });
+    </script>
+</body>
+</html>
