@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab 03 - Sign-up Form</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="min-h-screen bg-slate-100 flex items-center justify-center p-6">
+  <form class="w-full max-w-md bg-white rounded-2xl shadow-lg p-8 space-y-5">
+    <h1 class="text-2xl font-bold text-center text-slate-800">Create an account</h1>
+    <div>
+      <label for="name" class="block text-sm font-medium text-slate-700">Full name</label>
+      <input id="name" name="name" type="text" required placeholder="Your name"
+             class="mt-1 w-full px-3 py-2 border border-slate-300 rounded-lg
+                    focus:outline-none focus:ring-2 focus:ring-sky-500">
+    </div>
+    <div>
+      <label for="email" class="block text-sm font-medium text-slate-700">Email</label>
+      <input id="email" name="email" type="email" required placeholder="alex@example.com" aria-describedby="email-help"
+             class="peer mt-1 w-full px-3 py-2 border border-slate-300 rounded-lg
+                    focus:outline-none focus:ring-2 focus:ring-sky-500
+                    invalid:border-red-500 invalid:text-red-600">
+      <p id="email-help" class="hidden peer-invalid:block mt-1 text-sm text-red-600">Please enter a valid email address.</p>
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-slate-700">Choose a plan</label>
+      <div class="mt-2 grid grid-cols-2 gap-3">
+        <label class="group p-3 border-2 border-slate-200 rounded-lg cursor-pointer
+                      hover:border-sky-500 hover:bg-sky-50 focus-within:ring-2 has-checked:border-sky-600 has-checked:bg-sky-50">
+          <input type="radio" name="plan" value="student" class="sr-only" checked>
+          <span class="block font-semibold group-hover:text-sky-700">Student</span>
+          <span class="text-sm text-slate-500">Free</span>
+        </label>
+        <label class="group p-3 border-2 border-slate-200 rounded-lg cursor-pointer
+                      hover:border-sky-500 hover:bg-sky-50 focus-within:ring-2 has-checked:border-sky-600 has-checked:bg-sky-50">
+          <input type="radio" name="plan" value="pro" class="sr-only">
+          <span class="block font-semibold group-hover:text-sky-700">Pro</span>
+          <span class="text-sm text-slate-500">$9 / month</span>
+        </label>
+      </div>
+    </div>
+    <label class="flex items-center gap-2 text-sm text-slate-600">
+      <input type="checkbox" name="terms" required class="size-4 accent-sky-600"> I agree to the terms of use
+    </label>
+    <button type="submit"
+            class="w-full py-2.5 rounded-lg bg-sky-600 text-white font-semibold hover:bg-sky-700
+                   active:scale-95 transition disabled:opacity-50 disabled:cursor-not-allowed">
+      Sign up
+    </button>
+    <button type="button" disabled class="w-full disabled:opacity-50 disabled:cursor-not-allowed">Disabled state preview</button>
+    <p class="text-sm">Practice form: no account is created.</p>
+  </form>
+</body>
+</html>

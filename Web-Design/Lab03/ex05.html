@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" class="">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab 03 - Pricing</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @custom-variant dark (&:where(.dark, .dark *));
+    @theme {
+      --color-brand-50: #eff8fe;
+      --color-brand-500: #0f6fc6;
+      --color-brand-700: #0b4f8f;
+    }
+    @layer components {
+      .btn-primary {
+        @apply block w-full px-5 py-2.5 rounded-lg text-center font-semibold
+               bg-brand-500 text-white hover:bg-brand-700 transition-colors duration-300;
+      }
+      .btn-outline {
+        @apply block w-full px-5 py-2.5 rounded-lg text-center font-semibold
+               border-2 border-brand-500 text-brand-500 hover:bg-brand-50
+               dark:hover:bg-slate-700 transition-colors duration-300;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-800 dark:bg-slate-900 dark:text-white transition-colors">
+  <header class="max-w-6xl mx-auto px-6 py-6 flex items-center justify-between">
+    <a href="#" class="text-xl font-bold text-brand-500">WebCourse</a>
+    <span class="text-sm">Preview: add class="dark" to the html element.</span>
+  </header>
+  <main class="max-w-6xl mx-auto px-6 pb-16">
+    <h1 class="text-3xl md:text-4xl font-extrabold text-center">Choose your plan</h1>
+    <p class="mt-2 text-center text-slate-500 dark:text-slate-400">Simple pricing, cancel any time.</p>
+    <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
+      <div class="relative p-8 rounded-2xl bg-white dark:bg-slate-800 shadow-lg
+                  transition duration-300 hover:-translate-y-2">
+        <h3 class="text-xl font-bold">Basic</h3>
+        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">For learning the basics</p>
+        <p class="mt-6"><span class="text-4xl font-extrabold">$0</span><span class="text-slate-500 dark:text-slate-400"> / month</span></p>
+        <ul class="mt-6 space-y-2 text-sm">
+          <li class="flex gap-2"><span class="text-brand-500 font-bold">✓</span>5 projects</li>
+          <li class="flex gap-2"><span class="text-brand-500 font-bold">✓</span>Community support</li>
+          <li class="flex gap-2"><span class="text-brand-500 font-bold">✓</span>Basic templates</li>
+        </ul>
+        <a href="#" class="btn-outline mt-8">Choose Basic</a>
+      </div>
+      <div class="relative p-8 rounded-2xl bg-white dark:bg-slate-800 shadow-lg md:scale-105 ring-2 ring-brand-500
+                  transition duration-300 hover:-translate-y-2">
+        <span class="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-brand-500 text-white text-xs font-bold">MOST POPULAR</span>
+        <h3 class="text-xl font-bold">Pro</h3>
+        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">For freelancers and students</p>
+        <p class="mt-6"><span class="text-4xl font-extrabold">$19</span><span class="text-slate-500 dark:text-slate-400"> / month</span></p>
+        <ul class="mt-6 space-y-2 text-sm">
+          <li class="flex gap-2"><span class="text-brand-500 font-bold">✓</span>Unlimited projects</li>
+          <li class="flex gap-2"><span class="text-brand-500 font-bold">✓</span>Email support</li>
+          <li class="flex gap-2"><span class="text-brand-500 font-bold">✓</span>All templates</li>
+          <li class="flex gap-2"><span class="text-brand-500 font-bold">✓</span>Dark mode themes</li>
+        </ul>
+        <a href="#" class="btn-primary mt-8">Choose Pro</a>
+      </div>
+      <div class="relative p-8 rounded-2xl bg-white dark:bg-slate-800 shadow-lg
+                  transition duration-300 hover:-translate-y-2">
+        <h3 class="text-xl font-bold">Team</h3>
+        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">For small teams</p>
+        <p class="mt-6"><span class="text-4xl font-extrabold">$49</span><span class="text-slate-500 dark:text-slate-400"> / month</span></p>
+        <ul class="mt-6 space-y-2 text-sm">
+          <li class="flex gap-2"><span class="text-brand-500 font-bold">✓</span>Everything in Pro</li>
+          <li class="flex gap-2"><span class="text-brand-500 font-bold">✓</span>5 team members</li>
+          <li class="flex gap-2"><span class="text-brand-500 font-bold">✓</span>Priority support</li>
+        </ul>
+        <a href="#" class="btn-outline mt-8">Choose Team</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
