@@ -16,8 +16,8 @@
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #0f172a; /* Slate 900 */
-            color: #f8fafc;
+            background-color: #f8fafc; /* Slate 50 */
+            color: #0f172a; /* Slate 900 */
         }
         .font-mono {
             font-family: 'JetBrains Mono', monospace;
@@ -28,30 +28,31 @@
             height: 6px;
         }
         ::-webkit-scrollbar-track {
-            background: #1e293b; 
+            background: #f1f5f9; 
         }
         ::-webkit-scrollbar-thumb {
-            background: #475569; 
+            background: #cbd5e1; 
             border-radius: 3px;
         }
         ::-webkit-scrollbar-thumb:hover {
-            background: #64748b; 
+            background: #94a3b8; 
         }
-        /* Hiệu ứng kính mờ */
+        /* Hiệu ứng kính mờ sáng */
         .glass-panel {
-            background: rgba(30, 41, 59, 0.75);
+            background: rgba(255, 255, 255, 0.92);
             backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.04), 0 2px 4px -2px rgba(15, 23, 42, 0.03);
         }
         /* Canvas container */
         #canvas-container {
             position: relative;
             width: 100%;
             height: 460px;
-            background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+            background: radial-gradient(circle at center, #ffffff 0%, #f1f5f9 100%);
             border-radius: 0.75rem;
             overflow: hidden;
-            border: 1px solid #334155;
+            border: 1px solid #cbd5e1;
         }
         canvas {
             display: block;
@@ -59,39 +60,39 @@
             height: 100%;
         }
         .step-badge {
-            transition: all 0.3s ease;
+            transition: all 0.25s ease;
         }
         .step-badge.active {
-            background-color: #3b82f6;
-            color: white;
-            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
-            border-color: #60a5fa;
+            background-color: #2563eb;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+            border-color: #1d4ed8;
         }
         .step-badge.completed {
-            background-color: #10b981;
-            color: white;
-            border-color: #34d399;
+            background-color: #ecfdf5;
+            color: #065f46;
+            border-color: #6ee7b7;
         }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
     <!-- Header & Disclaimer Banner -->
-    <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-50">
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
         <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-lg bg-blue-600 flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-blue-500/30">
+                <div class="w-10 h-10 rounded-lg bg-blue-600 flex items-center justify-center text-white font-bold text-xl shadow-md shadow-blue-500/20">
                     <i class="fa-solid fa-network-wired"></i>
                 </div>
                 <div>
-                    <h1 class="text-lg md:text-xl font-bold text-white tracking-tight">RAG Architecture Simulator</h1>
-                    <p class="text-xs text-slate-400">Công cụ Trực quan hóa Kiến trúc Retrieval-Augmented Generation</p>
+                    <h1 class="text-lg md:text-xl font-bold text-slate-900 tracking-tight">RAG Architecture Simulator</h1>
+                    <p class="text-xs text-slate-500">Công cụ Trực quan hóa Kiến trúc Retrieval-Augmented Generation</p>
                 </div>
             </div>
             
             <!-- Học thuật Disclaimer -->
-            <div class="bg-amber-950/60 border border-amber-700/50 text-amber-200 px-3 py-1.5 rounded-lg text-xs flex items-center gap-2 max-w-xl">
-                <i class="fa-solid fa-graduation-cap text-amber-400 text-sm"></i>
+            <div class="bg-amber-50 border border-amber-200 text-amber-900 px-3 py-1.5 rounded-lg text-xs flex items-center gap-2 max-w-xl">
+                <i class="fa-solid fa-graduation-cap text-amber-600 text-sm"></i>
                 <span><strong>Lưu ý Học thuật:</strong> Ứng dụng mô phỏng cơ chế toán học & luồng dữ liệu của RAG (sử dụng TF-IDF/Bag-of-Words 2D chiếu và sinh văn bản dựa trên luật) phục vụ giảng dạy, không kết nối LLM hay Vector DB thực tế.</span>
             </div>
         </div>
@@ -101,24 +102,24 @@
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 flex flex-col gap-6">
 
         <!-- Thanh Tiến trình 7 Bước & Bảng Điều Khiển -->
-        <section class="glass-panel rounded-xl p-4 flex flex-col gap-4 shadow-xl">
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/70 pb-3">
+        <section class="glass-panel rounded-xl p-4 flex flex-col gap-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
                 <div class="flex items-center gap-2">
-                    <span class="text-sm font-semibold text-slate-300 uppercase tracking-wider"><i class="fa-solid fa-sliders mr-1.5 text-blue-400"></i>Điều khiển Mô phỏng:</span>
+                    <span class="text-sm font-semibold text-slate-700 uppercase tracking-wider"><i class="fa-solid fa-sliders mr-1.5 text-blue-600"></i>Điều khiển Mô phỏng:</span>
                 </div>
                 
                 <!-- Playback Controls -->
                 <div class="flex flex-wrap items-center gap-2">
-                    <button id="btn-prev" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium border border-slate-600 transition flex items-center gap-1.5 disabled:opacity-40" title="Bước trước">
+                    <button id="btn-prev" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium border border-slate-300 transition flex items-center gap-1.5 disabled:opacity-40" title="Bước trước">
                         <i class="fa-solid fa-backward-step"></i> <span class="hidden sm:inline">Lùi</span>
                     </button>
-                    <button id="btn-step" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium shadow-md shadow-indigo-500/20 transition flex items-center gap-1.5">
+                    <button id="btn-step" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium shadow-sm transition flex items-center gap-1.5">
                         <i class="fa-solid fa-forward-step"></i> Chạy 1 Bước
                     </button>
-                    <button id="btn-play-pause" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium shadow-md shadow-emerald-500/20 transition flex items-center gap-1.5">
+                    <button id="btn-play-pause" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium shadow-sm transition flex items-center gap-1.5">
                         <i class="fa-solid fa-play" id="icon-play-pause"></i> <span id="text-play-pause">Chạy Toàn Bộ</span>
                     </button>
-                    <button id="btn-reset" class="px-3 py-1.5 rounded-lg bg-rose-950/80 hover:bg-rose-900 text-rose-200 text-sm font-medium border border-rose-800 transition flex items-center gap-1.5">
+                    <button id="btn-reset" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-medium border border-rose-200 transition flex items-center gap-1.5">
                         <i class="fa-solid fa-rotate-right"></i> Làm lại
                     </button>
                 </div>
@@ -126,31 +127,31 @@
 
             <!-- 7 Steps Indicator -->
             <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2" id="steps-tracker">
-                <button data-step="1" class="step-badge active text-left p-2.5 rounded-lg border border-slate-700 bg-slate-800/60 flex flex-col gap-1 cursor-pointer">
+                <button data-step="1" class="step-badge active text-left p-2.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 flex flex-col gap-1 cursor-pointer">
                     <span class="text-[11px] font-mono opacity-80">BƯỚC 1</span>
                     <span class="text-xs font-semibold leading-tight">1. Load & Chunking</span>
                 </button>
-                <button data-step="2" class="step-badge text-left p-2.5 rounded-lg border border-slate-700 bg-slate-800/60 flex flex-col gap-1 cursor-pointer">
+                <button data-step="2" class="step-badge text-left p-2.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 flex flex-col gap-1 cursor-pointer">
                     <span class="text-[11px] font-mono opacity-80">BƯỚC 2</span>
                     <span class="text-xs font-semibold leading-tight">2. Embedding</span>
                 </button>
-                <button data-step="3" class="step-badge text-left p-2.5 rounded-lg border border-slate-700 bg-slate-800/60 flex flex-col gap-1 cursor-pointer">
+                <button data-step="3" class="step-badge text-left p-2.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 flex flex-col gap-1 cursor-pointer">
                     <span class="text-[11px] font-mono opacity-80">BƯỚC 3</span>
                     <span class="text-xs font-semibold leading-tight">3. Vector DB</span>
                 </button>
-                <button data-step="4" class="step-badge text-left p-2.5 rounded-lg border border-slate-700 bg-slate-800/60 flex flex-col gap-1 cursor-pointer">
+                <button data-step="4" class="step-badge text-left p-2.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 flex flex-col gap-1 cursor-pointer">
                     <span class="text-[11px] font-mono opacity-80">BƯỚC 4</span>
                     <span class="text-xs font-semibold leading-tight">4. User Query</span>
                 </button>
-                <button data-step="5" class="step-badge text-left p-2.5 rounded-lg border border-slate-700 bg-slate-800/60 flex flex-col gap-1 cursor-pointer">
+                <button data-step="5" class="step-badge text-left p-2.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 flex flex-col gap-1 cursor-pointer">
                     <span class="text-[11px] font-mono opacity-80">BƯỚC 5</span>
                     <span class="text-xs font-semibold leading-tight">5. Retrieval</span>
                 </button>
-                <button data-step="6" class="step-badge text-left p-2.5 rounded-lg border border-slate-700 bg-slate-800/60 flex flex-col gap-1 cursor-pointer">
+                <button data-step="6" class="step-badge text-left p-2.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 flex flex-col gap-1 cursor-pointer">
                     <span class="text-[11px] font-mono opacity-80">BƯỚC 6</span>
                     <span class="text-xs font-semibold leading-tight">6. Augmentation</span>
                 </button>
-                <button data-step="7" class="step-badge text-left p-2.5 rounded-lg border border-slate-700 bg-slate-800/60 flex flex-col gap-1 cursor-pointer">
+                <button data-step="7" class="step-badge text-left p-2.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 flex flex-col gap-1 cursor-pointer">
                     <span class="text-[11px] font-mono opacity-80">BƯỚC 7</span>
                     <span class="text-xs font-semibold leading-tight">7. Generation</span>
                 </button>
@@ -166,16 +167,16 @@
                 <!-- Card 1: Nguồn Tri thức (Knowledge Base) -->
                 <div class="glass-panel rounded-xl p-4 flex flex-col gap-3">
                     <div class="flex items-center justify-between">
-                        <h2 class="text-sm font-bold text-blue-400 uppercase tracking-wider flex items-center gap-2">
+                        <h2 class="text-sm font-bold text-blue-700 uppercase tracking-wider flex items-center gap-2">
                             <i class="fa-solid fa-book-open"></i> 1. Nguồn Tri Thức (Documents)
                         </h2>
-                        <span id="chunk-count-badge" class="text-xs bg-blue-950 text-blue-300 border border-blue-800 px-2 py-0.5 rounded-full font-mono">0 chunks</span>
+                        <span id="chunk-count-badge" class="text-xs bg-blue-50 text-blue-700 border border-blue-200 px-2 py-0.5 rounded-full font-mono font-medium">0 chunks</span>
                     </div>
 
                     <!-- Chọn Bộ dữ liệu mẫu -->
                     <div class="flex flex-col gap-1.5">
-                        <label class="text-xs text-slate-400">Chọn kịch bản mẫu có sẵn:</label>
-                        <select id="preset-select" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-blue-500">
+                        <label class="text-xs font-medium text-slate-600">Chọn kịch bản mẫu có sẵn:</label>
+                        <select id="preset-select" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-blue-500 shadow-sm">
                             <option value="university">Quy chế Đào tạo Đại học (Mặc định)</option>
                             <option value="ai_history">Lịch sử Trí tuệ Nhân tạo & LLM</option>
                             <option value="medical">Hướng dẫn Chăm sóc Sức khỏe Cơ bản</option>
@@ -184,9 +185,9 @@
 
                     <!-- Tải file TXT / PDF -->
                     <div class="flex items-center gap-2">
-                        <label class="flex-1 cursor-pointer bg-slate-800 hover:bg-slate-700 border border-dashed border-slate-600 rounded-lg p-2 text-center transition">
-                            <span class="text-xs text-slate-300 flex items-center justify-center gap-1.5">
-                                <i class="fa-solid fa-file-arrow-up text-blue-400"></i> Tải lên file (.TXT / .PDF)
+                        <label class="flex-1 cursor-pointer bg-slate-50 hover:bg-blue-50/60 border border-dashed border-slate-300 hover:border-blue-400 rounded-lg p-2 text-center transition">
+                            <span class="text-xs text-slate-700 font-medium flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-file-arrow-up text-blue-600"></i> Tải lên file (.TXT / .PDF)
                             </span>
                             <input type="file" id="file-upload" accept=".txt,.pdf" class="hidden">
                         </label>
@@ -195,25 +196,25 @@
                     <!-- Vùng hiển thị & chỉnh sửa văn bản gốc -->
                     <div class="flex flex-col gap-1">
                         <div class="flex justify-between items-center">
-                            <label class="text-xs text-slate-400">Nội dung văn bản gốc:</label>
-                            <span class="text-[11px] text-slate-500">Tự động chia đoạn theo câu/đoạn</span>
+                            <label class="text-xs font-medium text-slate-600">Nội dung văn bản gốc:</label>
+                            <span class="text-[11px] text-slate-400">Tự động chia đoạn theo câu/đoạn</span>
                         </div>
-                        <textarea id="doc-input" rows="5" class="w-full bg-slate-950/80 border border-slate-700 rounded-lg p-2.5 text-xs text-slate-300 font-mono leading-relaxed focus:outline-none focus:border-blue-500" placeholder="Nhập nội dung tài liệu tại đây..."></textarea>
+                        <textarea id="doc-input" rows="5" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-xs text-slate-800 font-mono leading-relaxed focus:outline-none focus:bg-white focus:border-blue-500" placeholder="Nhập nội dung tài liệu tại đây..."></textarea>
                     </div>
 
                     <!-- Cấu hình Chunking -->
-                    <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-800">
+                    <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200">
                         <div>
-                            <label class="text-[11px] text-slate-400 block">Kích thước Chunk (từ):</label>
-                            <select id="chunk-size" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-slate-200 mt-0.5">
+                            <label class="text-[11px] font-medium text-slate-600 block">Kích thước Chunk (từ):</label>
+                            <select id="chunk-size" class="w-full bg-white border border-slate-300 rounded px-2 py-1 text-xs text-slate-800 mt-0.5">
                                 <option value="18">Ngắn (~18 từ)</option>
                                 <option value="28" selected>Trung bình (~28 từ)</option>
                                 <option value="45">Dài (~45 từ)</option>
                             </select>
                         </div>
                         <div>
-                            <label class="text-[11px] text-slate-400 block">Top-K Truy xuất:</label>
-                            <select id="top-k-select" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-slate-200 mt-0.5">
+                            <label class="text-[11px] font-medium text-slate-600 block">Top-K Truy xuất:</label>
+                            <select id="top-k-select" class="w-full bg-white border border-slate-300 rounded px-2 py-1 text-xs text-slate-800 mt-0.5">
                                 <option value="1">Top 1 Chunk</option>
                                 <option value="2" selected>Top 2 Chunks</option>
                                 <option value="3">Top 3 Chunks</option>
@@ -224,22 +225,22 @@
 
                 <!-- Card 2: Truy vấn Người dùng (User Query) -->
                 <div class="glass-panel rounded-xl p-4 flex flex-col gap-3">
-                    <h2 class="text-sm font-bold text-purple-400 uppercase tracking-wider flex items-center gap-2">
+                    <h2 class="text-sm font-bold text-purple-700 uppercase tracking-wider flex items-center gap-2">
                         <i class="fa-solid fa-magnifying-glass"></i> 2. Câu Hỏi Truy Vấn (User Query)
                     </h2>
 
                     <div class="flex flex-col gap-1.5">
-                        <label class="text-xs text-slate-400">Câu hỏi gợi ý cho kịch bản hiện tại:</label>
+                        <label class="text-xs font-medium text-slate-600">Câu hỏi gợi ý cho kịch bản hiện tại:</label>
                         <div id="sample-queries" class="flex flex-wrap gap-1.5">
                             <!-- Nút gợi ý sẽ được render động bằng JS -->
                         </div>
                     </div>
 
                     <div class="flex flex-col gap-1.5">
-                        <label class="text-xs text-slate-400">Nhập câu hỏi của bạn:</label>
+                        <label class="text-xs font-medium text-slate-600">Nhập câu hỏi của bạn:</label>
                         <div class="flex gap-2">
-                            <input type="text" id="query-input" class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500" placeholder="Đặt câu hỏi dựa trên tài liệu...">
-                            <button id="btn-run-query" class="px-3 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-lg text-xs font-semibold transition shrink-0">
+                            <input type="text" id="query-input" class="flex-1 bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-purple-500 shadow-sm" placeholder="Đặt câu hỏi dựa trên tài liệu...">
+                            <button id="btn-run-query" class="px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-xs font-semibold transition shrink-0 shadow-sm">
                                 Hỏi
                             </button>
                         </div>
@@ -255,10 +256,10 @@
                 <div class="glass-panel rounded-xl p-4 flex flex-col gap-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
-                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                            <h2 id="canvas-title" class="text-sm font-bold text-white">Giai đoạn 1: Document Loading & Chunking (Tải & Phân mảnh Tài liệu)</h2>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                            <h2 id="canvas-title" class="text-sm font-bold text-slate-900">Giai đoạn 1: Document Loading & Chunking (Tải & Phân mảnh Tài liệu)</h2>
                         </div>
-                        <div class="text-xs text-slate-400 font-mono" id="canvas-subtitle">
+                        <div class="text-xs text-slate-500 font-mono font-medium" id="canvas-subtitle">
                             Trạng thái: Sẵn sàng
                         </div>
                     </div>
@@ -267,24 +268,24 @@
                     <div id="canvas-container">
                         <canvas id="rag-canvas"></canvas>
                         <!-- Overlay chú thích góc dưới canvas -->
-                        <div id="canvas-legend" class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none text-[11px] bg-slate-900/85 backdrop-blur px-3 py-1.5 rounded-lg border border-slate-700/80 text-slate-300">
-                            <div class="flex items-center gap-3">
-                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block"></span> Document Chunk</span>
-                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-purple-500 inline-block"></span> Query Vector</span>
-                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span> Top-K Matched</span>
+                        <div id="canvas-legend" class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none text-[11px] bg-white/90 backdrop-blur px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700 shadow-sm">
+                            <div class="flex items-center gap-3 font-medium">
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block"></span> Document Chunk</span>
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-purple-600 inline-block"></span> Query Vector</span>
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></span> Top-K Matched</span>
                             </div>
-                            <span class="text-slate-400 hidden sm:inline">Di chuột vào các điểm vector trên Canvas để xem chi tiết</span>
+                            <span class="text-slate-500 hidden sm:inline">Di chuột vào các điểm vector trên Canvas để xem chi tiết</span>
                         </div>
                     </div>
 
                     <!-- Hộp Giải thích Vai trò Thành phần (Pedagogical Explanation Box) -->
-                    <div class="bg-slate-900/90 border border-slate-700/80 rounded-lg p-3.5 flex gap-3 items-start">
-                        <div class="w-8 h-8 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center shrink-0 mt-0.5">
+                    <div class="bg-blue-50/80 border border-blue-200 rounded-lg p-3.5 flex gap-3 items-start">
+                        <div class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
                             <i class="fa-solid fa-lightbulb"></i>
                         </div>
                         <div class="flex-1">
-                            <h3 id="edu-title" class="text-xs font-bold text-blue-300 uppercase tracking-wide mb-1">Vai trò của Document Loading & Chunking</h3>
-                            <p id="edu-desc" class="text-xs text-slate-300 leading-relaxed">
+                            <h3 id="edu-title" class="text-xs font-bold text-blue-900 uppercase tracking-wide mb-1">Vai trò của Document Loading & Chunking</h3>
+                            <p id="edu-desc" class="text-xs text-slate-700 leading-relaxed">
                                 Mô hình ngôn ngữ lớn (LLM) có giới hạn về cửa sổ ngữ cảnh (Context Window) và khó tìm thông tin chính xác trong một văn bản quá dài. Bước này chia tài liệu lớn thành các đoạn nhỏ (Chunks) mang ý nghĩa trọn vẹn để dễ dàng lập chỉ mục và truy xuất.
                             </p>
                         </div>
@@ -296,11 +297,11 @@
                     
                     <!-- Cột Inspect 1: Danh sách Chunks & Điểm Similarity -->
                     <div class="glass-panel rounded-xl p-4 flex flex-col gap-2.5 h-72">
-                        <div class="flex items-center justify-between border-b border-slate-700/70 pb-2">
-                            <h3 class="text-xs font-bold text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
-                                <i class="fa-solid fa-layer-group text-blue-400"></i> Kho Chunks & Vector Similarity
+                        <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                                <i class="fa-solid fa-layer-group text-blue-600"></i> Kho Chunks & Vector Similarity
                             </h3>
-                            <span class="text-[11px] text-slate-400 font-mono">Cosine Sim</span>
+                            <span class="text-[11px] text-slate-500 font-mono">Cosine Sim</span>
                         </div>
                         <div id="chunks-inspector" class="flex-1 overflow-y-auto flex flex-col gap-2 pr-1">
                             <!-- Render danh sách chunks tại đây -->
@@ -309,14 +310,14 @@
 
                     <!-- Cột Inspect 2: Augmented Prompt & LLM Generation -->
                     <div class="glass-panel rounded-xl p-4 flex flex-col gap-2.5 h-72">
-                        <div class="flex items-center justify-between border-b border-slate-700/70 pb-2">
-                            <h3 class="text-xs font-bold text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
-                                <i class="fa-solid fa-wand-magic-sparkles text-emerald-400"></i> Prompt & Câu Trả Lời LLM
+                        <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                                <i class="fa-solid fa-wand-magic-sparkles text-emerald-600"></i> Prompt & Câu Trả Lời LLM
                             </h3>
-                            <span id="llm-status" class="text-[11px] text-slate-400 font-mono">Chờ bước 6-7</span>
+                            <span id="llm-status" class="text-[11px] text-slate-500 font-mono">Chờ bước 6-7</span>
                         </div>
                         <div id="generation-inspector" class="flex-1 overflow-y-auto flex flex-col gap-2.5 pr-1 text-xs">
-                            <div class="bg-slate-950/70 border border-slate-800 rounded-lg p-2.5 text-slate-400 italic">
+                            <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-slate-600 italic">
                                 Chạy mô phỏng đến Bước 6 (Augmentation) và Bước 7 (Generation) để quan sát cách Context được ghép vào Prompt và cách LLM tổng hợp câu trả lời.
                             </div>
                         </div>
@@ -329,7 +330,7 @@
     </main>
 
     <!-- Footer -->
-    <footer class="bg-slate-950 border-t border-slate-800 py-4 mt-8">
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8">
         <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
             <div>Thiết kế phục vụ giảng dạy môn Trí tuệ Nhân tạo & Xử lý Ngôn ngữ Tự nhiên (NLP).</div>
             <div>Mô phỏng thuật toán Embedding 2D Projection & Cosine Similarity trực tiếp trên trình duyệt.</div>
@@ -338,8 +339,8 @@
 
     <!-- Thông báo Toast (Thay thế alert) -->
     <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
-        <div class="bg-slate-800 border border-slate-600 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-xs">
-            <i id="toast-icon" class="fa-solid fa-circle-info text-blue-400 text-base"></i>
+        <div class="bg-white border border-slate-300 text-slate-800 px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 text-xs font-medium">
+            <i id="toast-icon" class="fa-solid fa-circle-info text-blue-600 text-base"></i>
             <span id="toast-message">Thông báo</span>
         </div>
     </div>
@@ -434,7 +435,7 @@
             isPlaying: false,
             playTimer: null,
             animProgress: 0, // 0 -> 1 cho hiệu ứng chuyển động từng bước
-            chunks: [],      // Mảng các object: { id, text, vector2D, rawVec, similarity, isTopK, x, y, targetX, targetY }
+            chunks: [],      // Mảng các object: { id, text, vec2D, rawVec, similarity, isTopK, screenX, screenY }
             queryText: "",
             queryVector2D: null,
             queryRawVec: null,
@@ -464,8 +465,8 @@
             
             toastMsg.textContent = msg;
             toastIcon.className = type === 'error' 
-                ? 'fa-solid fa-circle-exclamation text-rose-400 text-base'
-                : 'fa-solid fa-circle-check text-emerald-400 text-base';
+                ? 'fa-solid fa-circle-exclamation text-rose-600 text-base'
+                : 'fa-solid fa-circle-check text-emerald-600 text-base';
             
             toast.classList.remove('translate-y-20', 'opacity-0');
             setTimeout(() => {
@@ -474,287 +475,190 @@
         }
 
         /**
-         * BỘ XỬ LÝ NGÔN NGỮ & MÔ PHỎNG EMBEDDING TOÁN HỌC (LIGHTWEIGHT NLP ENGINE)
+         * BỘ XỬ LÝ NGÔN NGỮ & VECTOR TOÁN HỌC (MÔ PHỎNG EMBEDDING & COSINE SIMILARITY)
          */
-        // Danh sách từ dừng tiếng Việt cơ bản để trích xuất từ khóa chính xác hơn
-        const STOP_WORDS = new Set(['là', 'và', 'của', 'các', 'những', 'trong', 'cho', 'được', 'với', 'từ', 'có', 'không', 'một', 'để', 'như', 'về', 'theo', 'tại', 'khi', 'này', 'đó', 'thì', 'mà', 'cũng', 'nhằm', 'vào', 'ra', 'lên', 'xuống', 'gì', 'nào', 'bao', 'nhiêu', 'làm', 'sao', 'ở', 'đâu', 'tại', 'sự', 'việc']);
+        const STOP_WORDS = new Set([
+            'là', 'và', 'của', 'có', 'được', 'trong', 'cho', 'với', 'các', 'những', 'một', 'để',
+            'khi', 'từ', 'này', 'đó', 'theo', 'về', 'như', 'thì', 'mà', 'bị', 'do', 'nên', 'cần',
+            'gì', 'nào', 'sao', 'bao', 'nhiêu', 'làm', 'tại', 'ở', 'đâu', 'the', 'is', 'in', 'and', 'to', 'of'
+        ]);
 
+        // Tách từ và chuẩn hóa tiếng Việt cơ bản
         function tokenize(text) {
-            return text.toLowerCase()
-                .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?"'“”]/g, " ")
+            return text
+                .toLowerCase()
+                .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?""''\[\]]/g, " ")
                 .split(/\s+/)
                 .filter(w => w.length > 1 && !STOP_WORDS.has(w));
         }
 
-        // Xây dựng từ điển & vector Bag-of-Words chuẩn hóa L2
-        function buildVocabularyAndVectors(texts) {
-            const vocabSet = new Set();
-            const tokenizedDocs = texts.map(t => {
-                const tokens = tokenize(t);
-                tokens.forEach(tok => vocabSet.add(tok));
-                return tokens;
-            });
-            state.vocab = Array.from(vocabSet);
+        // Chia văn bản thành các Chunks theo kích thước từ cấu hình
+        function chunkDocument(text, maxWords) {
+            const cleanText = text.trim();
+            if (!cleanText) return [];
 
-            // Tạo vector tần suất chuẩn hóa (L2 Norm) cho từng văn bản
-            return tokenizedDocs.map(tokens => {
-                const vec = new Array(state.vocab.length).fill(0);
-                tokens.forEach(tok => {
-                    const idx = state.vocab.indexOf(tok);
-                    if (idx !== -1) vec[idx] += 1;
-                });
-                // Chuẩn hóa độ dài vector (L2 normalization)
-                const norm = Math.sqrt(vec.reduce((sum, val) => sum + val * val, 0)) || 1;
-                return vec.map(v => v / norm);
-            });
-        }
-
-        // Chiếu vector nhiều chiều xuống tọa độ 2D (-1 đến 1) một cách nhất quán (Deterministic Random Projection)
-        function projectTo2D(vec) {
-            if (!vec || vec.length === 0) return { x: 0, y: 0 };
-            let x = 0, y = 0;
-            for (let i = 0; i < vec.length; i++) {
-                // Dùng hàm lượng giác cố định theo chỉ số từ vựng để tạo ma trận chiếu ổn định
-                const angleX = Math.sin(i * 12.9898 + 1.5);
-                const angleY = Math.cos(i * 78.233 + 0.7);
-                x += vec[i] * angleX;
-                y += vec[i] * angleY;
-            }
-            // Khuếch đại nhẹ và giới hạn trong khoảng [-0.85, 0.85] để vẽ đẹp trên canvas
-            const mag = Math.sqrt(x * x + y * y) || 1;
-            const scale = Math.min(0.85, mag * 1.4);
-            return {
-                x: (x / mag) * scale,
-                y: (y / mag) * scale
-            };
-        }
-
-        // Tính độ tương đồng Cosine Similarity giữa 2 vector
-        function cosineSimilarity(vecA, vecB) {
-            if (!vecA || !vecB || vecA.length !== vecB.length) return 0;
-            let dot = 0;
-            for (let i = 0; i < vecA.length; i++) {
-                dot += vecA[i] * vecB[i];
-            }
-            // Kết hợp thêm độ trùng khớp cụm từ chính xác để tăng tính trực quan khi demo
-            return Math.max(0, Math.min(0.99, dot));
-        }
-
-        /**
-         * XỬ LÝ DỮ LIỆU ĐẦU VÀO: CHUNKING & EMBEDDING
-         */
-        function processDocumentPipeline() {
-            const rawText = docInput.value.trim();
-            if (!rawText) {
-                state.chunks = [];
-                updateInspectors();
-                return;
-            }
-
-            const maxWords = parseInt(chunkSizeSelect.value, 10);
-            // Tách đoạn văn theo câu hoặc xuống dòng
-            const sentences = rawText
-                .replace(/\n+/g, '. ')
-                .split(/(?<=[.!?])\s+/)
+            // Tách ưu tiên theo đoạn văn hoặc câu trước để giữ trọn vẹn ngữ nghĩa
+            const sentences = cleanText
+                .split(/(?<=[.!?])\s+|\n+/)
                 .map(s => s.trim())
                 .filter(s => s.length > 0);
 
-            const chunkTexts = [];
-            let currentChunk = "";
+            const chunks = [];
+            let currentChunk = [];
             let currentWordCount = 0;
 
             sentences.forEach(sentence => {
                 const words = sentence.split(/\s+/);
                 if (currentWordCount + words.length > maxWords && currentChunk.length > 0) {
-                    chunkTexts.push(currentChunk.trim());
-                    currentChunk = sentence + " ";
+                    chunks.push(currentChunk.join(' '));
+                    currentChunk = [sentence];
                     currentWordCount = words.length;
                 } else {
-                    currentChunk += sentence + " ";
+                    currentChunk.push(sentence);
                     currentWordCount += words.length;
                 }
             });
-            if (currentChunk.trim().length > 0) {
-                chunkTexts.push(currentChunk.trim());
+
+            if (currentChunk.length > 0) {
+                chunks.push(currentChunk.join(' '));
             }
 
-            // Tính Embedding cho tất cả các chunks
-            const rawVectors = buildVocabularyAndVectors(chunkTexts);
+            return chunks;
+        }
 
-            state.chunks = chunkTexts.map((text, index) => {
-                const pos2D = projectTo2D(rawVectors[index]);
+        // Xây dựng từ điển và chiếu Vector đa chiều xuống không gian 2D [-0.85, 0.85]
+        function computeEmbeddings(chunkTexts, queryText) {
+            const allTexts = [...chunkTexts, queryText];
+            const vocabSet = new Set();
+            allTexts.forEach(t => tokenize(t).forEach(tok => vocabSet.add(tok)));
+            state.vocab = Array.from(vocabSet);
+
+            // Hàm tạo vector Bag-of-Words có trọng số
+            const textToVec = (txt) => {
+                const tokens = tokenize(txt);
+                const vec = new Array(state.vocab.length).fill(0);
+                tokens.forEach(tok => {
+                    const idx = state.vocab.indexOf(tok);
+                    if (idx !== -1) vec[idx] += 1;
+                });
+                return vec;
+            };
+
+            // Hàm chiếu xác định (Deterministic Random Projection) xuống 2D để trực quan hóa ổn định
+            const projectTo2D = (vec, seedOffset = 0) => {
+                if (vec.length === 0) return { x: 0, y: 0 };
+                let x = 0, y = 0;
+                for (let i = 0; i < vec.length; i++) {
+                    if (vec[i] > 0) {
+                        const angle = ((i + 1) * 2.39996 + seedOffset) % (Math.PI * 2);
+                        x += vec[i] * Math.cos(angle);
+                        y += vec[i] * Math.sin(angle);
+                    }
+                }
+                const norm = Math.hypot(x, y) || 1;
+                // Chuẩn hóa bán kính vào khoảng [0.25, 0.82] để phân bố đẹp trên Canvas
+                const mag = Math.min(0.82, Math.max(0.28, Math.tanh(norm / 2.5) * 0.85));
+                return {
+                    x: (x / norm) * mag,
+                    y: (y / norm) * mag
+                };
+            };
+
+            // Tính Cosine Similarity giữa 2 vector
+            const cosineSimilarity = (vA, vB) => {
+                let dot = 0, normA = 0, normB = 0;
+                for (let i = 0; i < vA.length; i++) {
+                    dot += vA[i] * vB[i];
+                    normA += vA[i] * vA[i];
+                    normB += vB[i] * vB[i];
+                }
+                if (normA === 0 || normB === 0) return 0;
+                return dot / (Math.sqrt(normA) * Math.sqrt(normB));
+            };
+
+            const qRawVec = textToVec(queryText);
+            const qVec2D = projectTo2D(qRawVec);
+
+            const processedChunks = chunkTexts.map((txt, index) => {
+                const rawVec = textToVec(txt);
+                const vec2D = projectTo2D(rawVec);
+                const sim = cosineSimilarity(rawVec, qRawVec);
                 return {
                     id: index + 1,
-                    text: text,
-                    rawVec: rawVectors[index],
-                    vec2D: pos2D,
-                    similarity: 0,
+                    text: txt,
+                    rawVec,
+                    vec2D,
+                    similarity: sim,
                     isTopK: false,
-                    // Tọa độ animation trên canvas
-                    animX: 0,
-                    animY: 0
+                    screenX: 0,
+                    screenY: 0
                 };
             });
 
-            document.getElementById('chunk-count-badge').textContent = `${state.chunks.length} chunks`;
+            // Sắp xếp và đánh dấu Top-K
+            const topK = parseInt(topKSelect.value, 10) || 2;
+            const sorted = [...processedChunks].sort((a, b) => b.similarity - a.similarity);
+            const topIds = new Set(sorted.slice(0, topK).filter(c => c.similarity > 0).map(c => c.id));
             
-            // Nếu đã có câu hỏi, tính lại Query Embedding & Retrieval
-            processQueryPipeline();
+            // Nếu không có từ khóa trùng khớp nào (sim == 0), lấy tạm topK đầu tiên với điểm thấp
+            if (topIds.size === 0 && sorted.length > 0) {
+                sorted.slice(0, topK).forEach(c => topIds.add(c.id));
+            }
+
+            processedChunks.forEach(c => {
+                if (topIds.has(c.id)) c.isTopK = true;
+            });
+
+            state.chunks = processedChunks;
+            state.queryRawVec = qRawVec;
+            state.queryVector2D = qVec2D;
+            state.topKChunks = processedChunks
+                .filter(c => c.isTopK)
+                .sort((a, b) => b.similarity - a.similarity);
         }
 
-        function processQueryPipeline() {
-            const qText = queryInput.value.trim();
-            state.queryText = qText;
+        // Xây dựng Augmented Prompt & Câu trả lời tổng hợp mô phỏng
+        function buildPromptAndGeneration() {
+            const contextBlock = state.topKChunks
+                .map((c, idx) => `[Đoạn trích #${c.id} - Độ tương đồng ${(c.similarity * 100).toFixed(1)}%]:\n"${c.text}"`)
+                .join('\n\n');
 
-            if (!qText || state.chunks.length === 0) {
-                state.queryVector2D = null;
-                state.topKChunks = [];
-                updateInspectors();
-                return;
-            }
+            state.augmentedPrompt = `SYSTEM INSTRUCTION:\nBạn là trợ lý AI học thuật. Hãy trả lời câu hỏi của người dùng CHỈ dựa trên các đoạn ngữ cảnh (Context) được cung cấp dưới đây. Nếu không có thông tin, hãy nói rõ.\n\nCONTEXT:\n${contextBlock || "(Không tìm thấy ngữ cảnh phù hợp)"}\n\nUSER QUESTION:\n${state.queryText}`;
 
-            // Chuyển câu hỏi thành vector dựa trên từ điển của hệ thống
-            const tokens = tokenize(qText);
-            const qVec = new Array(state.vocab.length).fill(0);
-            tokens.forEach(tok => {
-                const idx = state.vocab.indexOf(tok);
-                if (idx !== -1) qVec[idx] += 1;
-            });
-            const norm = Math.sqrt(qVec.reduce((sum, val) => sum + val * val, 0)) || 1;
-            state.queryRawVec = qVec.map(v => v / norm);
-            state.queryVector2D = projectTo2D(state.queryRawVec);
-
-            // Tính Cosine Similarity cho từng chunk
-            const topK = parseInt(topKSelect.value, 10);
-            state.chunks.forEach(chunk => {
-                let sim = cosineSimilarity(state.queryRawVec, chunk.rawVec);
-                // Thưởng nhẹ nếu có từ khóa trùng khớp trực tiếp (giúp người học thấy rõ sự liên quan)
-                const qLower = qText.toLowerCase();
-                const cLower = chunk.text.toLowerCase();
-                tokens.forEach(t => {
-                    if (t.length > 3 && cLower.includes(t)) sim = Math.min(0.99, sim + 0.06);
-                });
-                chunk.similarity = sim;
-                chunk.isTopK = false;
-            });
-
-            // Sắp xếp và chọn Top-K
-            const sorted = [...state.chunks].sort((a, b) => b.similarity - a.similarity);
-            state.topKChunks = sorted.slice(0, topK).filter(c => c.similarity > 0.05);
-            state.topKChunks.forEach(c => {
-                const original = state.chunks.find(item => item.id === c.id);
-                if (original) original.isTopK = true;
-            });
-
-            // Tạo Augmented Prompt (Bước 6)
-            const contextBlock = state.topKChunks.length > 0
-                ? state.topKChunks.map(c => `[Chunk #${c.id} - Sim: ${(c.similarity * 100).toFixed(1)}%]: ${c.text}`).join("\n")
-                : "Không tìm thấy thông tin liên quan trong cơ sở dữ liệu.";
-
-            state.augmentedPrompt = `SYSTEM: Bạn là trợ lý AI học thuật. Chỉ trả lời câu hỏi dựa trên NGỮ CẢNH (Context) được cung cấp dưới đây. Nếu không có thông tin, hãy nói không biết.\n\nCONTEXT:\n${contextBlock}\n\nUSER QUESTION: ${state.queryText}`;
-
-            // Mô phỏng LLM Generation (Bước 7)
-            if (state.topKChunks.length > 0) {
-                const bestSentences = state.topKChunks.map(c => c.text).join(" ");
-                state.generatedAnswer = `Dựa trên tài liệu được truy xuất (độ tương đồng cao nhất ${(state.topKChunks[0].similarity * 100).toFixed(1)}%), câu trả lời cho vấn đề "${state.queryText}" là:\n\n"${bestSentences}"`;
+            if (state.topKChunks.length === 0 || state.topKChunks[0].similarity < 0.05) {
+                state.generatedAnswer = `Dựa trên tài liệu được cung cấp, hệ thống không tìm thấy đoạn thông tin nào có độ tương đồng ngữ nghĩa đủ cao để trả lời chính xác câu hỏi: "${state.queryText}".\n\n(Cơ chế RAG đã ngăn chặn LLM tự ý suy diễn ngoài dữ liệu nguồn).`;
             } else {
-                state.generatedAnswer = `Xin lỗi, tôi không tìm thấy thông tin phù hợp trong tài liệu hiện tại để trả lời câu hỏi "${state.queryText}". (Cơ chế chống ảo giác của RAG đã ngăn LLM tự bịa câu trả lời).`;
-            }
-
-            updateInspectors();
-        }
-
-        /**
-         * CẬP NHẬT GIAO DIỆN INSPECTOR BÊN DƯỚI CANVAS
-         */
-        function updateInspectors() {
-            const chunksContainer = document.getElementById('chunks-inspector');
-            const genContainer = document.getElementById('generation-inspector');
-            const llmStatus = document.getElementById('llm-status');
-
-            // 1. Render danh sách Chunks
-            if (state.chunks.length === 0) {
-                chunksContainer.innerHTML = `<div class="text-xs text-slate-500 italic p-3 text-center">Chưa có dữ liệu văn bản. Hãy chọn mẫu hoặc tải file lên.</div>`;
-            } else {
-                // Hiển thị sắp xếp theo similarity nếu đã tới bước 5 trở lên
-                const displayList = state.currentStep >= 5 
-                    ? [...state.chunks].sort((a, b) => b.similarity - a.similarity)
-                    : state.chunks;
-
-                chunksContainer.innerHTML = displayList.map(chunk => {
-                    const isMatched = state.currentStep >= 5 && chunk.isTopK;
-                    const simPercent = (chunk.similarity * 100).toFixed(1);
-                    const vecPreview = `[${chunk.vec2D.x.toFixed(2)}, ${chunk.vec2D.y.toFixed(2)}, ...]`;
-                    
-                    return `
-                        <div class="p-2.5 rounded-lg border transition-all ${isMatched ? 'bg-emerald-950/40 border-emerald-500/60 shadow-sm' : 'bg-slate-900/70 border-slate-800'}">
-                            <div class="flex items-center justify-between gap-2 mb-1">
-                                <span class="text-[11px] font-mono font-bold ${isMatched ? 'text-emerald-400' : 'text-blue-400'}">
-                                    Chunk #${chunk.id} ${isMatched ? '★ (Top-K)' : ''}
-                                </span>
-                                <div class="flex items-center gap-2">
-                                    ${state.currentStep >= 2 ? `<span class="text-[10px] font-mono text-slate-400 bg-slate-800 px-1.5 py-0.5 rounded">Vec: ${vecPreview}</span>` : ''}
-                                    ${state.currentStep >= 5 ? `<span class="text-[11px] font-mono font-bold ${isMatched ? 'text-emerald-300' : 'text-slate-400'}">${simPercent}%</span>` : ''}
-                                </div>
-                            </div>
-                            <p class="text-xs text-slate-300 leading-snug">${chunk.text}</p>
-                        </div>
-                    `;
-                }).join('');
-            }
-
-            // 2. Render Prompt & LLM Generation
-            if (state.currentStep < 6) {
-                llmStatus.textContent = "Chờ bước 6-7";
-                llmStatus.className = "text-[11px] text-slate-400 font-mono";
-                genContainer.innerHTML = `
-                    <div class="bg-slate-950/70 border border-slate-800 rounded-lg p-3 text-slate-400 italic flex flex-col gap-2">
-                        <span>Hệ thống đang ở <strong>Bước ${state.currentStep}</strong>.</span>
-                        <span>Hãy tiến tới <strong>Bước 6 (Augmentation)</strong> để xem cấu trúc Prompt kết hợp Context, và <strong>Bước 7 (Generation)</strong> để xem câu trả lời hoàn chỉnh.</span>
-                    </div>
-                `;
-            } else if (state.currentStep === 6) {
-                llmStatus.textContent = "Đang ghép Prompt";
-                llmStatus.className = "text-[11px] text-amber-400 font-mono";
-                genContainer.innerHTML = `
-                    <div class="flex flex-col gap-1.5">
-                        <span class="text-[11px] font-bold text-amber-400 uppercase"><i class="fa-solid fa-code-merge mr-1"></i>Augmented Prompt gửi tới LLM:</span>
-                        <pre class="bg-slate-950 border border-amber-800/50 rounded-lg p-2.5 text-[11px] text-slate-200 font-mono whitespace-pre-wrap leading-relaxed">${state.augmentedPrompt}</pre>
-                    </div>
-                `;
-            } else {
-                llmStatus.textContent = "Hoàn thành Generation";
-                llmStatus.className = "text-[11px] text-emerald-400 font-mono";
-                genContainer.innerHTML = `
-                    <div class="flex flex-col gap-2.5">
-                        <div class="bg-emerald-950/40 border border-emerald-600/50 rounded-lg p-3">
-                            <span class="text-[11px] font-bold text-emerald-400 uppercase block mb-1"><i class="fa-solid fa-robot mr-1"></i>Câu trả lời từ LLM (Grounded Answer):</span>
-                            <p class="text-xs text-white leading-relaxed whitespace-pre-line">${state.generatedAnswer}</p>
-                        </div>
-                        <details class="bg-slate-950/80 border border-slate-800 rounded-lg p-2">
-                            <summary class="text-[11px] text-slate-400 cursor-pointer font-mono hover:text-slate-200">Xem Augmented Prompt đầu vào</summary>
-                            <pre class="mt-2 text-[10px] text-slate-400 font-mono whitespace-pre-wrap">${state.augmentedPrompt}</pre>
-                        </details>
-                    </div>
-                `;
+                const primaryInfo = state.topKChunks.map(c => c.text).join(' ');
+                const refs = state.topKChunks.map(c => `Chunk #${c.id}`).join(', ');
+                state.generatedAnswer = `Dựa trên dữ liệu truy xuất từ tài liệu (${refs}), câu trả lời cho thắc mắc của bạn như sau:\n\n${primaryInfo}\n\n[Nguồn xác thực: Đã đối chiếu trực tiếp với ${state.topKChunks.length} đoạn văn bản có độ tương đồng cao nhất trong Vector Database].`;
             }
         }
 
         /**
-         * ĐIỀU KHIỂN CÁC BƯỚC MÔ PHỎNG (STEP CONTROLLER)
+         * CẬP NHẬT TOÀN BỘ PIPELINE DỮ LIỆU KHI INPUT THAY ĐỔI
          */
-        function goToStep(stepNumber) {
-            if (stepNumber < 1) stepNumber = 1;
-            if (stepNumber > 7) {
-                stepNumber = 7;
-                stopAutoPlay();
-            }
+        function recomputePipeline() {
+            const rawDoc = docInput.value;
+            const maxWords = parseInt(chunkSizeSelect.value, 10) || 28;
+            const chunkTexts = chunkDocument(rawDoc, maxWords);
 
-            state.currentStep = stepNumber;
-            state.animProgress = 0; // Khởi động lại hiệu ứng animation của bước mới
+            state.queryText = queryInput.value.trim() || "Tóm tắt nội dung chính của tài liệu?";
+            computeEmbeddings(chunkTexts, state.queryText);
+            buildPromptAndGeneration();
 
-            // Cập nhật UI các nút bước
-            document.querySelectorAll('.step-badge').forEach(btn => {
+            document.getElementById('chunk-count-badge').textContent = `${state.chunks.length} chunks`;
+            updateInspectorUI();
+        }
+
+        /**
+         * CẬP NHẬT GIAO DIỆN BƯỚC HIỆN TẠI & BẢNG INSPECT
+         */
+        function setStep(stepNumber) {
+            state.currentStep = Math.max(1, Math.min(7, stepNumber));
+            state.animProgress = 0;
+
+            // Cập nhật trạng thái 7 nút bước
+            document.querySelectorAll('#steps-tracker .step-badge').forEach(btn => {
                 const s = parseInt(btn.getAttribute('data-step'), 10);
                 btn.classList.remove('active', 'completed');
                 if (s === state.currentStep) {
@@ -764,64 +668,118 @@
                 }
             });
 
-            // Cập nhật tiêu đề & giải thích sư phạm
+            // Cập nhật tiêu đề Canvas và hộp giải thích sư phạm
             const info = STEP_INFO[state.currentStep];
             document.getElementById('canvas-title').textContent = info.title;
+            document.getElementById('canvas-subtitle').textContent = `Bước ${state.currentStep} / 7 • ${state.isPlaying ? 'Đang chạy tự động' : 'Chế độ từng bước'}`;
             document.getElementById('edu-title').textContent = info.eduTitle;
             document.getElementById('edu-desc').textContent = info.eduDesc;
-            document.getElementById('canvas-subtitle').textContent = `Bước ${state.currentStep} / 7`;
 
+            // Nút Lùi
             document.getElementById('btn-prev').disabled = (state.currentStep === 1);
 
-            updateInspectors();
+            updateInspectorUI();
         }
 
-        function startAutoPlay() {
-            if (state.currentStep === 7) {
-                goToStep(1);
+        function updateInspectorUI() {
+            const chunksContainer = document.getElementById('chunks-inspector');
+            const genContainer = document.getElementById('generation-inspector');
+            const llmStatus = document.getElementById('llm-status');
+
+            // 1. Render danh sách Chunks & Similarity
+            if (state.chunks.length === 0) {
+                chunksContainer.innerHTML = `<div class="text-xs text-slate-400 italic p-3 text-center">Chưa có nội dung văn bản để phân mảnh.</div>`;
+            } else {
+                chunksContainer.innerHTML = state.chunks.map(chunk => {
+                    const isMatched = state.currentStep >= 5 && chunk.isTopK;
+                    const simPercent = (chunk.similarity * 100).toFixed(1);
+                    const vecPreview = `[${chunk.vec2D.x.toFixed(2)}, ${chunk.vec2D.y.toFixed(2)}]`;
+
+                    return `
+                        <div class="p-2.5 rounded-lg border transition-all ${isMatched ? 'bg-emerald-50 border-emerald-400 shadow-sm' : 'bg-slate-50 border-slate-200'}">
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="text-[11px] font-mono font-bold ${isMatched ? 'text-emerald-700' : 'text-blue-700'}">
+                                    Chunk #${chunk.id} ${isMatched ? '★ (Top-K)' : ''}
+                                </span>
+                                <div class="flex items-center gap-2">
+                                    ${state.currentStep >= 2 ? `<span class="text-[10px] font-mono text-slate-600 bg-white border border-slate-200 px-1.5 py-0.5 rounded">Vec: ${vecPreview}</span>` : ''}
+                                    ${state.currentStep >= 5 ? `<span class="text-[11px] font-mono font-bold ${isMatched ? 'text-emerald-700' : 'text-slate-500'}">${simPercent}%</span>` : ''}
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-700 leading-snug">${chunk.text}</p>
+                        </div>
+                    `;
+                }).join('');
             }
-            state.isPlaying = true;
-            document.getElementById('icon-play-pause').className = 'fa-solid fa-pause';
-            document.getElementById('text-play-pause').textContent = 'Tạm Dừng';
 
-            state.playTimer = setInterval(() => {
-                if (state.currentStep < 7) {
-                    goToStep(state.currentStep + 1);
-                } else {
-                    stopAutoPlay();
-                    showToast("Đã hoàn thành toàn bộ 7 bước quy trình RAG!");
-                }
-            }, 2600);
-        }
-
-        function stopAutoPlay() {
-            state.isPlaying = false;
-            clearInterval(state.playTimer);
-            document.getElementById('icon-play-pause').className = 'fa-solid fa-play';
-            document.getElementById('text-play-pause').textContent = 'Chạy Toàn Bộ';
+            // 2. Render Prompt & LLM Generation
+            if (state.currentStep < 6) {
+                llmStatus.textContent = "Chờ bước 6-7";
+                llmStatus.className = "text-[11px] text-slate-500 font-mono";
+                genContainer.innerHTML = `
+                    <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-slate-600 italic flex flex-col gap-2">
+                        <span>Hệ thống đang ở <strong>Bước ${state.currentStep}</strong>.</span>
+                        <span>Hãy tiến tới <strong>Bước 6 (Augmentation)</strong> để xem cấu trúc Prompt kết hợp Context, và <strong>Bước 7 (Generation)</strong> để xem câu trả lời hoàn chỉnh.</span>
+                    </div>
+                `;
+            } else if (state.currentStep === 6) {
+                llmStatus.textContent = "Đang ghép Prompt";
+                llmStatus.className = "text-[11px] text-amber-600 font-mono font-semibold";
+                genContainer.innerHTML = `
+                    <div class="flex flex-col gap-1.5">
+                        <span class="text-[11px] font-bold text-amber-700 uppercase"><i class="fa-solid fa-code-merge mr-1"></i>Augmented Prompt gửi tới LLM:</span>
+                        <pre class="bg-amber-50/70 border border-amber-300 rounded-lg p-2.5 text-[11px] text-slate-800 font-mono whitespace-pre-wrap leading-relaxed">${state.augmentedPrompt}</pre>
+                    </div>
+                `;
+            } else {
+                llmStatus.textContent = "Hoàn thành Generation";
+                llmStatus.className = "text-[11px] text-emerald-600 font-mono font-semibold";
+                genContainer.innerHTML = `
+                    <div class="flex flex-col gap-2.5">
+                        <div class="bg-emerald-50 border border-emerald-300 rounded-lg p-3">
+                            <span class="text-[11px] font-bold text-emerald-800 uppercase block mb-1"><i class="fa-solid fa-robot mr-1"></i>Câu trả lời từ LLM (Grounded Answer):</span>
+                            <p class="text-xs text-slate-900 leading-relaxed whitespace-pre-line">${state.generatedAnswer}</p>
+                        </div>
+                        <details class="bg-slate-50 border border-slate-200 rounded-lg p-2">
+                            <summary class="text-[11px] text-slate-600 cursor-pointer font-mono font-medium hover:text-slate-900">Xem Augmented Prompt đầu vào</summary>
+                            <pre class="mt-2 text-[10px] text-slate-600 font-mono whitespace-pre-wrap">${state.augmentedPrompt}</pre>
+                        </details>
+                    </div>
+                `;
+            }
         }
 
         /**
-         * HỆ THỐNG VẼ ĐỒ HỌA HTML5 CANVAS (VISUALIZATION ENGINE)
+         * CÁC HÀM VẼ ĐỒ HỌA HTML5 CANVAS
          */
         function resizeCanvas() {
             const container = document.getElementById('canvas-container');
             const dpr = window.devicePixelRatio || 1;
-            canvas.width = container.clientWidth * dpr;
-            canvas.height = container.clientHeight * dpr;
-            ctx.scale(dpr, dpr);
+            const rect = container.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
 
-        // Hàm vẽ hộp bo góc
-        function drawRoundRect(x, y, w, h, r, fill, stroke, lineWidth = 1.5) {
+        function drawRoundRect(x, y, width, height, radius, fillStyle, strokeStyle, lineWidth = 1) {
             ctx.beginPath();
-            ctx.roundRect(x, y, w, h, r);
-            if (fill) {
-                ctx.fillStyle = fill;
+            ctx.moveTo(x + radius, y);
+            ctx.lineTo(x + width - radius, y);
+            ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+            ctx.lineTo(x + width, y + height - radius);
+            ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+            ctx.lineTo(x + radius, y + height);
+            ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+            ctx.lineTo(x, y + radius);
+            ctx.quadraticCurveTo(x, y, x + radius, y);
+            ctx.closePath();
+
+            if (fillStyle) {
+                ctx.fillStyle = fillStyle;
                 ctx.fill();
             }
-            if (stroke) {
-                ctx.strokeStyle = stroke;
+            if (strokeStyle) {
+                ctx.strokeStyle = strokeStyle;
                 ctx.lineWidth = lineWidth;
                 ctx.stroke();
             }
@@ -833,7 +791,7 @@
             ctx.moveTo(x1, y1);
             const cpX = (x1 + x2) / 2;
             ctx.bezierCurveTo(cpX, y1, cpX, y2, x2, y2);
-            ctx.strokeStyle = active ? color : 'rgba(100, 116, 139, 0.25)';
+            ctx.strokeStyle = active ? color : 'rgba(148, 163, 184, 0.35)';
             ctx.lineWidth = active ? 2.5 : 1.5;
             ctx.stroke();
 
@@ -846,9 +804,9 @@
 
                 ctx.beginPath();
                 ctx.arc(px, py, 4.5, 0, Math.PI * 2);
-                ctx.fillStyle = '#ffffff';
+                ctx.fillStyle = color;
                 ctx.shadowColor = color;
-                ctx.shadowBlur = 10;
+                ctx.shadowBlur = 8;
                 ctx.fill();
                 ctx.shadowBlur = 0;
             }
@@ -867,8 +825,8 @@
                 state.animProgress = Math.min(1, state.animProgress + 0.035);
             }
 
-            // Vẽ lưới tọa độ nền (Grid) tạo cảm giác không gian kỹ thuật
-            ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
+            // Vẽ lưới tọa độ nền (Grid) nhẹ nhàng trên nền sáng
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
             ctx.lineWidth = 1;
             const gridSize = 32;
             for (let gx = 0; gx < W; gx += gridSize) {
@@ -890,14 +848,14 @@
                 const docH = H * 0.52;
 
                 // 1. Vẽ khối Document gốc bên trái
-                drawRoundRect(docX, docY, docW, docH, 12, 'rgba(30, 58, 138, 0.45)', '#3b82f6', 2);
-                ctx.fillStyle = '#93c5fd';
+                drawRoundRect(docX, docY, docW, docH, 12, '#eff6ff', '#2563eb', 2);
+                ctx.fillStyle = '#1d4ed8';
                 ctx.font = 'bold 13px Inter';
                 ctx.textAlign = 'center';
                 ctx.fillText('TÀI LIỆU GỐC', docX + docW / 2, docY + 28);
                 
                 // Vẽ các dòng văn bản tượng trưng bên trong Document
-                ctx.fillStyle = 'rgba(147, 197, 253, 0.35)';
+                ctx.fillStyle = '#bfdbfe';
                 for (let i = 0; i < 7; i++) {
                     const lineW = (docW - 36) * (i === 6 ? 0.6 : 0.95);
                     ctx.fillRect(docX + 18, docY + 48 + i * 22, lineW, 8);
@@ -917,16 +875,16 @@
                     const curY = docY + docH / 2 + (targetY - (docY + docH / 2)) * state.animProgress;
 
                     // Đường nối từ Document sang Chunk
-                    drawDataFlowLine(docX + docW, docY + docH / 2, curX, curY + 20, '#3b82f6', state.animProgress, true);
+                    drawDataFlowLine(docX + docW, docY + docH / 2, curX, curY + 20, '#2563eb', state.animProgress, true);
 
                     // Hộp Chunk
-                    drawRoundRect(curX, curY, chunkW, 42, 8, 'rgba(15, 23, 42, 0.9)', '#60a5fa', 1.5);
-                    ctx.fillStyle = '#38bdf8';
+                    drawRoundRect(curX, curY, chunkW, 42, 8, '#ffffff', '#3b82f6', 1.5);
+                    ctx.fillStyle = '#1d4ed8';
                     ctx.font = 'bold 11px JetBrains Mono';
                     ctx.textAlign = 'left';
                     ctx.fillText(`Chunk #${chunk.id}`, curX + 10, curY + 17);
 
-                    ctx.fillStyle = '#cbd5e1';
+                    ctx.fillStyle = '#334155';
                     ctx.font = '11px Inter';
                     const shortText = chunk.text.length > 26 ? chunk.text.substring(0, 26) + '...' : chunk.text;
                     ctx.fillText(shortText, curX + 10, curY + 33);
@@ -934,18 +892,18 @@
                     // Nếu đang ở Bước 2: Vẽ luồng đi qua Embedding Model biến thành Vector số
                     if (step === 2) {
                         const vecX = W * 0.76;
-                        drawDataFlowLine(curX + chunkW, curY + 21, vecX, curY + 21, '#a855f7', state.animProgress, true);
+                        drawDataFlowLine(curX + chunkW, curY + 21, vecX, curY + 21, '#9333ea', state.animProgress, true);
                         
-                        drawRoundRect(vecX, curY, Math.min(130, W * 0.2), 42, 8, 'rgba(88, 28, 135, 0.45)', '#c084fc', 1.5);
-                        ctx.fillStyle = '#e9d5ff';
-                        ctx.font = '11px JetBrains Mono';
+                        drawRoundRect(vecX, curY, Math.min(130, W * 0.2), 42, 8, '#faf5ff', '#9333ea', 1.5);
+                        ctx.fillStyle = '#6b21a8';
+                        ctx.font = 'bold 11px JetBrains Mono';
                         ctx.fillText(`[${chunk.vec2D.x.toFixed(2)}, ${chunk.vec2D.y.toFixed(2)}]`, vecX + 10, curY + 25);
                     }
                 }
 
                 if (step === 2) {
                     // Nhãn mô hình Embedding ở phía trên luồng
-                    ctx.fillStyle = '#c084fc';
+                    ctx.fillStyle = '#7e22ce';
                     ctx.font = 'bold 12px Inter';
                     ctx.textAlign = 'center';
                     ctx.fillText('⚡ Embedding Model', (chunkStartX + chunkW + W * 0.76) / 2, startY - 18);
@@ -962,19 +920,19 @@
                 const spaceX = (step === 5 ? W * 0.04 : (W - spaceW) / 2);
                 const spaceY = 20;
 
-                drawRoundRect(spaceX, spaceY, spaceW, spaceH, 12, 'rgba(15, 23, 42, 0.75)', '#334155', 1.5);
+                drawRoundRect(spaceX, spaceY, spaceW, spaceH, 12, '#ffffff', '#cbd5e1', 1.5);
 
                 // Trục tọa độ X, Y trong không gian Vector
                 const centerX = spaceX + spaceW / 2;
                 const centerY = spaceY + spaceH / 2;
-                ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+                ctx.strokeStyle = 'rgba(100, 116, 139, 0.28)';
                 ctx.setLineDash([4, 4]);
                 ctx.beginPath(); ctx.moveTo(spaceX + 15, centerY); ctx.lineTo(spaceX + spaceW - 15, centerY); ctx.stroke();
                 ctx.beginPath(); ctx.moveTo(centerX, spaceY + 15); ctx.lineTo(centerX, spaceY + spaceH - 15); ctx.stroke();
                 ctx.setLineDash([]);
 
-                ctx.fillStyle = '#64748b';
-                ctx.font = '11px JetBrains Mono';
+                ctx.fillStyle = '#475569';
+                ctx.font = 'bold 11px JetBrains Mono';
                 ctx.textAlign = 'left';
                 ctx.fillText('VECTOR DATABASE (2D Semantic Space)', spaceX + 14, spaceY + 22);
 
@@ -989,7 +947,6 @@
                 }
 
                 // Vẽ từng điểm Chunk Vector
-                state.hoveredChunk = null;
                 state.chunks.forEach(chunk => {
                     const px = centerX + chunk.vec2D.x * radiusX * (step === 3 ? state.animProgress : 1);
                     const py = centerY - chunk.vec2D.y * radiusY * (step === 3 ? state.animProgress : 1);
@@ -1003,21 +960,21 @@
                             ctx.beginPath();
                             ctx.moveTo(qScreenX, qScreenY);
                             ctx.lineTo(px, py);
-                            ctx.strokeStyle = '#10b981';
+                            ctx.strokeStyle = '#059669';
                             ctx.lineWidth = 2.5;
                             ctx.stroke();
 
                             // Vòng hào quang quanh điểm được chọn
                             ctx.beginPath();
                             ctx.arc(px, py, 14 + Math.sin(Date.now() / 200) * 3, 0, Math.PI * 2);
-                            ctx.fillStyle = 'rgba(16, 185, 129, 0.2)';
+                            ctx.fillStyle = 'rgba(16, 185, 129, 0.22)';
                             ctx.fill();
                         } else {
                             // Đường nét đứt mờ cho các điểm ở xa
                             ctx.beginPath();
                             ctx.moveTo(qScreenX, qScreenY);
                             ctx.lineTo(px, py);
-                            ctx.strokeStyle = 'rgba(148, 163, 184, 0.15)';
+                            ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
                             ctx.lineWidth = 1;
                             ctx.setLineDash([3, 3]);
                             ctx.stroke();
@@ -1029,15 +986,15 @@
                     const isMatched = step === 5 && chunk.isTopK;
                     ctx.beginPath();
                     ctx.arc(px, py, isMatched ? 8 : 6.5, 0, Math.PI * 2);
-                    ctx.fillStyle = isMatched ? '#10b981' : '#3b82f6';
+                    ctx.fillStyle = isMatched ? '#059669' : '#2563eb';
                     ctx.fill();
                     ctx.strokeStyle = '#ffffff';
-                    ctx.lineWidth = 1.5;
+                    ctx.lineWidth = 2;
                     ctx.stroke();
 
                     // Nhãn Chunk #ID
-                    ctx.fillStyle = isMatched ? '#6ee7b7' : '#93c5fd';
-                    ctx.font = isMatched ? 'bold 11px JetBrains Mono' : '10px JetBrains Mono';
+                    ctx.fillStyle = isMatched ? '#065f46' : '#1e40af';
+                    ctx.font = isMatched ? 'bold 11px JetBrains Mono' : 'bold 10px JetBrains Mono';
                     ctx.textAlign = 'center';
                     const label = step === 5 ? `#${chunk.id} (${(chunk.similarity * 100).toFixed(0)}%)` : `#${chunk.id}`;
                     ctx.fillText(label, px, py - 12);
@@ -1048,18 +1005,18 @@
                     const pulse = 12 + Math.sin(Date.now() / 180) * 4;
                     ctx.beginPath();
                     ctx.arc(qScreenX, qScreenY, pulse, 0, Math.PI * 2);
-                    ctx.fillStyle = 'rgba(168, 85, 247, 0.28)';
+                    ctx.fillStyle = 'rgba(147, 51, 234, 0.22)';
                     ctx.fill();
 
                     ctx.beginPath();
                     ctx.arc(qScreenX, qScreenY, 8.5, 0, Math.PI * 2);
-                    ctx.fillStyle = '#a855f7';
+                    ctx.fillStyle = '#9333ea';
                     ctx.fill();
                     ctx.strokeStyle = '#ffffff';
                     ctx.lineWidth = 2;
                     ctx.stroke();
 
-                    ctx.fillStyle = '#e9d5ff';
+                    ctx.fillStyle = '#6b21a8';
                     ctx.font = 'bold 11px Inter';
                     ctx.textAlign = 'center';
                     ctx.fillText('★ USER QUERY', qScreenX, qScreenY + 22);
@@ -1069,9 +1026,9 @@
                 if (step === 5) {
                     const panelX = spaceX + spaceW + 18;
                     const panelW = W - panelX - 18;
-                    drawRoundRect(panelX, spaceY, panelW, spaceH, 12, 'rgba(6, 78, 59, 0.35)', '#10b981', 1.5);
+                    drawRoundRect(panelX, spaceY, panelW, spaceH, 12, '#ecfdf5', '#10b981', 1.5);
                     
-                    ctx.fillStyle = '#34d399';
+                    ctx.fillStyle = '#065f46';
                     ctx.font = 'bold 12px Inter';
                     ctx.textAlign = 'left';
                     ctx.fillText(`TOP-${topKSelect.value} CHUNKS TRUY XUẤT`, panelX + 14, spaceY + 26);
@@ -1079,12 +1036,12 @@
                     state.topKChunks.forEach((c, idx) => {
                         const itemY = spaceY + 45 + idx * 95;
                         if (itemY + 85 < spaceY + spaceH) {
-                            drawRoundRect(panelX + 12, itemY, panelW - 24, 82, 8, 'rgba(15, 23, 42, 0.9)', '#059669', 1);
-                            ctx.fillStyle = '#6ee7b7';
+                            drawRoundRect(panelX + 12, itemY, panelW - 24, 82, 8, '#ffffff', '#34d399', 1.5);
+                            ctx.fillStyle = '#047857';
                             ctx.font = 'bold 11px JetBrains Mono';
                             ctx.fillText(`Chunk #${c.id} • Sim: ${(c.similarity * 100).toFixed(1)}%`, panelX + 20, itemY + 18);
 
-                            ctx.fillStyle = '#e2e8f0';
+                            ctx.fillStyle = '#1e293b';
                             ctx.font = '11px Inter';
                             const line1 = c.text.substring(0, 32);
                             const line2 = c.text.length > 32 ? c.text.substring(32, 64) + '...' : '';
@@ -1103,26 +1060,26 @@
                 const col1W = W * 0.25;
                 
                 // Hộp 1: Retrieved Context (Trên trái)
-                drawRoundRect(col1X, 30, col1W, 145, 10, 'rgba(6, 78, 59, 0.45)', '#10b981', 1.5);
-                ctx.fillStyle = '#34d399';
+                drawRoundRect(col1X, 30, col1W, 145, 10, '#ecfdf5', '#10b981', 1.5);
+                ctx.fillStyle = '#065f46';
                 ctx.font = 'bold 12px Inter';
                 ctx.textAlign = 'left';
                 ctx.fillText('1. Retrieved Context', col1X + 12, 52);
-                ctx.fillStyle = '#cbd5e1';
+                ctx.fillStyle = '#334155';
                 ctx.font = '11px Inter';
                 ctx.fillText(`Tìm thấy ${state.topKChunks.length} đoạn liên quan`, col1X + 12, 74);
                 state.topKChunks.forEach((c, idx) => {
-                    ctx.fillStyle = '#a7f3d0';
-                    ctx.font = '10px JetBrains Mono';
+                    ctx.fillStyle = '#047857';
+                    ctx.font = 'bold 10px JetBrains Mono';
                     ctx.fillText(`• Chunk #${c.id} (${(c.similarity * 100).toFixed(0)}%)`, col1X + 12, 96 + idx * 18);
                 });
 
                 // Hộp 2: User Query (Dưới trái)
-                drawRoundRect(col1X, 205, col1W, 130, 10, 'rgba(88, 28, 135, 0.45)', '#a855f7', 1.5);
-                ctx.fillStyle = '#d8b4fe';
+                drawRoundRect(col1X, 205, col1W, 130, 10, '#faf5ff', '#9333ea', 1.5);
+                ctx.fillStyle = '#6b21a8';
                 ctx.font = 'bold 12px Inter';
                 ctx.fillText('2. User Query', col1X + 12, 227);
-                ctx.fillStyle = '#f3e8ff';
+                ctx.fillStyle = '#3b0764';
                 ctx.font = '11px Inter';
                 const qShort = state.queryText.length > 35 ? state.queryText.substring(0, 35) + '...' : state.queryText;
                 ctx.fillText(`"${qShort}"`, col1X + 12, 252);
@@ -1130,42 +1087,42 @@
                 // Hộp 3: Augmented Prompt (Ở giữa)
                 const col2X = W * 0.37;
                 const col2W = W * 0.26;
-                drawRoundRect(col2X, 75, col2W, 220, 12, 'rgba(120, 53, 15, 0.45)', '#f59e0b', 2);
-                ctx.fillStyle = '#fbbf24';
+                drawRoundRect(col2X, 75, col2W, 220, 12, '#fffbeb', '#f59e0b', 2);
+                ctx.fillStyle = '#b45309';
                 ctx.font = 'bold 12px Inter';
                 ctx.textAlign = 'center';
                 ctx.fillText('AUGMENTED PROMPT', col2X + col2W / 2, 100);
                 
-                ctx.fillStyle = '#fde68a';
-                ctx.font = '10px JetBrains Mono';
+                ctx.fillStyle = '#78350f';
+                ctx.font = 'bold 10px JetBrains Mono';
                 ctx.fillText('[System Instruction]', col2X + col2W / 2, 130);
-                ctx.fillStyle = '#6ee7b7';
+                ctx.fillStyle = '#047857';
                 ctx.fillText('+ [Retrieved Context]', col2X + col2W / 2, 155);
-                ctx.fillStyle = '#d8b4fe';
+                ctx.fillStyle = '#6b21a8';
                 ctx.fillText('+ [User Question]', col2X + col2W / 2, 180);
 
                 // Dòng chảy từ Context & Query vào Augmented Prompt
-                drawDataFlowLine(col1X + col1W, 102, col2X, 150, '#10b981', state.animProgress, true);
-                drawDataFlowLine(col1X + col1W, 270, col2X, 210, '#a855f7', state.animProgress, true);
+                drawDataFlowLine(col1X + col1W, 102, col2X, 150, '#059669', state.animProgress, true);
+                drawDataFlowLine(col1X + col1W, 270, col2X, 210, '#9333ea', state.animProgress, true);
 
                 // Hộp 4: LLM & Final Generation (Bên phải - Bước 7)
                 const col3X = W * 0.71;
                 const col3W = W * 0.25;
                 const isStep7 = (step === 7);
 
-                drawDataFlowLine(col2X + col2W, 185, col3X, 185, '#f59e0b', state.animProgress, isStep7);
+                drawDataFlowLine(col2X + col2W, 185, col3X, 185, '#d97706', state.animProgress, isStep7);
 
-                drawRoundRect(col3X, 75, col3W, 220, 12, isStep7 ? 'rgba(30, 58, 138, 0.65)' : 'rgba(30, 41, 59, 0.4)', isStep7 ? '#38bdf8' : '#475569', 2);
-                ctx.fillStyle = isStep7 ? '#38bdf8' : '#64748b';
+                drawRoundRect(col3X, 75, col3W, 220, 12, isStep7 ? '#eff6ff' : '#f8fafc', isStep7 ? '#2563eb' : '#cbd5e1', 2);
+                ctx.fillStyle = isStep7 ? '#1d4ed8' : '#64748b';
                 ctx.font = 'bold 13px Inter';
                 ctx.textAlign = 'center';
                 ctx.fillText('LLM GENERATION', col3X + col3W / 2, 105);
 
                 if (isStep7) {
-                    ctx.fillStyle = '#ffffff';
-                    ctx.font = '11px Inter';
+                    ctx.fillStyle = '#0f172a';
+                    ctx.font = 'bold 11px Inter';
                     ctx.fillText('✓ Đã tổng hợp câu trả lời', col3X + col3W / 2, 145);
-                    ctx.fillStyle = '#93c5fd';
+                    ctx.fillStyle = '#1e40af';
                     ctx.font = '10px Inter';
                     ctx.fillText('Dựa 100% vào ngữ cảnh', col3X + col3W / 2, 168);
                     ctx.fillText('Hạn chế Hallucination', col3X + col3W / 2, 188);
@@ -1186,13 +1143,13 @@
                 if (tipX + tipW > W) tipX = c.screenX - tipW - 15;
                 if (tipY < 10) tipY = 10;
 
-                drawRoundRect(tipX, tipY, tipW, tipH, 8, 'rgba(15, 23, 42, 0.95)', '#60a5fa', 1.5);
-                ctx.fillStyle = '#60a5fa';
+                drawRoundRect(tipX, tipY, tipW, tipH, 8, '#ffffff', '#2563eb', 1.5);
+                ctx.fillStyle = '#1d4ed8';
                 ctx.font = 'bold 11px JetBrains Mono';
                 ctx.textAlign = 'left';
                 ctx.fillText(`Chunk #${c.id} | Sim: ${(c.similarity * 100).toFixed(1)}%`, tipX + 10, tipY + 18);
 
-                ctx.fillStyle = '#f1f5f9';
+                ctx.fillStyle = '#1e293b';
                 ctx.font = '11px Inter';
                 const s1 = c.text.substring(0, 36);
                 const s2 = c.text.length > 36 ? c.text.substring(36, 72) + '...' : '';
@@ -1215,79 +1172,98 @@
             // Render các nút câu hỏi gợi ý
             const queriesContainer = document.getElementById('sample-queries');
             queriesContainer.innerHTML = preset.queries.map(q => `
-                <button class="sample-q-btn text-left text-[11px] bg-slate-800 hover:bg-purple-900/60 text-slate-300 hover:text-purple-200 border border-slate-700 hover:border-purple-500/60 px-2.5 py-1 rounded-md transition">
+                <button class="sample-q-btn text-left text-[11px] bg-slate-100 hover:bg-purple-50 text-slate-700 hover:text-purple-700 border border-slate-200 hover:border-purple-300 px-2.5 py-1 rounded-md transition font-medium">
                     "${q}"
                 </button>
             `).join('');
 
-            // Gán sự kiện click cho các câu hỏi gợi ý
-            document.querySelectorAll('.sample-q-btn').forEach((btn, idx) => {
+            // Gắn sự kiện click cho các nút câu hỏi gợi ý
+            queriesContainer.querySelectorAll('.sample-q-btn').forEach((btn, idx) => {
                 btn.addEventListener('click', () => {
                     queryInput.value = preset.queries[idx];
-                    processQueryPipeline();
-                    if (state.currentStep < 4) {
-                        goToStep(4);
-                    }
-                    showToast("Đã cập nhật câu hỏi truy vấn!");
+                    recomputePipeline();
+                    setStep(4);
+                    showToast('Đã chọn câu hỏi mẫu & chuyển tới Bước 4!');
                 });
             });
 
-            // Chọn sẵn câu hỏi đầu tiên
+            // Đặt câu hỏi mặc định đầu tiên
             queryInput.value = preset.queries[0];
-            processDocumentPipeline();
+            recomputePipeline();
         }
 
-        // Xử lý Upload file TXT hoặc PDF
+        // Xử lý tải file TXT / PDF từ máy tính
         document.getElementById('file-upload').addEventListener('change', async (e) => {
             const file = e.target.files[0];
             if (!file) return;
 
             try {
-                if (file.type === 'text/plain' || file.name.endsWith('.txt')) {
+                if (file.name.endsWith('.txt')) {
                     const text = await file.text();
                     docInput.value = text;
-                    processDocumentPipeline();
-                    goToStep(1);
+                    recomputePipeline();
+                    setStep(1);
                     showToast(`Đã tải thành công file TXT: ${file.name}`);
-                } else if (file.type === 'application/pdf' || file.name.endsWith('.pdf')) {
-                    showToast("Đang trích xuất văn bản từ file PDF...");
+                } else if (file.name.endsWith('.pdf')) {
+                    if (typeof pdfjsLib === 'undefined') {
+                        showToast('Thư viện đọc PDF chưa sẵn sàng.', 'error');
+                        return;
+                    }
+                    showToast('Đang trích xuất văn bản từ file PDF...');
                     const arrayBuffer = await file.arrayBuffer();
                     const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-                    let fullText = "";
-                    const maxPages = Math.min(pdf.numPages, 5); // Giới hạn 5 trang đầu để mô phỏng mượt mà
-                    for (let i = 1; i <= maxPages; i++) {
-                        const page = await pdf.getPage(i);
+                    let extractedText = '';
+                    const maxPages = Math.min(pdf.numPages, 10); // Giới hạn 10 trang đầu để mượt mà
+                    for (let p = 1; p <= maxPages; p++) {
+                        const page = await pdf.getPage(p);
                         const content = await page.getTextContent();
-                        const strings = content.items.map(item => item.str);
-                        fullText += strings.join(" ") + "\n\n";
+                        const pageStr = content.items.map(item => item.str).join(' ');
+                        extractedText += pageStr + '\n\n';
                     }
-                    docInput.value = fullText.trim();
-                    processDocumentPipeline();
-                    goToStep(1);
-                    showToast(`Đã trích xuất ${maxPages} trang từ PDF: ${file.name}`);
+                    docInput.value = extractedText.trim();
+                    recomputePipeline();
+                    setStep(1);
+                    showToast(`Đã trích xuất ${maxPages} trang từ file PDF: ${file.name}`);
                 } else {
-                    showToast("Vui lòng chỉ chọn file định dạng .TXT hoặc .PDF", "error");
+                    showToast('Chỉ hỗ trợ định dạng .TXT hoặc .PDF', 'error');
                 }
             } catch (err) {
                 console.error(err);
-                showToast("Lỗi khi đọc tệp tin. Vui lòng thử tệp khác.", "error");
+                showToast('Không thể đọc nội dung tệp này.', 'error');
             }
+            e.target.value = '';
         });
 
-        // Các nút điều khiển Playback
-        document.getElementById('btn-prev').addEventListener('click', () => {
-            stopAutoPlay();
-            goToStep(state.currentStep - 1);
-        });
-
-        document.getElementById('btn-step').addEventListener('click', () => {
-            stopAutoPlay();
-            if (state.currentStep < 7) {
-                goToStep(state.currentStep + 1);
-            } else {
-                goToStep(1);
+        // Điều khiển Play / Pause tự động
+        function stopAutoPlay() {
+            state.isPlaying = false;
+            if (state.playTimer) {
+                clearInterval(state.playTimer);
+                state.playTimer = null;
             }
-        });
+            document.getElementById('icon-play-pause').className = 'fa-solid fa-play';
+            document.getElementById('text-play-pause').textContent = 'Chạy Toàn Bộ';
+            document.getElementById('canvas-subtitle').textContent = `Bước ${state.currentStep} / 7 • Tạm dừng`;
+        }
+
+        function startAutoPlay() {
+            if (state.currentStep >= 7) {
+                setStep(1);
+            }
+            state.isPlaying = true;
+            document.getElementById('icon-play-pause').className = 'fa-solid fa-pause';
+            document.getElementById('text-play-pause').textContent = 'Tạm Dừng';
+            document.getElementById('canvas-subtitle').textContent = `Bước ${state.currentStep} / 7 • Đang chạy tự động`;
+
+            state.playTimer = setInterval(() => {
+                if (state.currentStep < 7) {
+                    setStep(state.currentStep + 1);
+                } else {
+                    stopAutoPlay();
+                    showToast('Đã hoàn thành toàn bộ 7 bước quy trình RAG!');
+                }
+            }, 2600);
+        }
 
         document.getElementById('btn-play-pause').addEventListener('click', () => {
             if (state.isPlaying) {
@@ -1297,70 +1273,83 @@
             }
         });
 
+        document.getElementById('btn-step').addEventListener('click', () => {
+            stopAutoPlay();
+            if (state.currentStep < 7) {
+                setStep(state.currentStep + 1);
+            } else {
+                showToast('Bạn đang ở bước cuối cùng (Bước 7). Nhấn "Làm lại" để bắt đầu lại.');
+            }
+        });
+
+        document.getElementById('btn-prev').addEventListener('click', () => {
+            stopAutoPlay();
+            if (state.currentStep > 1) {
+                setStep(state.currentStep - 1);
+            }
+        });
+
         document.getElementById('btn-reset').addEventListener('click', () => {
             stopAutoPlay();
-            processDocumentPipeline();
-            goToStep(1);
-            showToast("Đã đặt lại quy trình về Bước 1.");
+            recomputePipeline();
+            setStep(1);
+            showToast('Đã đặt lại mô phỏng về Bước 1.');
         });
 
         // Click trực tiếp vào từng bước trên thanh tiến trình
-        document.querySelectorAll('.step-badge').forEach(btn => {
+        document.querySelectorAll('#steps-tracker .step-badge').forEach(btn => {
             btn.addEventListener('click', () => {
                 stopAutoPlay();
-                const step = parseInt(btn.getAttribute('data-step'), 10);
-                goToStep(step);
+                const targetStep = parseInt(btn.getAttribute('data-step'), 10);
+                setStep(targetStep);
             });
         });
 
-        // Lắng nghe thay đổi cấu hình & input
+        // Sự kiện thay đổi dữ liệu & cấu hình
         presetSelect.addEventListener('change', (e) => {
             stopAutoPlay();
             loadPreset(e.target.value);
-            goToStep(1);
+            setStep(1);
         });
 
         docInput.addEventListener('input', () => {
-            processDocumentPipeline();
+            recomputePipeline();
         });
 
         chunkSizeSelect.addEventListener('change', () => {
-            processDocumentPipeline();
-            showToast("Đã chia lại các đoạn văn bản (Chunks).");
+            recomputePipeline();
+            showToast(`Đã cập nhật kích thước phân mảnh: ~${chunkSizeSelect.value} từ/chunk`);
         });
 
         topKSelect.addEventListener('change', () => {
-            processQueryPipeline();
-            showToast(`Đã cập nhật truy xuất Top-${topKSelect.value}.`);
+            recomputePipeline();
+            showToast(`Đã cập nhật số lượng truy xuất: Top-${topKSelect.value} Chunks`);
         });
 
         document.getElementById('btn-run-query').addEventListener('click', () => {
-            if (!queryInput.value.trim()) {
-                showToast("Vui lòng nhập nội dung câu hỏi!", "error");
-                return;
-            }
-            processQueryPipeline();
-            if (state.currentStep < 4) goToStep(4);
-            showToast("Đã mã hóa câu hỏi thành Query Vector.");
+            stopAutoPlay();
+            recomputePipeline();
+            setStep(4);
+            showToast('Đã mã hóa câu hỏi thành Query Vector (Bước 4).');
         });
 
-        queryInput.addEventListener('keypress', (e) => {
+        queryInput.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') {
                 document.getElementById('btn-run-query').click();
             }
         });
 
-        // Tương tác Hover chuột trên Canvas để xem chi tiết Vector
+        // Tương tác Hover trên Canvas để xem chi tiết điểm Vector
         canvas.addEventListener('mousemove', (e) => {
             const rect = canvas.getBoundingClientRect();
-            const mouseX = e.clientX - rect.left;
-            const mouseY = e.clientY - rect.top;
+            const mx = e.clientX - rect.left;
+            const my = e.clientY - rect.top;
 
             let found = null;
-            for (const c of state.chunks) {
-                if (c.screenX !== undefined && c.screenY !== undefined) {
-                    const dist = Math.hypot(mouseX - c.screenX, mouseY - c.screenY);
-                    if (dist < 14) {
+            if (state.currentStep === 3 || state.currentStep === 4 || state.currentStep === 5) {
+                for (const c of state.chunks) {
+                    const dist = Math.hypot(mx - c.screenX, my - c.screenY);
+                    if (dist <= 14) {
                         found = c;
                         break;
                     }
@@ -1370,16 +1359,20 @@
             canvas.style.cursor = found ? 'pointer' : 'default';
         });
 
+        canvas.addEventListener('mouseleave', () => {
+            state.hoveredChunk = null;
+        });
+
         window.addEventListener('resize', resizeCanvas);
 
         /**
-         * KHỞI TẠO ỨNG DỤNG KHI TẢI XONG TRANG
+         * KHỞI TẠO ỨNG DỤNG KHI TRANG TẢI XONG
          */
-        window.onload = function() {
+        window.onload = function () {
             resizeCanvas();
             loadPreset('university');
-            goToStep(1);
-            renderCanvas();
+            setStep(1);
+            requestAnimationFrame(renderCanvas);
         };
     </script>
 </body>
