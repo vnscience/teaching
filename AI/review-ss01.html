@@ -1,0 +1,2545 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Khu Vườn AI - AI Sprout Race</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-gradient-1: #e0f7fa;
+      --bg-gradient-2: #f1f8e9;
+      --card-bg: rgba(255, 255, 255, 0.94);
+      --primary: #2e7d32;
+      --primary-light: #4caf50;
+      --primary-dark: #1b5e20;
+      --accent: #ffb300;
+      --accent-dark: #ff8f00;
+      --danger: #e53935;
+      --danger-light: #ffebee;
+      --success-light: #e8f5e9;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --shadow-soft: 0 12px 32px rgba(27, 94, 32, 0.12);
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background: linear-gradient(135deg, var(--bg-gradient-1) 0%, var(--bg-gradient-2) 55%, #fff9c4 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Baloo 2', cursive, sans-serif;
+    }
+
+    /* Main Container */
+    .app-shell {
+      width: 100%;
+      max-width: 1180px;
+      background: var(--card-bg);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-soft);
+      border: 3px solid #ffffff;
+      overflow: hidden;
+      position: relative;
+      backdrop-filter: blur(10px);
+    }
+
+    /* Top Header Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      background: linear-gradient(90deg, #2e7d32 0%, #43a047 100%);
+      color: #fff;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      background: #fff;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.15);
+    }
+
+    .brand-title {
+      font-size: 1.35rem;
+      letter-spacing: 0.3px;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      opacity: 0.9;
+      font-weight: 600;
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      color: #fff;
+      border-radius: 12px;
+      padding: 7px 12px;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.32);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn:active {
+      transform: translateY(1px);
+    }
+
+    /* Screens */
+    .screen {
+      display: none;
+      padding: 20px;
+    }
+
+    .screen.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Start Screen */
+    .start-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 24px;
+      align-items: center;
+      padding: 10px 6px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff8e1;
+      color: #e65100;
+      border: 2px solid #ffe082;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+    }
+
+    .hero-title {
+      font-size: clamp(2rem, 4vw, 2.85rem);
+      color: #1b5e20;
+      line-height: 1.12;
+      margin-bottom: 12px;
+    }
+
+    .hero-desc {
+      font-size: 1.03rem;
+      color: #334155;
+      line-height: 1.55;
+      margin-bottom: 18px;
+    }
+
+    .rules-box {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 20px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .rule-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.95rem;
+      line-height: 1.4;
+    }
+
+    .rule-icon {
+      font-size: 1.25rem;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .btn-primary-big {
+      background: linear-gradient(180deg, #ffca28 0%, #ffb300 100%);
+      color: #3e2723;
+      border: none;
+      border-radius: 16px;
+      padding: 15px 30px;
+      font-family: 'Baloo 2', cursive, sans-serif;
+      font-size: 1.35rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #e65100, 0 10px 20px rgba(255, 179, 0, 0.35);
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .btn-primary-big:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.04);
+    }
+
+    .btn-primary-big:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #e65100;
+    }
+
+    .stages-preview {
+      background: linear-gradient(180deg, #e1f5fe 0%, #e8f5e9 100%);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      border: 3px solid #c8e6c9;
+      text-align: center;
+    }
+
+    .stages-title {
+      font-size: 1.15rem;
+      color: #1b5e20;
+      margin-bottom: 14px;
+    }
+
+    .stage-cards {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stage-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 10px 4px;
+      border: 2px solid #dcedc8;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.04);
+    }
+
+    .stage-emoji {
+      font-size: 1.7rem;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .stage-name {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #2e7d32;
+      line-height: 1.2;
+    }
+
+    .stage-req {
+      font-size: 0.68rem;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .topics-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin-top: 10px;
+    }
+
+    .topic-tag {
+      background: rgba(255, 255, 255, 0.85);
+      color: #2e7d32;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #a5d6a7;
+    }
+
+    /* Playing Screen Layout */
+    .game-layout {
+      display: grid;
+      grid-template-columns: 44% 56%;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    /* Left Panel: Garden Canvas */
+    .garden-panel {
+      display: flex;
+      flex-direction: column;
+      background: #f1f8e9;
+      border-radius: var(--radius-lg);
+      border: 3px solid #c5e1a5;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .garden-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: rgba(255, 255, 255, 0.9);
+      border-bottom: 2px solid #dcedc8;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hp-container {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: #c62828;
+    }
+
+    .hearts-row {
+      display: flex;
+      gap: 2px;
+      font-size: 1.15rem;
+    }
+
+    .heart-item {
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s;
+    }
+
+    .heart-item.lost {
+      opacity: 0.22;
+      filter: grayscale(1);
+      transform: scale(0.8);
+    }
+
+    .stage-badge {
+      background: #e8f5e9;
+      color: #1b5e20;
+      border: 2px solid #81c784;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 330px;
+    }
+
+    canvas#gardenCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .growth-footer {
+      padding: 10px 14px;
+      background: #ffffff;
+      border-top: 2px solid #dcedc8;
+    }
+
+    .growth-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #2e7d32;
+      margin-bottom: 5px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #66bb6a 0%, #ffb300 100%);
+      border-radius: 999px;
+      transition: width 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Right Panel: Quiz Area */
+    .quiz-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .stat-pill {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .stat-pill.timer-pill {
+      background: #fff8e1;
+      border-color: #ffe082;
+    }
+
+    .stat-pill.timer-pill.urgent {
+      background: #ffebee;
+      border-color: #ef9a9a;
+      animation: pulseWarn 0.8s infinite alternate;
+    }
+
+    @keyframes pulseWarn {
+      from { transform: scale(1); }
+      to { transform: scale(1.03); }
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .stat-value {
+      font-family: 'Baloo 2', cursive, sans-serif;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .timer-pill .stat-value {
+      color: #e65100;
+    }
+
+    .timer-pill.urgent .stat-value {
+      color: #c62828;
+    }
+
+    .question-card {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    .category-chip {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .question-text {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.45;
+    }
+
+    .options-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: #1e293b;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 3px 0 #e2e8f0;
+      transition: all 0.14s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: #4caf50;
+      background: #f1f8e9;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 0 #a5d6a7;
+    }
+
+    .option-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #a5d6a7;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-letter {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      color: #475569;
+      font-family: 'Baloo 2', cursive, sans-serif;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+
+    .option-btn:hover:not(:disabled) .option-letter {
+      background: #4caf50;
+      color: #fff;
+    }
+
+    .option-btn.correct {
+      background: #e8f5e9;
+      border-color: #2e7d32;
+      color: #1b5e20;
+      box-shadow: 0 3px 0 #2e7d32;
+    }
+
+    .option-btn.correct .option-letter {
+      background: #2e7d32;
+      color: #fff;
+    }
+
+    .option-btn.wrong {
+      background: #ffebee;
+      border-color: #e53935;
+      color: #b71c1c;
+      box-shadow: 0 3px 0 #e53935;
+    }
+
+    .option-btn.wrong .option-letter {
+      background: #e53935;
+      color: #fff;
+    }
+
+    /* Explanation & Next Bar */
+    .feedback-box {
+      display: none;
+      border-radius: 16px;
+      padding: 13px 16px;
+      animation: slideUp 0.25s ease;
+    }
+
+    .feedback-box.visible {
+      display: block;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .feedback-box.is-correct {
+      background: #e8f5e9;
+      border: 2px solid #66bb6a;
+      color: #1b5e20;
+    }
+
+    .feedback-box.is-wrong {
+      background: #fff3e0;
+      border: 2px solid #ffb74d;
+      color: #bf360c;
+    }
+
+    .feedback-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      font-weight: 800;
+      font-size: 0.96rem;
+    }
+
+    .feedback-exp {
+      font-size: 0.9rem;
+      line-height: 1.42;
+      color: #1e293b;
+      margin-bottom: 10px;
+    }
+
+    .btn-next {
+      width: 100%;
+      background: linear-gradient(180deg, #43a047 0%, #2e7d32 100%);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 18px;
+      font-family: 'Baloo 2', cursive, sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #1b5e20;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-next:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .btn-next:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #1b5e20;
+    }
+
+    /* Result Screen */
+    .result-wrapper {
+      max-width: 680px;
+      margin: 0 auto;
+      text-align: center;
+      padding: 12px 6px;
+    }
+
+    .result-trophy {
+      font-size: 4.2rem;
+      margin-bottom: 6px;
+      display: inline-block;
+      animation: bounceTrophy 1.2s infinite alternate ease-in-out;
+    }
+
+    @keyframes bounceTrophy {
+      from { transform: translateY(0) scale(1); }
+      to { transform: translateY(-8px) scale(1.06); }
+    }
+
+    .result-status {
+      font-size: clamp(1.75rem, 3.5vw, 2.35rem);
+      color: #1b5e20;
+      margin-bottom: 6px;
+    }
+
+    .result-status.lose {
+      color: #c62828;
+    }
+
+    .rank-badge {
+      display: inline-block;
+      background: linear-gradient(90deg, #ffb300, #ff8f00);
+      color: #fff;
+      padding: 7px 20px;
+      border-radius: 999px;
+      font-family: 'Baloo 2', cursive, sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(255, 143, 0, 0.35);
+      margin-bottom: 14px;
+    }
+
+    .result-summary-text {
+      font-size: 1rem;
+      color: #475569;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .result-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .res-box {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 12px 8px;
+    }
+
+    .res-box-val {
+      font-family: 'Baloo 2', cursive, sans-serif;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #2e7d32;
+    }
+
+    .res-box-lbl {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 920px) {
+      .start-grid {
+        grid-template-columns: 1fr;
+      }
+      .game-layout {
+        grid-template-columns: 1fr;
+      }
+      .canvas-wrapper {
+        min-height: 240px;
+      }
+    }
+
+    @media (max-width: 540px) {
+      body {
+        padding: 6px;
+      }
+      .screen {
+        padding: 12px;
+      }
+      .stats-bar, .result-stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .stage-cards {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 4px;
+      }
+      .stage-name {
+        font-size: 0.64rem;
+      }
+      .question-text {
+        font-size: 1.02rem;
+      }
+      .option-btn {
+        padding: 10px 12px;
+        font-size: 0.92rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    <!-- Top Navigation Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon">🌱</div>
+        <div>
+          <div class="brand-title font-display">Khu Vườn AI</div>
+          <div class="brand-sub">AI Sprout Race • Chạy đua chăm cây</div>
+        </div>
+      </div>
+      <div class="top-controls">
+        <button id="btnSoundToggle" class="icon-btn" title="Bật / Tắt âm thanh">
+          <span id="soundIcon">🔊</span>
+          <span id="soundText">Âm thanh: Bật</span>
+        </button>
+        <button id="btnRestartTop" class="icon-btn" style="display: none;" title="Chơi lại từ đầu">
+          🔄 Chơi lại
+        </button>
+      </div>
+    </header>
+
+    <!-- Security Notice Banner (Non-blocking toast when DevTools shortcut pressed) -->
+    <div id="securityToast" style="display: none; position: fixed; bottom: 18px; right: 18px; z-index: 9999; background: #1e293b; color: #f8fafc; padding: 12px 18px; border-radius: 14px; font-size: 0.88rem; font-weight: 700; box-shadow: 0 10px 25px rgba(0,0,0,0.25); border: 2px solid #ffb300; align-items: center; gap: 8px;">
+      <span>🛡️</span>
+      <span id="securityToastMsg">Chế độ thi đua đã khóa tính năng xem mã nguồn!</span>
+    </div>
+
+    <!-- SCREEN 1: START SCREEN -->
+    <section id="screenStart" class="screen active">
+      <div class="start-grid">
+        <div>
+          <div class="hero-badge">🎓 Trò chơi học tập tương tác cho sinh viên</div>
+          <h1 class="hero-title">Tưới Kiến Thức AI,<br/>Gặt Hái Vườn Hoa!</h1>
+          <p class="hero-desc">
+            Trở thành <strong>Nhà nông Công nghệ</strong>! Trả lời nhanh 15 câu hỏi trắc nghiệm rút ngẫu nhiên từ ngân hàng 30 câu về Trí tuệ Nhân tạo để nuôi dưỡng mầm cây AI nở hoa rực rỡ trước khi hết 5 phút.
+          </p>
+
+          <div class="rules-box">
+            <div class="rule-item">
+              <span class="rule-icon">💧</span>
+              <div><strong>Trả lời đúng:</strong> Tưới nước mát lành &amp; chiếu nắng giúp cây lớn qua 5 giai đoạn, nhận điểm + thưởng Combo!</div>
+            </div>
+            <div class="rule-item">
+              <span class="rule-icon">🐛</span>
+              <div><strong>Trả lời sai:</strong> Sâu róm tinh nghịch hoặc mây xám xuất hiện làm giảm <strong>1 Tim (HP)</strong>. Cây chịu được tối đa 4 lần sai (5 Tim).</div>
+            </div>
+            <div class="rule-item">
+              <span class="rule-icon">⏱️</span>
+              <div><strong>Thời gian:</strong> Bạn có tổng cộng <strong>05:00 phút</strong> để chinh phục 15 câu hỏi.</div>
+            </div>
+          </div>
+
+          <button id="btnStartGame" class="btn-primary-big">
+            <span>🚀 Bắt Đầu Trồng Cây Ngay</span>
+          </button>
+        </div>
+
+        <div class="stages-preview">
+          <h3 class="stages-title">🌻 Lộ Trình Tiến Hóa Của Cây AI</h3>
+          <div class="stage-cards">
+            <div class="stage-card">
+              <span class="stage-emoji">🌰</span>
+              <div class="stage-name">Hạt Mầm</div>
+              <div class="stage-req">0–2 đúng</div>
+            </div>
+            <div class="stage-card">
+              <span class="stage-emoji">🌱</span>
+              <div class="stage-name">Mầm Non</div>
+              <div class="stage-req">3–5 đúng</div>
+            </div>
+            <div class="stage-card">
+              <span class="stage-emoji">🌿</span>
+              <div class="stage-name">Cây Xanh</div>
+              <div class="stage-req">6–8 đúng</div>
+            </div>
+            <div class="stage-card">
+              <span class="stage-emoji">🌷</span>
+              <div class="stage-name">Đơm Nụ</div>
+              <div class="stage-req">9–11 đúng</div>
+            </div>
+            <div class="stage-card">
+              <span class="stage-emoji">🌸</span>
+              <div class="stage-name">Nở Hoa</div>
+              <div class="stage-req">12+ đúng</div>
+            </div>
+          </div>
+
+          <p style="font-size: 0.88rem; color: #334155; font-weight: 700; margin-top: 8px;">
+            📚 Chủ đề trong ngân hàng 30 câu hỏi:
+          </p>
+          <div class="topics-tags">
+            <span class="topic-tag">🤖 Bản đồ AI &amp; LLM</span>
+            <span class="topic-tag">🌀 Ảo giác (Hallucination)</span>
+            <span class="topic-tag">⚖️ Thiên kiến (Bias)</span>
+            <span class="topic-tag">🖼️ Phân loại ảnh (Lab 1)</span>
+            <span class="topic-tag">📊 Chia dữ liệu D &amp; F</span>
+            <span class="topic-tag">⚙️ Quy trình ML &amp; Phản biện</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: PLAYING SCREEN -->
+    <section id="screenPlay" class="screen">
+      <div class="game-layout">
+        <!-- Left Column: Interactive HTML5 Canvas Garden -->
+        <div class="garden-panel">
+          <div class="garden-hud">
+            <div class="hp-container" title="Sức khỏe của cây (Hết tim cây sẽ héo)">
+              <span>Sức khỏe:</span>
+              <div id="heartsContainer" class="hearts-row">
+                <span class="heart-item">❤️</span>
+                <span class="heart-item">❤️</span>
+                <span class="heart-item">❤️</span>
+                <span class="heart-item">❤️</span>
+                <span class="heart-item">❤️</span>
+              </div>
+            </div>
+            <div id="stageBadge" class="stage-badge">Giai đoạn 1: Hạt Mầm</div>
+          </div>
+
+          <div class="canvas-wrapper" id="canvasWrapper">
+            <canvas id="gardenCanvas"></canvas>
+          </div>
+
+          <div class="growth-footer">
+            <div class="growth-label-row">
+              <span>🌱 Độ phát triển của cây</span>
+              <span id="growthPercentText">0 / 12 câu để nở hoa</span>
+            </div>
+            <div class="progress-track">
+              <div id="growthFill" class="progress-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Quiz Area -->
+        <div class="quiz-panel">
+          <div class="stats-bar">
+            <div id="timerPill" class="stat-pill timer-pill">
+              <div class="stat-label">Thời gian</div>
+              <div id="timerDisplay" class="stat-value">05:00</div>
+            </div>
+            <div class="stat-pill">
+              <div class="stat-label">Câu hỏi</div>
+              <div id="progressDisplay" class="stat-value">1 / 15</div>
+            </div>
+            <div class="stat-pill">
+              <div class="stat-label">Điểm số</div>
+              <div id="scoreDisplay" class="stat-value" style="color: #2e7d32;">0</div>
+            </div>
+            <div class="stat-pill">
+              <div class="stat-label">Chuỗi đúng</div>
+              <div id="comboDisplay" class="stat-value" style="color: #ff8f00;">0 🔥</div>
+            </div>
+          </div>
+
+          <div class="question-card">
+            <span id="questionCategory" class="category-chip">Kiến thức cơ bản AI</span>
+            <div id="questionText" class="question-text">Đang tải câu hỏi...</div>
+          </div>
+
+          <div id="optionsList" class="options-list">
+            <!-- Options injected dynamically -->
+          </div>
+
+          <div id="feedbackBox" class="feedback-box">
+            <div class="feedback-header">
+              <span id="feedbackTitle">✅ Chính xác!</span>
+              <span id="feedbackPoints">+100 điểm</span>
+            </div>
+            <div id="feedbackExp" class="feedback-exp"></div>
+            <button id="btnNextQuestion" class="btn-next">
+              <span id="btnNextLabel">Câu tiếp theo ➔</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: RESULT / GAME OVER SCREEN -->
+    <section id="screenResult" class="screen">
+      <div class="result-wrapper">
+        <div id="resultTrophy" class="result-trophy">🌻</div>
+        <h2 id="resultStatus" class="result-status">Chúc Mừng! Vườn Hoa AI Nở Rộ!</h2>
+        <div id="resultRank" class="rank-badge">🏆 Bậc Thầy Khu Vườn AI</div>
+        <p id="resultSummary" class="result-summary-text">
+          Bạn đã chăm sóc cây AI phát triển rực rỡ với kiến thức vững vàng!
+        </p>
+
+        <div class="result-stats-grid">
+          <div class="res-box">
+            <div id="resScore" class="res-box-val">0</div>
+            <div class="res-box-lbl">Tổng điểm</div>
+          </div>
+          <div class="res-box">
+            <div id="resCorrect" class="res-box-val">0/15</div>
+            <div class="res-box-lbl">Số câu đúng</div>
+          </div>
+          <div class="res-box">
+            <div id="resTimeLeft" class="res-box-val">00:00</div>
+            <div class="res-box-lbl">Thời gian còn lại</div>
+          </div>
+          <div class="res-box">
+            <div id="resStage" class="res-box-val">Nở hoa</div>
+            <div class="res-box-lbl">Cấp độ cây</div>
+          </div>
+        </div>
+
+        <button id="btnPlayAgain" class="btn-primary-big" style="max-width: 360px; margin: 0 auto;">
+          <span>🌱 Chơi Lại Lượt Mới (15 Câu Mới)</span>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 0. LỚP BẢO VỆ CHỐNG XEM MÃ NGUỒN & DEVTOOLS (ANTI-INSPECT)
+     * =========================================================================
+     */
+    (function initAntiInspect() {
+      let toastTimer = null;
+      function showSecurityNotice(msg) {
+        const toast = document.getElementById('securityToast');
+        const msgEl = document.getElementById('securityToastMsg');
+        if (!toast || !msgEl) return;
+        msgEl.textContent = msg;
+        toast.style.display = 'flex';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.style.display = 'none';
+        }, 2600);
+      }
+
+      // 1. Chặn menu chuột phải (Inspect / View Page Source)
+      document.addEventListener('contextmenu', function (e) {
+        e.preventDefault();
+        showSecurityNotice('🛡️ Chuột phải đã được khóa trong chế độ thi đua!');
+        return false;
+      });
+
+      // 2. Chặn các phím tắt mở DevTools, View Source, Save Page
+      document.addEventListener('keydown', function (e) {
+        const key = e.key ? e.key.toUpperCase() : '';
+        const isCtrlOrCmd = e.ctrlKey || e.metaKey;
+
+        // F12
+        if (e.keyCode === 123 || key === 'F12') {
+          e.preventDefault();
+          showSecurityNotice('🛡️ Tính năng kiểm tra phần tử (F12) đã bị vô hiệu hóa!');
+          return false;
+        }
+
+        // Ctrl+Shift+I / J / C hoặc Cmd+Option+I / J / C
+        if (isCtrlOrCmd && e.shiftKey && (key === 'I' || key === 'J' || key === 'C')) {
+          e.preventDefault();
+          showSecurityNotice('🛡️ Không thể mở Công cụ nhà phát triển khi đang chơi!');
+          return false;
+        }
+        if (e.metaKey && e.altKey && (key === 'I' || key === 'J' || key === 'C' || key === 'U')) {
+          e.preventDefault();
+          showSecurityNotice('🛡️ Không thể mở Công cụ nhà phát triển khi đang chơi!');
+          return false;
+        }
+
+        // Ctrl+U (View Source) & Ctrl+S (Save HTML) & Ctrl+P (Print)
+        if (isCtrlOrCmd && (key === 'U' || key === 'S' || key === 'P')) {
+          e.preventDefault();
+          showSecurityNotice('🛡️ Tính năng xem hoặc lưu mã nguồn đã được khóa!');
+          return false;
+        }
+      }, true);
+
+      // 3. Chặn kéo thả hoặc bôi đen sao chép câu hỏi hàng loạt
+      document.addEventListener('selectstart', function (e) {
+        e.preventDefault();
+      });
+      document.addEventListener('copy', function (e) {
+        e.preventDefault();
+        showSecurityNotice('🛡️ Không hỗ trợ sao chép nội dung trong lúc làm bài!');
+      });
+
+      // 4. Phát hiện khung nhìn bị thu hẹp bất thường do bật DevTools dock
+      setInterval(function () {
+        const widthDiff = window.outerWidth - window.innerWidth;
+        const heightDiff = window.outerHeight - window.innerHeight;
+        // Chỉ cảnh báo trên màn hình desktop khi chênh lệch vượt ngưỡng lớn
+        if (window.outerWidth > 768 && (widthDiff > 220 || heightDiff > 240)) {
+          showSecurityNotice('⚠️ Vui lòng đóng bảng kiểm tra (DevTools) để tiếp tục thi đua!');
+        }
+      }, 2000);
+    })();
+
+    /**
+     * =========================================================================
+     * 1. NGÂN HÀNG 30 CÂU HỎI ĐÃ MÃ HÓA (TRÁNH LỘ ĐÁP ÁN TRONG SOURCE HTML)
+     * =========================================================================
+     */
+    const _0xK = 73;
+    function _0xEnc(obj) {
+      const json = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(json);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) {
+        bin += String.fromCharCode(bytes[i] ^ ((_0xK + i * 7) & 0xff));
+      }
+      return btoa(bin);
+    }
+
+    function _0xDec(b64) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        bytes[i] = bin.charCodeAt(i) ^ ((_0xK + i * 7) & 0xff);
+      }
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    // Dữ liệu câu hỏi được đóng gói & mã hóa tự động khi khởi tạo
+    const ENCRYPTED_BANK = (function () {
+      const raw = [
+        // --- Nhóm 1: Bản đồ AI & Khái niệm nền tảng ---
+        {
+          category: "Bản đồ AI & Khái niệm",
+          question: "Trên 'Bản đồ AI', mối quan hệ bao hàm nào sau đây là chính xác nhất?",
+          options: [
+            "Deep Learning bao trùm Machine Learning và AI",
+            "AI bao trùm Machine Learning, bên trong có Deep Learning",
+            "Machine Learning và AI là hai lĩnh vực hoàn toàn tách biệt",
+            "LLM là lĩnh vực rộng nhất chứa cả AI lẫn Deep Learning"
+          ],
+          answer: 1,
+          explanation: "AI là lĩnh vực rộng nhất; Machine Learning là một nhánh của AI; Deep Learning và LLM nằm sâu bên trong ML."
+        },
+        {
+          category: "Bản đồ AI & Khái niệm",
+          question: "Điểm nổi bật nhất của AI Tạo sinh (Generative AI) là khả năng làm gì?",
+          options: [
+            "Chỉ tìm kiếm và liệt kê các đường link trang web có sẵn",
+            "Tạo ra nội dung mới như văn bản, hình ảnh, âm thanh và video",
+            "Tự động sửa chữa các linh kiện phần cứng bị hỏng của máy tính",
+            "Chỉ thực hiện các phép tính cộng trừ nhân chia trên bảng tính"
+          ],
+          answer: 1,
+          explanation: "Generative AI học quy luật từ dữ liệu mẫu để sáng tạo ra nội dung hoàn toàn mới ở nhiều định dạng."
+        },
+        {
+          category: "Bản đồ AI & Khái niệm",
+          question: "Mô hình ngôn ngữ lớn (LLM) như ChatGPT hay Gemini được huấn luyện chủ yếu trên loại dữ liệu nào?",
+          options: [
+            "Các bản vẽ thiết kế mạch điện tử và sơ đồ cơ khí",
+            "Lượng lớn dữ liệu văn bản để xử lý và tạo ra ngôn ngữ",
+            "Các đoạn mã điều khiển cánh tay robot trong nhà máy",
+            "Dữ liệu sóng âm thanh từ các trạm dự báo thời tiết"
+          ],
+          answer: 1,
+          explanation: "LLM (Large Language Model) được huấn luyện trên kho dữ liệu văn bản khổng lồ để hiểu và sinh ngôn ngữ tự nhiên."
+        },
+        {
+          category: "Bản đồ AI & Khái niệm",
+          question: "Khác với phần mềm truyền thống chạy theo luật viết sẵn, Học máy (Machine Learning) hoạt động ra sao?",
+          options: [
+            "Tự học các quy luật từ dữ liệu mẫu được cung cấp",
+            "Chỉ chạy được khi có kết nối mạng vệ tinh tốc độ cao",
+            "Luôn cho ra cùng một đáp án cố định bất kể dữ liệu",
+            "Không cần bất kỳ dữ liệu nào vẫn tự biết mọi kiến thức"
+          ],
+          answer: 0,
+          explanation: "Machine Learning cho phép máy tính tự rút ra quy luật từ dữ liệu mẫu thay vì chờ con người lập trình từng luật."
+        },
+        {
+          category: "Bản đồ AI & Khái niệm",
+          question: "Deep Learning (Học sâu) sử dụng cấu trúc nào để học các đặc trưng phức tạp từ dữ liệu?",
+          options: [
+            "Các bảng tính Excel nối tiếp nhau theo thứ tự bảng chữ cái",
+            "Mạng nơ-ron nhân tạo gồm nhiều lớp xử lý xếp chồng lên nhau",
+            "Hệ thống từ điển đồng nghĩa được biên soạn thủ công",
+            "Các bộ lọc màu sắc cơ bản trong phần mềm chỉnh sửa ảnh"
+          ],
+          answer: 1,
+          explanation: "Deep Learning là nhánh chuyên sâu của ML, dùng mạng nơ-ron nhiều lớp để trích xuất đặc trưng phức tạp."
+        },
+
+        // --- Nhóm 2: Quy trình Machine Learning & Cách LLM sinh văn bản ---
+        {
+          category: "Nguyên lý hoạt động AI",
+          question: "Trong quy trình 6 bước hoạt động của Machine Learning, bước đầu tiên luôn là gì?",
+          options: [
+            "Đưa ra dự đoán kết quả (Prediction)",
+            "Thu thập và nạp dữ liệu đầu vào (Input Data)",
+            "Ra quyết định và hành động (Decision-making)",
+            "Huấn luyện mô hình học máy (Model Training)"
+          ],
+          answer: 1,
+          explanation: "Quy trình bắt đầu từ Input Data -> Data Preparation -> Data Analysis -> Model Training -> Prediction -> Decision-making."
+        },
+        {
+          category: "Nguyên lý hoạt động AI",
+          question: "Sau khi thu thập dữ liệu đầu vào (Input Data), bước 'Data Preparation' dùng để làm gì?",
+          options: [
+            "Xóa toàn bộ dữ liệu cũ để giải phóng bộ nhớ máy tính",
+            "Làm sạch và chuẩn hóa dữ liệu trước khi đưa vào phân tích",
+            "Gửi dữ liệu lên mạng xã hội để nhờ cộng đồng chấm điểm",
+            "In toàn bộ dữ liệu ra giấy để lưu trữ trong thư viện"
+          ],
+          answer: 1,
+          explanation: "Dữ liệu thô thường nhiễu và thiếu đồng nhất nên cần bước Data Preparation để làm sạch và chuẩn hóa."
+        },
+        {
+          category: "Nguyên lý hoạt động AI",
+          question: "Khi gõ câu 'Hôm nay trời Sài Gòn nắng đẹp, chúng ta...', LLM sinh tiếp văn bản bằng cách nào?",
+          options: [
+            "Tra cứu trong sách giáo khoa địa lý xem thời tiết hôm nay ra sao",
+            "Tính xác suất và chọn từ (token) ứng viên tiếp theo nối vào chuỗi",
+            "Hỏi ý kiến người quản trị hệ thống rồi mới gõ từng chữ cái",
+            "Sao chép nguyên văn một đoạn nhật ký có sẵn trên Internet"
+          ],
+          answer: 1,
+          explanation: "LLM hoạt động bằng cách dự đoán xác suất của token (từ/cụm từ) tiếp theo dựa trên chuỗi token trước đó."
+        },
+        {
+          category: "Nguyên lý hoạt động AI",
+          question: "Trong thử nghiệm LLM, việc chỉnh mức 'Temperature' về 0.0 (An toàn tuyệt đối) tạo ra kết quả thế nào?",
+          options: [
+            "AI trả lời ngẫu hứng, mỗi lần chạy ra một câu chuyện khác hẳn",
+            "AI luôn chọn từ có xác suất cao nhất, kết quả giống hệt nhau mỗi lần",
+            "AI tự động tắt tính năng kiểm tra chính tả và ngữ pháp tiếng Việt",
+            "AI từ chối trả lời mọi câu hỏi liên quan đến chủ đề sáng tạo"
+          ],
+          answer: 1,
+          explanation: "Temperature = 0.0 khiến mô hình luôn chọn phương án có xác suất cao nhất, đảm bảo tính ổn định và lặp lại."
+        },
+        {
+          category: "Nguyên lý hoạt động AI",
+          question: "Khi tăng chỉ số 'Temperature' của LLM lên cao (ví dụ 1.5 - 2.0), câu trả lời sẽ thay đổi ra sao?",
+          options: [
+            "Tốc độ gõ chữ chậm lại gấp đôi so với mức mặc định",
+            "Câu trả lời đa dạng, ngẫu hứng hơn nhưng dễ lệch chuẩn hoặc sai",
+            "AI chỉ sử dụng các từ ngữ khoa học chuyên ngành khó hiểu",
+            "Kết quả ở mọi lần bấm chạy đều y hệt nhau từng dấu phẩy"
+          ],
+          answer: 1,
+          explanation: "Temperature cao làm tăng cơ hội chọn các từ có xác suất thấp hơn, giúp văn phong sáng tạo nhưng dễ sinh lỗi."
+        },
+
+        // --- Nhóm 3: Hallucination (Thông tin sai lệch / Ảo giác AI) ---
+        {
+          category: "Hallucination (Ảo giác AI)",
+          question: "Hiện tượng 'Hallucination' ở AI tạo sinh được mô tả chính xác nhất là gì?",
+          options: [
+            "AI báo lỗi mất kết nối mạng khi gặp câu hỏi quá dài",
+            "AI tự tạo ra thông tin nghe rất hợp lý nhưng không có căn cứ",
+            "AI dịch sai vài từ tiếng Anh sang tiếng Việt do thiếu từ điển",
+            "AI hiển thị hình ảnh bị mờ nhòe khi phóng to trên điện thoại"
+          ],
+          answer: 1,
+          explanation: "Hallucination là khi AI 'bịa' ra thông tin nghe rất trôi chảy, thuyết phục nhưng hoàn toàn sai sự thật."
+        },
+        {
+          category: "Hallucination (Ảo giác AI)",
+          question: "Trong bài học thực tế (Case Study tại đại học NTU), vì sao một sinh viên bị giữ điểm 0 cho bài luận dùng AI?",
+          options: [
+            "Vì sinh viên nộp bài trễ hạn so với quy định của giảng viên",
+            "Vì bài luận chứa 14 trích dẫn và dữ liệu giả do AI tự bịa ra",
+            "Vì sinh viên sử dụng phông chữ không đúng chuẩn của nhà trường",
+            "Vì bài luận viết quá ngắn so với số trang tối thiểu yêu cầu"
+          ],
+          answer: 1,
+          explanation: "Hội đồng phát hiện 14 trích dẫn/dữ liệu không tồn tại do AI tạo ảo giác mà sinh viên không kiểm chứng nguồn gốc."
+        },
+        {
+          category: "Hallucination (Ảo giác AI)",
+          question: "Khi nhờ chatbot soạn câu hỏi trắc nghiệm từ một đoạn tài liệu có sẵn, cách nào giúp chống AI suy diễn bịa đặt?",
+          options: [
+            "Yêu cầu AI tự tìm thêm thật nhiều số liệu bên ngoài cho phong phú",
+            "Lệnh rõ chỉ bám sát nguồn và ghi 'Không có đủ thông tin' nếu thiếu",
+            "Bật mức Temperature lên tối đa để AI tự do sáng tạo đáp án",
+            "Không cần đưa tài liệu nguồn, chỉ cần nêu tên chủ đề cho AI viết"
+          ],
+          answer: 1,
+          explanation: "Ràng buộc AI chỉ dựa trên tài liệu cung cấp và cho phép từ chối khi thiếu thông tin giúp giảm hẳn ảo giác."
+        },
+        {
+          category: "Hallucination (Ảo giác AI)",
+          question: "Vì sao văn bản do AI sinh ra 'nghe có vẻ rất đúng' nhưng người dùng vẫn không được tin tuyệt đối?",
+          options: [
+            "Vì AI chỉ ghép từ theo xác suất ngôn ngữ chứ không tự kiểm chứng sự thật",
+            "Vì các công ty công nghệ cố tình cài cắm lỗi sai vào phiên bản miễn phí",
+            "Vì AI chỉ đọc được các tài liệu xuất bản trước năm 2000",
+            "Vì bộ nhớ của AI tự động xóa sạch kiến thức sau mỗi 5 phút"
+          ],
+          answer: 0,
+          explanation: "LLM tối ưu sự trôi chảy về mặt ngôn ngữ nên có thể viết câu sai sự thật với giọng điệu cực kỳ tự tin."
+        },
+        {
+          category: "Hallucination (Ảo giác AI)",
+          question: "Sau khi dùng AI hỗ trợ tạo nội dung học tập (như ở Round B), bước bắt buộc tiếp theo của sinh viên là gì?",
+          options: [
+            "Nộp ngay sản phẩm cho giảng viên để tiết kiệm thời gian",
+            "Rà soát, đối chiếu từng ý với tài liệu gốc và sửa phần vô căn cứ",
+            "Xóa hết phần giải thích để bài làm trông gọn gàng hơn",
+            "Đổi tên các nhân vật trong tài liệu cho sinh động hơn"
+          ],
+          answer: 1,
+          explanation: "Quy trình chuẩn khi dùng AI luôn đòi hỏi con người kiểm chứng trực tiếp với nguồn gốc để loại bỏ lỗi ảo giác."
+        },
+
+        // --- Nhóm 4: Bias (Độ lệch / Thiên kiến của AI) ---
+        {
+          category: "Bias (Thiên kiến AI)",
+          question: "Trong bài học về công cụ AI tuyển dụng kỹ thuật của Amazon (năm 2014), vì sao hệ thống này lại thiên vị nam giới?",
+          options: [
+            "Vì lập trình viên cài đặt lệnh cấm nhận hồ sơ của ứng viên nữ",
+            "Vì dữ liệu hồ sơ lịch sử 10 năm trước đó chủ yếu đến từ nam giới",
+            "Vì hệ thống không đọc được định dạng file hồ sơ của ứng viên nữ",
+            "Vì ứng viên nữ nộp hồ sơ vào khung giờ hệ thống đang bảo trì"
+          ],
+          answer: 1,
+          explanation: "AI học từ dữ liệu lịch sử mất cân bằng giới tính nên tự rút ra quy luật ưu tiên hồ sơ nam giới."
+        },
+        {
+          category: "Bias (Thiên kiến AI)",
+          question: "Nhận định nào sau đây đúng nhất về tính công bằng của trí tuệ nhân tạo?",
+          options: [
+            "AI là máy móc nên luôn công bằng tuyệt đối hơn con người",
+            "AI có thể học, duy trì và khuếch đại thiên kiến từ dữ liệu đầu vào",
+            "AI chỉ bị thiên kiến khi chạy trên các máy tính cấu hình yếu",
+            "Thiên kiến của AI sẽ tự động biến mất sau vài ngày sử dụng"
+          ],
+          answer: 1,
+          explanation: "AI không tự nhiên công bằng; nếu dữ liệu huấn luyện hoặc cách thiết kế có độ lệch, AI sẽ nhân rộng độ lệch đó."
+        },
+        {
+          category: "Bias (Thiên kiến AI)",
+          question: "Ngoài dữ liệu huấn luyện, yếu tố nào khác cũng có thể gây ra Bias (độ lệch) ở kết quả AI?",
+          options: [
+            "Màu sắc vỏ ngoài của chiếc laptop đang sử dụng",
+            "Cách thiết kế hệ thống hoặc bối cảnh áp dụng thực tế",
+            "Tốc độ gõ bàn phím nhanh hay chậm của người dùng",
+            "Kích thước màn hình điện thoại lớn hay nhỏ"
+          ],
+          answer: 1,
+          explanation: "Bias có thể phát sinh từ dữ liệu đầu vào, cách con người thiết kế mô hình hoặc bối cảnh sử dụng lệch chuẩn."
+        },
+        {
+          category: "Bias (Thiên kiến AI)",
+          question: "Trong bài khởi động nhận diện tư thế (Pose Battle), vì sao đôi khi bạn tạo đúng tư thế nhưng AI vẫn chấm điểm thấp?",
+          options: [
+            "Do camera thiếu sáng, góc quay lệch hoặc phông nền gây nhiễu",
+            "Do AI cố tình chấm điểm khắt khe với người chơi ở lượt đầu",
+            "Do trang phục bạn mặc không phải là đồng phục thể thao",
+            "Do loa máy tính đang tắt tiếng nên AI không nghe thấy bạn"
+          ],
+          answer: 0,
+          explanation: "Điều kiện ánh sáng, góc camera và bối cảnh khác với dữ liệu huấn luyện khiến độ chính xác nhận diện bị giảm."
+        },
+        {
+          category: "Bias (Thiên kiến AI)",
+          question: "Đâu là cách tốt nhất để giảm thiểu thiên kiến khi thu thập dữ liệu huấn luyện AI?",
+          options: [
+            "Chỉ lấy dữ liệu từ một nhóm người quen thuộc cho đồng nhất",
+            "Thu thập mẫu đa dạng, cân bằng giữa các nhóm và bối cảnh",
+            "Giảm số lượng mẫu xuống mức tối thiểu để máy học thật nhanh",
+            "Loại bỏ tất cả các trường hợp ngoại lệ khác với số đông"
+          ],
+          answer: 1,
+          explanation: "Dữ liệu đa dạng và cân bằng giúp mô hình học được đặc trưng đại diện cho nhiều nhóm đối tượng khác nhau."
+        },
+
+        // --- Nhóm 5: Thực hành Phân loại ảnh & Chia dữ liệu (Lab 1) ---
+        {
+          category: "Phân loại ảnh (Lab 1)",
+          question: "Trong bài thực hành Lab 1 với Teachable Machine (3 lớp: Bottle, Notebook, Empty scene), giả thuyết thí nghiệm là gì?",
+          options: [
+            "Tăng số lượng ảnh lên gấp đôi sẽ làm hỏng webcam máy tính",
+            "Đổi phông nền sẽ làm giảm khả năng nhận diện vật thể của mô hình",
+            "Mô hình chỉ nhận diện được chai nước khi đặt nằm ngang trên bàn",
+            "Lớp Empty scene luôn chiếm 100% tỷ lệ dự đoán ở mọi góc quay"
+          ],
+          answer: 1,
+          explanation: "Mục tiêu Lab 1 là huấn luyện mô hình phân loại vật dụng và kiểm chứng xem đổi phông nền có làm giảm độ chính xác không."
+        },
+        {
+          category: "Phân loại ảnh (Lab 1)",
+          question: "Khi thu thập dữ liệu huấn luyện cho 3 lớp (Bottle, Notebook, Empty scene), nguyên tắc nào cần tuân thủ?",
+          options: [
+            "Chụp 30–50 ảnh mỗi lớp, thay đổi góc nhìn, khoảng cách và cân bằng mẫu",
+            "Chụp 500 ảnh cho lớp Bottle nhưng chỉ chụp đúng 2 ảnh cho lớp Notebook",
+            "Giữ nguyên một góc chụp và một nền duy nhất cho tất cả các bức ảnh",
+            "Đưa khuôn mặt người và thẻ sinh viên vào chung khung hình để làm mẫu"
+          ],
+          answer: 0,
+          explanation: "Cần 30–50 ảnh mỗi lớp với góc nhìn, khoảng cách đa dạng, số lượng cân bằng và bảo mật (không chụp mặt/giấy tờ)."
+        },
+        {
+          category: "Phân loại ảnh (Lab 1)",
+          question: "Trong Lab 1, 9 ảnh D (chẩn đoán) và 9 ảnh F (kiểm thử cuối) phải được xử lý như thế nào?",
+          options: [
+            "Trộn chung vào tập ảnh huấn luyện để mô hình học cho kỹ",
+            "Giữ riêng hoàn toàn, tuyệt đối không đưa vào tập huấn luyện",
+            "Chỉ dùng để kiểm tra trước khi bắt đầu thu thập dữ liệu",
+            "Xóa bỏ ngay sau khi chụp xong để tránh làm đầy bộ nhớ"
+          ],
+          answer: 1,
+          explanation: "Nguyên tắc vàng là không bao giờ đưa ảnh thử nghiệm (D và F) vào tập huấn luyện để đánh giá khách quan."
+        },
+        {
+          category: "Phân loại ảnh (Lab 1)",
+          question: "Nếu bạn chỉ chụp ảnh cái chai (Bottle) trên nền tường trắng lúc học, khi đưa cái chai ra nền cây xanh AI nhận diện sai. Đây là lỗi gì?",
+          options: [
+            "AI học nhầm đặc trưng của phông nền trắng thay vì hình dáng cái chai",
+            "Ống kính camera bị mờ màu xanh lá cây nên không thấy cái chai",
+            "Phần mềm Teachable Machine chỉ hỗ trợ nhận diện trên nền trắng",
+            "Cái chai đã tự thay đổi kích thước khi di chuyển ra ngoài trời"
+          ],
+          answer: 0,
+          explanation: "Nếu dữ liệu thiếu đa dạng phông nền, mô hình dễ 'học vẹt' nền ảnh thay vì đặc trưng thực sự của vật thể."
+        },
+        {
+          category: "Phân loại ảnh (Lab 1)",
+          question: "Ở 'Thử nghiệm 3' của Lab 1, việc đưa một vật ngoài bài toán (ví dụ chiếc cốc) vào trước camera nhằm mục đích gì?",
+          options: [
+            "Để bổ sung thêm lớp thứ tư cho mô hình ngay lập tức",
+            "Để quan sát xem mô hình phản ứng và gán nhãn nhầm thế nào với vật lạ",
+            "Để kiểm tra độ bền của chiếc cốc khi đặt gần màn hình laptop",
+            "Để làm sạch bộ nhớ đệm của trình duyệt web trước khi nghỉ giải lao"
+          ],
+          answer: 1,
+          explanation: "Mô hình chỉ biết 3 lớp đã học nên đưa vật lạ vào giúp ta hiểu giới hạn ép chọn của hệ thống phân loại."
+        },
+
+        // --- Nhóm 6: Phương pháp học tập & Tư duy phản biện với AI ---
+        {
+          category: "Ứng dụng AI có trách nhiệm",
+          question: "Quy trình ứng dụng AI chuẩn được khuyến nghị trong bài học gồm 4 bước nào?",
+          options: [
+            "Sao chép ➔ Dán bài ➔ Nộp ngay ➔ Chờ điểm",
+            "Dự đoán ➔ Thử nghiệm ➔ Kiểm chứng ➔ Cải tiến",
+            "Tìm kiếm ➔ Tải về ➔ Đổi phông chữ ➔ In ấn",
+            "Đặt câu hỏi ➔ Tin tưởng ➔ Chia sẻ ➔ Kết thúc"
+          ],
+          answer: 1,
+          explanation: "Luôn bắt đầu bằng Dự đoán trước, sau đó Thử nghiệm, Kiểm chứng kết quả và Cải tiến mô hình/câu lệnh."
+        },
+        {
+          category: "Ứng dụng AI có trách nhiệm",
+          question: "Trong bài thực hành Lab 2, tại sao giảng viên yêu cầu làm Round A (không dùng AI) trước Round B (có dùng AI)?",
+          options: [
+            "Vì phòng thực hành thường bị ngắt mạng Internet ở đầu giờ học",
+            "Để có cơ sở so sánh chất lượng, tốc độ và rèn tư duy độc lập trước",
+            "Vì sinh viên chưa được phép mở trình duyệt web trong 15 phút đầu",
+            "Để kiểm tra tốc độ gõ bàn phím của các thành viên trong nhóm"
+          ],
+          answer: 1,
+          explanation: "Làm thủ công trước giúp sinh viên nắm chắc nguồn tài liệu và có thước đo đối chiếu hiệu quả thực sự khi dùng AI."
+        },
+        {
+          category: "Ứng dụng AI có trách nhiệm",
+          question: "Khi đánh giá hiệu quả sử dụng AI trong học tập, tiêu chí nào quan trọng hơn việc chỉ nhìn vào tốc độ?",
+          options: [
+            "Độ dài văn bản càng nhiều trang càng tốt",
+            "Chất lượng nội dung và độ chính xác sau kiểm chứng",
+            "Số lượng công cụ AI khác nhau được mở cùng lúc",
+            "Giao diện trang web của AI có nhiều hiệu ứng đẹp"
+          ],
+          answer: 1,
+          explanation: "AI giúp làm rất nhanh, nhưng giá trị thực sự nằm ở chất lượng và tính chính xác đã được kiểm chứng."
+        },
+        {
+          category: "Ứng dụng AI có trách nhiệm",
+          question: "Vai trò đúng đắn của AI đối với sinh viên trong học tập và sáng tạo là gì?",
+          options: [
+            "Làm thay toàn bộ bài tập để sinh viên không cần suy nghĩ",
+            "Công cụ hỗ trợ đắc lực nhưng không thay thế tư duy phản biện",
+            "Nguồn chân lý tuyệt đối thay thế hoàn toàn sách và giảng viên",
+            "Phần mềm giải trí chỉ dùng sau khi đã tốt nghiệp đại học"
+          ],
+          answer: 1,
+          explanation: "AI là trợ lý thông minh giúp tăng hiệu suất, nhưng tư duy phản biện của người học luôn giữ vai trò quyết định."
+        },
+        {
+          category: "Ứng dụng AI có trách nhiệm",
+          question: "Tại sao trong Lab 1 người ta lưu ý 'Chỉ dùng ảnh vật dụng, không đưa khuôn mặt hay giấy tờ cá nhân'?",
+          options: [
+            "Vì camera laptop không có khả năng lấy nét khuôn mặt người",
+            "Để bảo vệ quyền riêng tư và an toàn dữ liệu cá nhân trên môi trường web",
+            "Vì giấy tờ cá nhân có màu trắng làm hỏng thuật toán phân loại",
+            "Để tiết kiệm dung lượng pin cho máy tính trong suốt buổi học"
+          ],
+          answer: 1,
+          explanation: "Bảo vệ dữ liệu cá nhân và quyền riêng tư là nguyên tắc an toàn cốt lõi khi huấn luyện các mô hình AI trực tuyến."
+        }
+      ];
+      return _0xEnc(raw);
+    })();
+
+    /**
+     * =========================================================================
+     * 2. BỘ TỔNG HỢP ÂM THANH VUI NHỘN (WEB AUDIO API)
+     * =========================================================================
+     */
+    class SoundFX {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggle() {
+        this.enabled = !this.enabled;
+        return this.enabled;
+      }
+
+      playTone(freq, type, duration, startTimeOffset = 0, vol = 0.16) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime + startTimeOffset;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) {
+          // Bỏ qua nếu trình duyệt chặn audio trước tương tác
+        }
+      }
+
+      playClick() {
+        this.playTone(520, 'sine', 0.08, 0, 0.12);
+      }
+
+      playWaterCorrect() {
+        // Tiếng giọt nước lấp lánh đi lên
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((f, idx) => {
+          this.playTone(f, 'sine', 0.22, idx * 0.065, 0.16);
+        });
+      }
+
+      playLevelUp() {
+        const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+        notes.forEach((f, idx) => {
+          this.playTone(f, 'triangle', 0.28, idx * 0.08, 0.18);
+        });
+      }
+
+      playBugWrong() {
+        // Tiếng trượt xuống hài hước
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(290, now);
+          osc.frequency.linearRampToValueAtTime(140, now + 0.35);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.36);
+        } catch (e) {}
+      }
+
+      playWinFanfare() {
+        const melody = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+        const times = [0, 0.12, 0.24, 0.36, 0.54, 0.68];
+        melody.forEach((f, i) => {
+          this.playTone(f, 'triangle', 0.32, times[i], 0.2);
+        });
+      }
+    }
+
+    const sfx = new SoundFX();
+
+    /**
+     * =========================================================================
+     * 3. TRẠNG THÁI & LOGIC TRÒ CHƠI CHÍNH
+     * =========================================================================
+     */
+    const TOTAL_QUESTIONS_PER_ROUND = 15;
+    const TOTAL_TIME_SECONDS = 300; // 5 phút = 300 giây
+    const MAX_HP = 5;
+
+    const STAGES = [
+      { id: 1, name: "Giai đoạn 1: Hạt Mầm", short: "Hạt Mầm", minCorrect: 0 },
+      { id: 2, name: "Giai đoạn 2: Mầm Non", short: "Mầm Non", minCorrect: 3 },
+      { id: 3, name: "Giai đoạn 3: Cây Xanh", short: "Cây Xanh", minCorrect: 6 },
+      { id: 4, name: "Giai đoạn 4: Đơm Nụ", short: "Đơm Nụ", minCorrect: 9 },
+      { id: 5, name: "Giai đoạn 5: Nở Hoa", short: "Nở Hoa", minCorrect: 12 }
+    ];
+
+    const state = {
+      screen: 'start',
+      questions: [],
+      currentIndex: 0,
+      score: 0,
+      correctCount: 0,
+      combo: 0,
+      maxCombo: 0,
+      hp: MAX_HP,
+      timeLeft: TOTAL_TIME_SECONDS,
+      timerInterval: null,
+      answeredCurrent: false,
+      questionStartTime: 0,
+      stageIndex: 0,
+      // Trạng thái hoạt họa Canvas
+      plantMood: 'happy', // 'happy' | 'watering' | 'hurt' | 'bloom' | 'wilt'
+      moodTimer: 0,
+      visualGrowth: 0,
+      targetGrowth: 0,
+      particles: [],
+      clouds: [
+        { x: 0.18, y: 0.16, scale: 0.85, speed: 0.008 },
+        { x: 0.75, y: 0.22, scale: 1.05, speed: 0.005 }
+      ],
+      wateringCan: { active: false, timer: 0 },
+      caterpillar: { active: false, timer: 0, xOffset: 0 },
+      darkCloud: { active: false, timer: 0 },
+      floatingTexts: []
+    };
+
+    // DOM References
+    const screens = {
+      start: document.getElementById('screenStart'),
+      playing: document.getElementById('screenPlay'),
+      result: document.getElementById('screenResult')
+    };
+
+    const elTimerDisplay = document.getElementById('timerDisplay');
+    const elTimerPill = document.getElementById('timerPill');
+    const elProgressDisplay = document.getElementById('progressDisplay');
+    const elScoreDisplay = document.getElementById('scoreDisplay');
+    const elComboDisplay = document.getElementById('comboDisplay');
+    const elQuestionCategory = document.getElementById('questionCategory');
+    const elQuestionText = document.getElementById('questionText');
+    const elOptionsList = document.getElementById('optionsList');
+    const elFeedbackBox = document.getElementById('feedbackBox');
+    const elFeedbackTitle = document.getElementById('feedbackTitle');
+    const elFeedbackPoints = document.getElementById('feedbackPoints');
+    const elFeedbackExp = document.getElementById('feedbackExp');
+    const elBtnNextLabel = document.getElementById('btnNextLabel');
+    const elHeartsContainer = document.getElementById('heartsContainer');
+    const elStageBadge = document.getElementById('stageBadge');
+    const elGrowthFill = document.getElementById('growthFill');
+    const elGrowthPercentText = document.getElementById('growthPercentText');
+    const elBtnRestartTop = document.getElementById('btnRestartTop');
+
+    function switchScreen(name) {
+      state.screen = name;
+      Object.keys(screens).forEach(k => {
+        if (screens[k]) {
+          screens[k].classList.toggle('active', k === name);
+        }
+      });
+      elBtnRestartTop.style.display = name === 'playing' ? 'inline-flex' : 'none';
+      if (name === 'playing') {
+        setTimeout(resizeCanvas, 30);
+      }
+    }
+
+    // Xáo trộn mảng Fisher-Yates
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(Math.max(0, sec) / 60);
+      const s = Math.max(0, sec) % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function getStageForCorrect(correct) {
+      let idx = 0;
+      for (let i = STAGES.length - 1; i >= 0; i--) {
+        if (correct >= STAGES[i].minCorrect) {
+          idx = i;
+          break;
+        }
+      }
+      return idx;
+    }
+
+    function updateHUD() {
+      elTimerDisplay.textContent = formatTime(state.timeLeft);
+      if (state.timeLeft <= 45) {
+        elTimerPill.classList.add('urgent');
+      } else {
+        elTimerPill.classList.remove('urgent');
+      }
+
+      elProgressDisplay.textContent = `${Math.min(state.currentIndex + 1, TOTAL_QUESTIONS_PER_ROUND)} / ${TOTAL_QUESTIONS_PER_ROUND}`;
+      elScoreDisplay.textContent = state.score;
+      elComboDisplay.textContent = `${state.combo} 🔥`;
+
+      // Cập nhật Tim (HP)
+      const hearts = elHeartsContainer.querySelectorAll('.heart-item');
+      hearts.forEach((h, idx) => {
+        h.classList.toggle('lost', idx >= state.hp);
+      });
+
+      // Cập nhật giai đoạn cây & thanh tiến độ
+      const newStageIdx = getStageForCorrect(state.correctCount);
+      state.stageIndex = newStageIdx;
+      elStageBadge.textContent = STAGES[newStageIdx].name;
+
+      const pct = Math.min(100, Math.round((state.correctCount / 12) * 100));
+      elGrowthFill.style.width = `${pct}%`;
+      if (state.correctCount >= 12) {
+        elGrowthPercentText.textContent = `🌸 Đã đạt cấp Nở Hoa rực rỡ! (${state.correctCount} đúng)`;
+      } else {
+        elGrowthPercentText.textContent = `${state.correctCount} / 12 câu đúng để nở hoa`;
+      }
+    }
+
+    function startNewGame() {
+      sfx.playClick();
+      if (state.timerInterval) clearInterval(state.timerInterval);
+
+      // Giải mã động ngân hàng câu hỏi và xáo trộn ngẫu nhiên 15 câu + thứ tự A, B, C, D
+      const decodedBank = _0xDec(ENCRYPTED_BANK);
+      const picked = shuffleArray(decodedBank).slice(0, TOTAL_QUESTIONS_PER_ROUND).map(q => {
+        const indexedOpts = q.options.map((text, idx) => ({ text, isCorrect: idx === q.answer }));
+        const shuffledOpts = shuffleArray(indexedOpts);
+        const ansIdx = shuffledOpts.findIndex(o => o.isCorrect);
+        return {
+          category: q.category,
+          question: q.question,
+          options: shuffledOpts.map(o => o.text),
+          // Mã hóa nhẹ chỉ số đáp án trong runtime state
+          _tok: (ansIdx + 1) * 37 + 19,
+          explanation: q.explanation
+        };
+      });
+
+      state.questions = picked;
+      state.currentIndex = 0;
+      state.score = 0;
+      state.correctCount = 0;
+      state.combo = 0;
+      state.maxCombo = 0;
+      state.hp = MAX_HP;
+      state.timeLeft = TOTAL_TIME_SECONDS;
+      state.answeredCurrent = false;
+      state.stageIndex = 0;
+      state.visualGrowth = 0;
+      state.targetGrowth = 0;
+      state.plantMood = 'happy';
+      state.moodTimer = 0;
+      state.particles = [];
+      state.floatingTexts = [];
+      state.wateringCan.active = false;
+      state.caterpillar.active = false;
+      state.darkCloud.active = false;
+
+      switchScreen('playing');
+      updateHUD();
+      renderCurrentQuestion();
+
+      state.timerInterval = setInterval(() => {
+        if (state.screen !== 'playing') return;
+        state.timeLeft--;
+        updateHUD();
+        if (state.timeLeft <= 0) {
+          endGame('timeout');
+        }
+      }, 1000);
+    }
+
+    function renderCurrentQuestion() {
+      const q = state.questions[state.currentIndex];
+      state.answeredCurrent = false;
+      state.questionStartTime = Date.now();
+
+      elQuestionCategory.textContent = `📌 ${q.category}`;
+      elQuestionText.textContent = `Câu ${state.currentIndex + 1}: ${q.question}`;
+
+      elFeedbackBox.classList.remove('visible', 'is-correct', 'is-wrong');
+      elOptionsList.innerHTML = '';
+
+      const letters = ['A', 'B', 'C', 'D'];
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `
+          <span class="option-letter">${letters[idx]}</span>
+          <span>${optText}</span>
+        `;
+        btn.addEventListener('click', () => handleSelectOption(idx));
+        elOptionsList.appendChild(btn);
+      });
+
+      updateHUD();
+    }
+
+    function handleSelectOption(selectedIdx) {
+      if (state.answeredCurrent || state.screen !== 'playing') return;
+      state.answeredCurrent = true;
+
+      const q = state.questions[state.currentIndex];
+      const realAnswer = ((q._tok - 19) / 37) - 1;
+      const isCorrect = selectedIdx === realAnswer;
+      const optionBtns = elOptionsList.querySelectorAll('.option-btn');
+
+      optionBtns.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === realAnswer) {
+          btn.classList.add('correct');
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.classList.add('wrong');
+        }
+      });
+
+      const prevStage = state.stageIndex;
+
+      if (isCorrect) {
+        // Tính điểm thưởng tốc độ & chuỗi đúng
+        const elapsedSec = (Date.now() - state.questionStartTime) / 1000;
+        const speedBonus = Math.max(0, Math.round((15 - Math.min(elapsedSec, 15)) * 3));
+        const comboBonus = state.combo * 20;
+        const earned = 100 + speedBonus + comboBonus;
+
+        state.score += earned;
+        state.correctCount++;
+        state.combo++;
+        if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+
+        const newStage = getStageForCorrect(state.correctCount);
+        state.targetGrowth = Math.min(1, state.correctCount / 12);
+
+        if (newStage > prevStage) {
+          sfx.playLevelUp();
+          spawnFloatingText(`🌟 Tiến hóa: ${STAGES[newStage].short}!`, 0.5, 0.28, '#ff8f00');
+        } else {
+          sfx.playWaterCorrect();
+        }
+
+        triggerWateringEffect(earned);
+
+        elFeedbackBox.className = 'feedback-box visible is-correct';
+        elFeedbackTitle.textContent = state.combo >= 3
+          ? `💧 Tuyệt vời! Chuỗi ${state.combo} câu đúng liên tiếp!`
+          : `💧 Chính xác! Cây đã được tưới nước mát lành!`;
+        elFeedbackPoints.textContent = `+${earned} điểm`;
+      } else {
+        state.combo = 0;
+        state.hp = Math.max(0, state.hp - 1);
+        sfx.playBugWrong();
+        triggerBugEffect();
+
+        elFeedbackBox.className = 'feedback-box visible is-wrong';
+        elFeedbackTitle.textContent = `🐛 Ôi không! Sâu róm ghé thăm làm cây mất 1 Tim!`;
+        elFeedbackPoints.textContent = `-1 ❤️`;
+      }
+
+      elFeedbackExp.textContent = `💡 Giải thích: ${q.explanation}`;
+
+      const isLastQuestion = state.currentIndex >= TOTAL_QUESTIONS_PER_ROUND - 1;
+      const isDead = state.hp <= 0;
+
+      if (isDead) {
+        elBtnNextLabel.textContent = 'Xem kết quả khu vườn ➔';
+      } else if (isLastQuestion) {
+        elBtnNextLabel.textContent = 'Hoàn thành & Thu hoạch 🌻';
+      } else {
+        elBtnNextLabel.textContent = 'Câu tiếp theo ➔';
+      }
+
+      updateHUD();
+    }
+
+    function handleNextStep() {
+      sfx.playClick();
+      if (state.hp <= 0) {
+        endGame('hp_zero');
+        return;
+      }
+      if (state.currentIndex >= TOTAL_QUESTIONS_PER_ROUND - 1) {
+        endGame('completed');
+        return;
+      }
+      state.currentIndex++;
+      renderCurrentQuestion();
+    }
+
+    function endGame(reason) {
+      if (state.timerInterval) clearInterval(state.timerInterval);
+
+      const elTrophy = document.getElementById('resultTrophy');
+      const elStatus = document.getElementById('resultStatus');
+      const elRank = document.getElementById('resultRank');
+      const elSummary = document.getElementById('resultSummary');
+
+      document.getElementById('resScore').textContent = state.score;
+      document.getElementById('resCorrect').textContent = `${state.correctCount} / ${TOTAL_QUESTIONS_PER_ROUND}`;
+      document.getElementById('resTimeLeft').textContent = formatTime(state.timeLeft);
+      document.getElementById('resStage').textContent = STAGES[state.stageIndex].short;
+
+      if (reason === 'hp_zero') {
+        state.plantMood = 'wilt';
+        elTrophy.textContent = '🥀';
+        elStatus.textContent = 'Cây AI Đã Bị Héo Mất Rồi!';
+        elStatus.classList.add('lose');
+        elRank.textContent = '🌱 Tập Sự Chăm Cây AI';
+        elSummary.textContent = `Sâu bệnh đã làm cây hết sạch Tim sau ${state.currentIndex + 1} câu hỏi. Đừng lo, hãy đọc kỹ giải thích và thử gieo hạt lại nhé!`;
+      } else if (reason === 'timeout') {
+        elTrophy.textContent = '⏰';
+        elStatus.textContent = 'Hết Giờ Mất Rồi!';
+        elStatus.classList.add('lose');
+        elRank.textContent = '🌿 Người Làm Vườn Cần Mẫn';
+        elSummary.textContent = `Đồng hồ 5 phút đã điểm! Bạn đã trả lời đúng ${state.correctCount} câu và nuôi cây đạt cấp ${STAGES[state.stageIndex].short}.`;
+      } else {
+        sfx.playWinFanfare();
+        state.plantMood = 'bloom';
+        elStatus.classList.remove('lose');
+
+        if (state.correctCount >= 12) {
+          elTrophy.textContent = '🌻';
+          elStatus.textContent = 'Xuất Sắc! Vườn Hoa AI Nở Rộ!';
+          elRank.textContent = '🏆 Bậc Thầy Khu Vườn Trí Tuệ';
+          elSummary.textContent = `Tuyệt vời! Bạn đã chinh phục trọn vẹn 15 câu hỏi với ${state.correctCount} câu đúng (Chuỗi cao nhất: ${state.maxCombo}), giúp cây AI nở hoa rực rỡ!`;
+        } else if (state.correctCount >= 8) {
+          elTrophy.textContent = '🌿';
+          elStatus.textContent = 'Hoàn Thành Lượt Chăm Cây!';
+          elRank.textContent = '🎖️ Kỹ Sư Nông Nghiệp AI';
+          elSummary.textContent = `Bạn đã hoàn thành 15 câu hỏi với ${state.correctCount} câu đúng. Cây đã lớn xanh tốt, chỉ cần thêm vài câu đúng nữa là nở hoa!`;
+        } else {
+          elTrophy.textContent = '🌱';
+          elStatus.textContent = 'Hoàn Thành Lượt Chơi!';
+          elRank.textContent = '🌱 Mầm Non Công Nghệ';
+          elSummary.textContent = `Cây AI của bạn đã sống sót qua 15 câu hỏi với ${state.correctCount} câu đúng. Chơi lại lượt mới để giúp cây nở hoa nhé!`;
+        }
+      }
+
+      switchScreen('result');
+    }
+
+    /**
+     * =========================================================================
+     * 4. HIỆU ỨNG & ĐỒ HỌA HTML5 CANVAS KHU VƯỜN AI (60 FPS)
+     * =========================================================================
+     */
+    const canvas = document.getElementById('gardenCanvas');
+    const ctx = canvas.getContext('2d');
+    const canvasWrapper = document.getElementById('canvasWrapper');
+
+    function resizeCanvas() {
+      if (!canvasWrapper) return;
+      const rect = canvasWrapper.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(280, rect.width) * dpr;
+      canvas.height = Math.max(240, rect.height) * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    function spawnFloatingText(text, normX, normY, color) {
+      state.floatingTexts.push({
+        text,
+        x: normX,
+        y: normY,
+        vy: -0.045,
+        alpha: 1.0,
+        color
+      });
+    }
+
+    function triggerWateringEffect(points) {
+      state.plantMood = 'watering';
+      state.moodTimer = 2.4;
+      state.wateringCan.active = true;
+      state.wateringCan.timer = 2.1;
+
+      spawnFloatingText(`+${points} 💧`, 0.5, 0.42, '#1b5e20');
+
+      // Tạo các giọt nước & tia nắng lấp lánh
+      for (let i = 0; i < 34; i++) {
+        state.particles.push({
+          type: i % 4 === 0 ? 'sparkle' : 'water',
+          x: 0.58 + (Math.random() - 0.5) * 0.14,
+          y: 0.34 + Math.random() * 0.08,
+          vx: -0.06 - Math.random() * 0.08,
+          vy: 0.14 + Math.random() * 0.18,
+          size: 3 + Math.random() * 3.5,
+          alpha: 1,
+          life: 1.1 + Math.random() * 0.6
+        });
+      }
+    }
+
+    function triggerBugEffect() {
+      state.plantMood = 'hurt';
+      state.moodTimer = 2.4;
+      state.caterpillar.active = true;
+      state.caterpillar.timer = 2.4;
+      state.darkCloud.active = true;
+      state.darkCloud.timer = 2.2;
+
+      spawnFloatingText(`-1 ❤️ Sâu cắn lá!`, 0.5, 0.42, '#c62828');
+
+      // Tạo vụn lá rơi
+      for (let i = 0; i < 16; i++) {
+        state.particles.push({
+          type: 'leafbit',
+          x: 0.5 + (Math.random() - 0.5) * 0.2,
+          y: 0.55 + (Math.random() - 0.5) * 0.15,
+          vx: (Math.random() - 0.5) * 0.14,
+          vy: 0.06 + Math.random() * 0.12,
+          size: 4 + Math.random() * 3,
+          alpha: 1,
+          life: 1.3
+        });
+      }
+    }
+
+    function drawGardenScene(dt, timeSec) {
+      const w = canvas.width / (window.devicePixelRatio || 1);
+      const h = canvas.height / (window.devicePixelRatio || 1);
+
+      ctx.clearRect(0, 0, w, h);
+
+      // 1. Bầu trời gradient
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.78);
+      if (state.darkCloud.active) {
+        skyGrad.addColorStop(0, '#cfd8dc');
+        skyGrad.addColorStop(1, '#e8f5e9');
+      } else {
+        skyGrad.addColorStop(0, '#b3e5fc');
+        skyGrad.addColorStop(1, '#e8f5e9');
+      }
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // 2. Ông mặt trời xoay tia nắng ở góc trái trên
+      const sunX = w * 0.15;
+      const sunY = h * 0.16;
+      ctx.save();
+      ctx.translate(sunX, sunY);
+      ctx.rotate(timeSec * 0.35);
+      ctx.strokeStyle = 'rgba(255, 213, 79, 0.65)';
+      ctx.lineWidth = 3;
+      for (let i = 0; i < 12; i++) {
+        ctx.rotate(Math.PI / 6);
+        ctx.beginPath();
+        ctx.moveTo(26, 0);
+        ctx.lineTo(36, 0);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, 21, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffca28';
+      ctx.fill();
+
+      // 3. Mây trắng trôi nhẹ
+      state.clouds.forEach(c => {
+        c.x += c.speed * dt;
+        if (c.x > 1.15) c.x = -0.15;
+        drawCloud(w * c.x, h * c.y, c.scale, 'rgba(255,255,255,0.88)');
+      });
+
+      // Mây xám tinh nghịch khi trả lời sai
+      if (state.darkCloud.active) {
+        const shakeX = Math.sin(timeSec * 28) * 4;
+        drawCloud(w * 0.5 + shakeX, h * 0.2, 1.25, '#78909c');
+        // Tia sét nhỏ vui nhộn
+        ctx.strokeStyle = '#ffd54f';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.5 + shakeX, h * 0.25);
+        ctx.lineTo(w * 0.48 + shakeX, h * 0.31);
+        ctx.lineTo(w * 0.52 + shakeX, h * 0.31);
+        ctx.lineTo(w * 0.49 + shakeX, h * 0.37);
+        ctx.stroke();
+      }
+
+      // 4. Đồi cỏ & Mặt đất
+      const groundY = h * 0.77;
+      ctx.fillStyle = '#aed581';
+      ctx.beginPath();
+      ctx.ellipse(w * 0.25, groundY + 14, w * 0.45, 34, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#8bc34a';
+      ctx.beginPath();
+      ctx.ellipse(w * 0.78, groundY + 14, w * 0.45, 36, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#7cb342';
+      ctx.fillRect(0, groundY, w, h - groundY);
+
+      // Vùng đất màu mỡ quanh gốc cây
+      ctx.fillStyle = '#6d4c41';
+      ctx.beginPath();
+      ctx.ellipse(w * 0.5, groundY + 16, 68, 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 5. Vẽ Cây AI theo giai đoạn & độ tăng trưởng mượt
+      state.visualGrowth += (state.targetGrowth - state.visualGrowth) * Math.min(1, dt * 4);
+      drawAIPlant(w * 0.5, groundY + 12, timeSec);
+
+      // 6. Bình tưới nước hoạt họa khi trả lời đúng
+      if (state.wateringCan.active) {
+        drawWateringCan(w * 0.66, h * 0.3, timeSec);
+      }
+
+      // 7. Chú sâu róm tinh nghịch khi trả lời sai
+      if (state.caterpillar.active) {
+        drawCaterpillar(w * 0.34, groundY + 6, timeSec);
+      }
+
+      // 8. Cập nhật và vẽ hạt (giọt nước, tia sáng, vụn lá)
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const p = state.particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+        if (p.life <= 0 || p.y > 0.85) {
+          state.particles.splice(i, 1);
+          continue;
+        }
+        const px = p.x * w;
+        const py = p.y * h;
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, p.life);
+        if (p.type === 'water') {
+          ctx.fillStyle = '#29b6f6';
+          ctx.beginPath();
+          ctx.arc(px, py, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (p.type === 'sparkle') {
+          ctx.fillStyle = '#ffd54f';
+          ctx.beginPath();
+          ctx.arc(px, py, p.size * 1.2, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = '#8bc34a';
+          ctx.fillRect(px, py, p.size * 1.4, p.size);
+        }
+        ctx.restore();
+      }
+
+      // 9. Chữ nổi (+điểm, tiến hóa, -1 tim)
+      for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+        const ft = state.floatingTexts[i];
+        ft.y += ft.vy * dt;
+        ft.alpha -= dt * 0.65;
+        if (ft.alpha <= 0) {
+          state.floatingTexts.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = ft.alpha;
+        ctx.font = '800 17px "Be Vietnam Pro", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(ft.text, ft.x * w + 1, ft.y * h + 1);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x * w, ft.y * h);
+        ctx.restore();
+      }
+    }
+
+    function drawCloud(x, y, scale, color) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(0, 0, 18, 0, Math.PI * 2);
+      ctx.arc(16, -5, 22, 0, Math.PI * 2);
+      ctx.arc(35, 0, 17, 0, Math.PI * 2);
+      ctx.arc(18, 6, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawLeaf(x, y, angle, size, isHurt) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle + (isHurt ? 0.25 : 0));
+      ctx.fillStyle = isHurt ? '#9ccc65' : '#43a047';
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(size * 0.55, -size * 0.45, size, 0);
+      ctx.quadraticCurveTo(size * 0.55, size * 0.45, 0, 0);
+      ctx.fill();
+
+      // Gân lá
+      ctx.strokeStyle = '#a5d6a7';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(2, 0);
+      ctx.lineTo(size * 0.8, 0);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawCuteFace(x, y, scale, mood) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+
+      // Má hồng
+      ctx.fillStyle = mood === 'hurt' ? 'rgba(120, 144, 156, 0.4)' : 'rgba(255, 138, 128, 0.65)';
+      ctx.beginPath();
+      ctx.arc(-11, 4, 4.2, 0, Math.PI * 2);
+      ctx.arc(11, 4, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#263238';
+      ctx.fillStyle = '#263238';
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+
+      if (mood === 'hurt') {
+        // Mắt nhăn hình > <
+        ctx.beginPath();
+        ctx.moveTo(-10, -4); ctx.lineTo(-5, -1); ctx.lineTo(-10, 2);
+        ctx.moveTo(10, -4); ctx.lineTo(5, -1); ctx.lineTo(10, 2);
+        ctx.stroke();
+
+        // Miệng lượn sóng mếu máo
+        ctx.beginPath();
+        ctx.moveTo(-6, 8);
+        ctx.quadraticCurveTo(-2, 5, 0, 8);
+        ctx.quadraticCurveTo(2, 11, 6, 8);
+        ctx.stroke();
+      } else if (mood === 'watering' || mood === 'bloom') {
+        // Mắt cười cong vui sướng ^ ^
+        ctx.beginPath();
+        ctx.arc(-7, -1, 4, Math.PI, 0);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(7, -1, 4, Math.PI, 0);
+        ctx.stroke();
+
+        // Miệng cười mở rộng
+        ctx.fillStyle = '#ef5350';
+        ctx.beginPath();
+        ctx.arc(0, 4, 5.5, 0, Math.PI);
+        ctx.fill();
+      } else {
+        // Mắt tròn long lanh bình thường
+        ctx.beginPath();
+        ctx.arc(-7, -1, 3.2, 0, Math.PI * 2);
+        ctx.arc(7, -1, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-8, -2, 1.2, 0, Math.PI * 2);
+        ctx.arc(6, -2, 1.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Miệng cười mỉm
+        ctx.beginPath();
+        ctx.arc(0, 4, 4.5, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    function drawAIPlant(baseX, baseY, timeSec) {
+      const stage = state.stageIndex;
+      const isHurt = state.plantMood === 'hurt';
+      const sway = isHurt
+        ? Math.sin(timeSec * 24) * 5
+        : Math.sin(timeSec * 2.4) * 4;
+
+      // Giai đoạn 0 (Stage 1): Hạt mầm dễ thương nhú khỏi đất
+      if (stage === 0) {
+        const bounce = state.plantMood === 'watering' ? Math.abs(Math.sin(timeSec * 10)) * 6 : 0;
+        ctx.save();
+        ctx.translate(baseX + sway * 0.4, baseY - 14 - bounce);
+
+        // Chồi lá nhỏ trên đỉnh hạt
+        drawLeaf(0, -16, -0.7, 18, isHurt);
+        drawLeaf(0, -16, -2.4, 18, isHurt);
+
+        // Thân hạt mầm
+        ctx.fillStyle = '#8d6e63';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 22, 19, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#5d4037';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        drawCuteFace(0, 2, 0.85, state.plantMood);
+        ctx.restore();
+        return;
+      }
+
+      // Các giai đoạn từ Mầm non -> Nở hoa
+      const heights = [30, 68, 108, 142, 168];
+      const stemH = heights[stage] + state.visualGrowth * 15;
+      const topX = baseX + sway;
+      const topY = baseY - stemH;
+
+      // Thân cây uốn cong mềm mại
+      ctx.strokeStyle = isHurt ? '#7cb342' : '#2e7d32';
+      ctx.lineWidth = 7 + stage * 1.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(baseX, baseY);
+      ctx.quadraticCurveTo(baseX + sway * 0.4, baseY - stemH * 0.5, topX, topY);
+      ctx.stroke();
+
+      // Các cặp lá dọc thân
+      if (stage >= 1) {
+        drawLeaf(baseX + sway * 0.35, baseY - stemH * 0.38, -0.45, 28 + stage * 3, isHurt);
+        drawLeaf(baseX + sway * 0.35, baseY - stemH * 0.38, Math.PI + 0.45, 28 + stage * 3, isHurt);
+      }
+      if (stage >= 2) {
+        drawLeaf(baseX + sway * 0.7, baseY - stemH * 0.68, -0.35, 34 + stage * 3, isHurt);
+        drawLeaf(baseX + sway * 0.7, baseY - stemH * 0.68, Math.PI + 0.35, 34 + stage * 3, isHurt);
+      }
+
+      // Đỉnh cây theo từng giai đoạn
+      ctx.save();
+      ctx.translate(topX, topY);
+
+      if (stage === 1 || stage === 2) {
+        // Tán lá tròn xinh xắn có khuôn mặt
+        const radius = stage === 1 ? 24 : 34;
+        ctx.fillStyle = isHurt ? '#9ccc65' : '#4caf50';
+        ctx.beginPath();
+        ctx.arc(0, -6, radius, 0, Math.PI * 2);
+        ctx.fill();
+        if (stage === 2) {
+          ctx.beginPath();
+          ctx.arc(-20, 0, 20, 0, Math.PI * 2);
+          ctx.arc(20, 0, 20, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        drawCuteFace(0, -4, 0.95, state.plantMood);
+      } else if (stage === 3) {
+        // Đơm nụ hoa hồng xinh
+        drawLeaf(0, 4, -0.6, 26, isHurt);
+        drawLeaf(0, 4, Math.PI + 0.6, 26, isHurt);
+
+        ctx.fillStyle = '#f06292';
+        ctx.beginPath();
+        ctx.ellipse(0, -14, 22, 26, 0, 0, Math.PI * 2);
+        ctx.fill();
+        drawCuteFace(0, -12, 0.95, state.plantMood);
+      } else if (stage >= 4) {
+        // Nở hoa hướng dương / hoa AI rực rỡ tỏa sáng!
+        const pulse = 1 + Math.sin(timeSec * 4) * 0.04;
+        ctx.scale(pulse, pulse);
+
+        // Vòng hào quang nhẹ
+        ctx.fillStyle = 'rgba(255, 238, 88, 0.35)';
+        ctx.beginPath();
+        ctx.arc(0, -12, 54, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 10 cánh hoa vàng cam
+        const petalCount = 10;
+        for (let i = 0; i < petalCount; i++) {
+          ctx.save();
+          ctx.translate(0, -12);
+          ctx.rotate((i * Math.PI * 2) / petalCount + timeSec * 0.4);
+          ctx.fillStyle = i % 2 === 0 ? '#ffca28' : '#ffa726';
+          ctx.beginPath();
+          ctx.ellipse(0, -28, 11, 18, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Nhụy hoa lớn có mặt cười rạng rỡ
+        ctx.fillStyle = '#fff59d';
+        ctx.beginPath();
+        ctx.arc(0, -12, 25, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffb300';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        drawCuteFace(0, -11, 1.05, state.plantMood);
+      }
+
+      ctx.restore();
+    }
+
+    function drawWateringCan(x, y, timeSec) {
+      const tilt = -0.45 + Math.sin(timeSec * 12) * 0.08;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(tilt);
+
+      // Thân bình tưới xanh dương
+      ctx.fillStyle = '#29b6f6';
+      ctx.beginPath();
+      ctx.roundRect(-22, -16, 40, 32, 8);
+      ctx.fill();
+
+      // Vòi tưới
+      ctx.strokeStyle = '#0288d1';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(-20, 4);
+      ctx.lineTo(-42, -10);
+      ctx.stroke();
+
+      // Tay cầm
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(18, 0, 12, -Math.PI / 2, Math.PI / 2);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawCaterpillar(x, y, timeSec) {
+      const wiggle = Math.sin(timeSec * 16) * 4;
+      ctx.save();
+      ctx.translate(x + wiggle, y);
+
+      // 4 đốt thân sâu róm tròn trĩnh
+      const colors = ['#8bc34a', '#aed581', '#8bc34a', '#cddc39'];
+      for (let i = 0; i < 4; i++) {
+        const bx = -i * 13;
+        const by = Math.sin(timeSec * 12 + i) * 2.5;
+        ctx.fillStyle = colors[i];
+        ctx.beginPath();
+        ctx.arc(bx, by, 9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Đầu sâu róm tinh nghịch
+      ctx.fillStyle = '#ff7043';
+      ctx.beginPath();
+      ctx.arc(11, -2, 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Mắt sâu róm
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(14, -4, 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#000';
+      ctx.beginPath();
+      ctx.arc(15, -4, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    // Vòng lặp chính 60fps
+    let lastFrameTime = performance.now();
+    function gameLoop(now) {
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+      const timeSec = now / 1000;
+
+      if (state.moodTimer > 0) {
+        state.moodTimer -= dt;
+        if (state.moodTimer <= 0 && state.screen === 'playing') {
+          state.plantMood = 'happy';
+        }
+      }
+
+      if (state.wateringCan.active) {
+        state.wateringCan.timer -= dt;
+        if (state.wateringCan.timer <= 0) state.wateringCan.active = false;
+      }
+
+      if (state.caterpillar.active) {
+        state.caterpillar.timer -= dt;
+        if (state.caterpillar.timer <= 0) state.caterpillar.active = false;
+      }
+
+      if (state.darkCloud.active) {
+        state.darkCloud.timer -= dt;
+        if (state.darkCloud.timer <= 0) state.darkCloud.active = false;
+      }
+
+      if (state.screen === 'playing') {
+        drawGardenScene(dt, timeSec);
+      }
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    /**
+     * =========================================================================
+     * 5. GẮN SỰ KIỆN TƯƠNG TÁC & PHÍM TẮT
+     * =========================================================================
+     */
+    document.getElementById('btnStartGame').addEventListener('click', startNewGame);
+    document.getElementById('btnPlayAgain').addEventListener('click', startNewGame);
+    document.getElementById('btnRestartTop').addEventListener('click', startNewGame);
+    document.getElementById('btnNextQuestion').addEventListener('click', handleNextStep);
+
+    document.getElementById('btnSoundToggle').addEventListener('click', () => {
+      const isOn = sfx.toggle();
+      document.getElementById('soundIcon').textContent = isOn ? '🔊' : '🔇';
+      document.getElementById('soundText').textContent = isOn ? 'Âm thanh: Bật' : 'Âm thanh: Tắt';
+      if (isOn) sfx.playClick();
+    });
+
+    // Hỗ trợ phím tắt A/B/C/D hoặc 1/2/3/4 và Enter/Space
+    window.addEventListener('keydown', (e) => {
+      if (state.screen !== 'playing') return;
+      const key = e.key.toUpperCase();
+      if (!state.answeredCurrent) {
+        const map = { 'A': 0, '1': 0, 'B': 1, '2': 1, 'C': 2, '3': 2, 'D': 3, '4': 3 };
+        if (key in map) {
+          handleSelectOption(map[key]);
+        }
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        handleNextStep();
+      }
+    });
+
+    window.onload = function () {
+      resizeCanvas();
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
