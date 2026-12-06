@@ -1,0 +1,2847 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Đua Thuyền Nhóm Ngẫu Nhiên</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-sky: #0ea5e9;
+      --panel-bg: rgba(255, 255, 255, 0.96);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-soft: #e2e8f0;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --accent-amber: #f59e0b;
+      --accent-emerald: #10b981;
+      --accent-rose: #f43f5e;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-xl: 0 20px 45px -12px rgba(15, 23, 42, 0.35);
+      --shadow-md: 0 8px 20px -4px rgba(15, 23, 42, 0.16);
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      background: #0369a1;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    #raceCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==================== OVERLAY & MODAL SCREENS ==================== */
+    .overlay-backdrop {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: rgba(15, 23, 42, 0.46);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 30;
+      overflow-y: auto;
+    }
+
+    .card-panel {
+      width: 100%;
+      max-width: 820px;
+      max-height: 94vh;
+      overflow-y: auto;
+      background: var(--panel-bg);
+      border-radius: 26px;
+      padding: 22px 24px;
+      box-shadow: var(--shadow-xl);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: scale(0.95) translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .setup-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title h1 {
+      font-size: clamp(1.15rem, 2.5vw, 1.55rem);
+      font-weight: 900;
+      color: #0c4a6e;
+      line-height: 1.2;
+    }
+
+    .brand-title p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .setup-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 720px) {
+      .setup-grid {
+        grid-template-columns: 1fr;
+      }
+      .card-panel {
+        padding: 16px;
+        border-radius: 20px;
+      }
+    }
+
+    .section-box {
+      background: #f8fafc;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-label {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #1e293b;
+    }
+
+    .badge-count {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .badge-count.invalid {
+      background: #ffe4e6;
+      color: #be123c;
+    }
+
+    textarea#teamInput {
+      width: 100%;
+      min-height: 175px;
+      resize: vertical;
+      border-radius: 14px;
+      border: 2px solid #cbd5e1;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: #0f172a;
+      background: #ffffff;
+      line-height: 1.55;
+      transition: border-color 0.18s, box-shadow 0.18s;
+      user-select: text;
+    }
+
+    textarea#teamInput:focus {
+      outline: none;
+      border-color: #0284c7;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.18);
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s, background-color 0.16s, box-shadow 0.16s, opacity 0.16s;
+      min-height: 38px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-chip {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+    .btn-chip:hover {
+      background: #bae6fd;
+    }
+
+    .btn-shuffle {
+      background: #f3e8ff;
+      color: #6b21a8;
+    }
+    .btn-shuffle:hover {
+      background: #e9d5ff;
+    }
+
+    .btn-danger-soft {
+      background: #ffe4e6;
+      color: #be123c;
+      margin-left: auto;
+    }
+    .btn-danger-soft:hover {
+      background: #fecdd3;
+    }
+
+    .duration-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .duration-btn {
+      flex-direction: column;
+      padding: 10px 6px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      color: #334155;
+      gap: 2px;
+    }
+
+    .duration-btn strong {
+      font-size: 0.9rem;
+      font-weight: 900;
+    }
+
+    .duration-btn span {
+      font-size: 0.72rem;
+      font-weight: 700;
+      opacity: 0.85;
+    }
+
+    .duration-btn.active {
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      border-color: #0369a1;
+      color: #ffffff;
+      box-shadow: 0 6px 14px rgba(2, 132, 199, 0.3);
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .legend-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 6px 9px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      color: #334155;
+    }
+
+    .checkbox-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #fffbeb;
+      border: 1.5px solid #fde68a;
+      cursor: pointer;
+    }
+
+    .checkbox-card input {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: #d97706;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .checkbox-card div strong {
+      display: block;
+      font-size: 0.82rem;
+      color: #92400e;
+      font-weight: 800;
+    }
+
+    .checkbox-card div span {
+      display: block;
+      font-size: 0.74rem;
+      color: #b45309;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .btn-start-race {
+      width: 100%;
+      margin-top: 16px;
+      min-height: 54px;
+      font-size: 1.08rem;
+      font-weight: 900;
+      border-radius: 16px;
+      color: #ffffff;
+      background: linear-gradient(135deg, #10b981, #059669);
+      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.38);
+      letter-spacing: 0.02em;
+    }
+
+    .btn-start-race:hover {
+      background: linear-gradient(135deg, #059669, #047857);
+      transform: translateY(-1px);
+    }
+
+    .btn-sound-toggle {
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1.5px solid #cbd5e1;
+      padding: 8px 12px;
+      border-radius: 12px;
+    }
+
+    /* ==================== PLAYING HUD ==================== */
+    #playingHud {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px;
+      z-index: 20;
+    }
+
+    .hud-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    .hud-stats-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(8px);
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: var(--shadow-md);
+    }
+
+    .hud-stat {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hud-stat span {
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+      font-weight: 800;
+    }
+
+    .hud-stat strong {
+      font-size: 0.98rem;
+      font-weight: 900;
+      color: #f8fafc;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-divider {
+      width: 1px;
+      height: 24px;
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    /* Mini-map progress track */
+    .minimap-wrap {
+      flex: 1;
+      min-width: 180px;
+      max-width: 440px;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(8px);
+      padding: 8px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: var(--shadow-md);
+    }
+
+    .minimap-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    .minimap-track {
+      position: relative;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: visible;
+    }
+
+    .minimap-finish-flag {
+      position: absolute;
+      right: -2px;
+      top: -5px;
+      font-size: 14px;
+    }
+
+    .minimap-dot {
+      position: absolute;
+      top: 50%;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      transition: left 0.08s linear;
+    }
+
+    .hud-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hud-btn {
+      background: rgba(255, 255, 255, 0.92);
+      color: #0f172a;
+      border-radius: 13px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .hud-btn:hover {
+      background: #ffffff;
+    }
+
+    .hud-bottom-area {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .live-rank-box {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 16px;
+      padding: 10px 12px;
+      color: #ffffff;
+      min-width: 210px;
+      max-width: 270px;
+      pointer-events: auto;
+      box-shadow: var(--shadow-md);
+    }
+
+    .live-rank-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #38bdf8;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .live-rank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 155px;
+      overflow-y: auto;
+    }
+
+    .rank-row-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 6px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .rank-num {
+      width: 18px;
+      height: 18px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .rank-num.top1 { background: #f59e0b; color: #0f172a; }
+    .rank-num.top2 { background: #cbd5e1; color: #0f172a; }
+    .rank-num.top3 { background: #d97706; color: #ffffff; }
+
+    .rank-color-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .rank-team-name {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rank-status-tag {
+      font-size: 0.68rem;
+      color: #fde047;
+      font-weight: 800;
+    }
+
+    .event-ticker {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+      max-width: 310px;
+    }
+
+    .ticker-item {
+      background: rgba(15, 23, 42, 0.82);
+      color: #f8fafc;
+      padding: 6px 11px;
+      border-radius: 12px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      border-left: 4px solid #38bdf8;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      animation: slideInRight 0.22s ease-out;
+    }
+
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(16px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* ==================== PODIUM & RESULTS ==================== */
+    .podium-stage {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 12px;
+      margin: 18px 0 20px;
+      padding: 16px 10px 0;
+      background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%);
+      border-radius: 20px;
+      border: 1.5px solid #bae6fd;
+    }
+
+    .podium-col {
+      flex: 1;
+      max-width: 190px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .podium-crown {
+      font-size: 26px;
+      margin-bottom: 4px;
+    }
+
+    .podium-team {
+      font-size: 0.9rem;
+      font-weight: 900;
+      color: #0f172a;
+      margin-bottom: 2px;
+      word-break: break-word;
+      padding: 0 4px;
+    }
+
+    .podium-time {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #475569;
+      margin-bottom: 8px;
+    }
+
+    .podium-block {
+      width: 100%;
+      border-radius: 14px 14px 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: #ffffff;
+      box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.35);
+    }
+
+    .podium-1 { height: 96px; background: linear-gradient(180deg, #fbbf24, #d97706); }
+    .podium-2 { height: 72px; background: linear-gradient(180deg, #94a3b8, #64748b); }
+    .podium-3 { height: 54px; background: linear-gradient(180deg, #f97316, #c2410c); }
+
+    .results-table-wrap {
+      border: 1.5px solid var(--border-soft);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .results-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: #ffffff;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 0.86rem;
+    }
+
+    .results-row:last-child {
+      border-bottom: none;
+    }
+
+    .results-row.winner-row {
+      background: #fffbeb;
+    }
+
+    .podium-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .podium-actions .btn {
+      flex: 1;
+      min-width: 180px;
+      min-height: 46px;
+      font-size: 0.94rem;
+    }
+
+    /* Toast message */
+    #toastBox {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast-msg {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.35);
+      animation: popIn 0.2s ease-out;
+    }
+
+    @media (max-width: 600px) {
+      .live-rank-box {
+        min-width: 165px;
+        max-width: 195px;
+        padding: 8px;
+      }
+      .event-ticker {
+        max-width: 175px;
+      }
+      .hud-btn span.btn-label {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <canvas id="raceCanvas"></canvas>
+    <div id="toastBox"></div>
+
+    <!-- ==================== 1. MÀN HÌNH THIẾT LẬP ==================== -->
+    <div id="startScreen" class="overlay-backdrop">
+      <div class="card-panel">
+        <div class="setup-header">
+          <div class="brand-title">
+            <div class="brand-icon">🚣‍♂️</div>
+            <div>
+              <h1>Đua Thuyền Nhóm Ngẫu Nhiên</h1>
+              <p>Đảo làn ngẫu nhiên • Cá mập &amp; chướng ngại bất ngờ • Đổi làn &amp; tấn công kịch tính</p>
+            </div>
+          </div>
+          <button type="button" id="btnSoundSetup" class="btn btn-sound-toggle" title="Bật/Tắt âm thanh">
+            <span class="sound-icon">🔊</span>
+            <span class="sound-label">Âm thanh</span>
+          </button>
+        </div>
+
+        <div class="setup-grid">
+          <!-- Cột trái: Danh sách nhóm -->
+          <div class="section-box">
+            <div class="label-row">
+              <label for="teamInput" class="section-label">Danh sách các nhóm (mỗi dòng 1 nhóm)</label>
+              <span id="teamCountBadge" class="badge-count">6 nhóm (2 - 12)</span>
+            </div>
+
+            <textarea
+              id="teamInput"
+              placeholder="Nhập tên các nhóm tại đây...&#10;Ví dụ:&#10;Nhóm Sư Tử&#10;Nhóm Đại Bàng&#10;Nhóm Cá Mập&#10;Nhóm Rồng Lửa"
+              spellcheck="false"
+            ></textarea>
+
+            <div class="preset-row">
+              <button type="button" id="btnPreset4" class="btn btn-chip">✨ Mẫu 4 nhóm</button>
+              <button type="button" id="btnPreset6" class="btn btn-chip">✨ Mẫu 6 nhóm</button>
+              <button type="button" id="btnPreset8" class="btn btn-chip">✨ Mẫu 8 nhóm</button>
+              <button type="button" id="btnShuffleNames" class="btn btn-shuffle">🎲 Đảo vị trí ngẫu nhiên</button>
+              <button type="button" id="btnClearNames" class="btn btn-danger-soft">🗑️ Xóa trắng</button>
+            </div>
+          </div>
+
+          <!-- Cột phải: Thời lượng & Luật chơi -->
+          <div class="section-box">
+            <div>
+              <div class="label-row" style="margin-bottom: 8px;">
+                <span class="section-label">⏱️ Thời lượng cuộc đua</span>
+              </div>
+              <div class="duration-grid" id="durationSelector">
+                <button type="button" class="btn duration-btn" data-duration="15">
+                  <strong>Nhanh</strong>
+                  <span>~15 giây</span>
+                </button>
+                <button type="button" class="btn duration-btn active" data-duration="30">
+                  <strong>Vừa</strong>
+                  <span>~30 giây</span>
+                </button>
+                <button type="button" class="btn duration-btn" data-duration="45">
+                  <strong>Dài</strong>
+                  <span>~45 giây</span>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div class="label-row" style="margin-bottom: 6px;">
+                <span class="section-label">⚡ Vật phẩm &amp; Biến cố trên sông</span>
+              </div>
+              <div class="legend-grid">
+                <div class="legend-pill">⚡ Nitro tăng tốc</div>
+                <div class="legend-pill">🛡️ Khiên bảo vệ</div>
+                <div class="legend-pill">💣 Pháo nước / Húc</div>
+                <div class="legend-pill">🌊 Sóng xung kích</div>
+                <div class="legend-pill">🦈 Cá mập nhảy bất ngờ</div>
+                <div class="legend-pill">🌀 Xoáy nước &amp; Đá ngầm</div>
+              </div>
+            </div>
+
+            <label class="checkbox-card" for="chkAutoRemoveWinner">
+              <input type="checkbox" id="chkAutoRemoveWinner" />
+              <div>
+                <strong>Tự động loại đội về Nhất ở lượt tiếp theo</strong>
+                <span>Tiện lợi khi dùng để quay thưởng hoặc chia lượt thuyết trình nhiều vòng.</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <button type="button" id="btnStartRace" class="btn btn-start-race">
+          🏁 BẮT ĐẦU ĐUA NGAY!
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== 2. HUD TRONG LÚC ĐUA ==================== -->
+    <div id="playingHud" class="hidden">
+      <div class="hud-top-bar">
+        <div class="hud-stats-group">
+          <div class="hud-stat">
+            <span>Thời gian</span>
+            <strong id="hudTimer">0.00s</strong>
+          </div>
+          <div class="hud-divider"></div>
+          <div class="hud-stat">
+            <span>Tiến độ</span>
+            <strong id="hudProgress">0%</strong>
+          </div>
+        </div>
+
+        <div class="minimap-wrap">
+          <div class="minimap-header">
+            <span>XUẤT PHÁT</span>
+            <span>ĐƯỜNG ĐUA TRỰC TIẾP</span>
+            <span>ĐÍCH</span>
+          </div>
+          <div class="minimap-track" id="minimapTrack">
+            <span class="minimap-finish-flag">🏁</span>
+          </div>
+        </div>
+
+        <div class="hud-controls">
+          <button type="button" id="btnPauseToggle" class="btn hud-btn" title="Tạm dừng / Tiếp tục">
+            <span id="pauseBtnIcon">⏸️</span>
+            <span class="btn-label" id="pauseBtnText">Tạm dừng</span>
+          </button>
+          <button type="button" id="btnRestartSame" class="btn hud-btn" title="Đua lại lượt này">
+            <span>🔄</span>
+            <span class="btn-label">Đua lại</span>
+          </button>
+          <button type="button" id="btnBackSetup" class="btn hud-btn" title="Đổi danh sách nhóm">
+            <span>⚙️</span>
+            <span class="btn-label">Thiết lập</span>
+          </button>
+          <button type="button" id="btnSoundHud" class="btn hud-btn" title="Bật/Tắt âm thanh">
+            <span class="sound-icon">🔊</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="hud-bottom-area">
+        <div class="live-rank-box">
+          <div class="live-rank-title">
+            <span>🏆 Bảng xếp hạng</span>
+            <span id="hudFinishedRatio">0/0</span>
+          </div>
+          <div class="live-rank-list" id="liveRankList"></div>
+        </div>
+
+        <div class="event-ticker" id="eventTicker"></div>
+      </div>
+    </div>
+
+    <!-- ==================== 3. MÀN HÌNH TẠM DỪNG ==================== -->
+    <div id="pauseModal" class="overlay-backdrop hidden">
+      <div class="card-panel" style="max-width: 400px; text-align: center;">
+        <div style="font-size: 46px; margin-bottom: 8px;">⏸️</div>
+        <h2 style="font-size: 1.4rem; font-weight: 900; color: #0f172a; margin-bottom: 6px;">Cuộc Đua Đang Tạm Dừng</h2>
+        <p style="font-size: 0.88rem; color: #475569; margin-bottom: 20px;">
+          Các thuyền đang giữ nguyên vị trí trên đường đua. Bạn muốn tiếp tục chứ?
+        </p>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <button type="button" id="btnResumeRace" class="btn btn-start-race" style="margin-top: 0;">
+            ▶️ Tiếp tục cuộc đua
+          </button>
+          <button type="button" id="btnPauseToSetup" class="btn btn-chip" style="min-height: 44px; font-size: 0.92rem;">
+            ⚙️ Quay về màn hình thiết lập
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 4. BỤC VINH QUANG (KẾT THÚC) ==================== -->
+    <div id="podiumScreen" class="overlay-backdrop hidden">
+      <div class="card-panel" style="max-width: 680px;">
+        <div style="text-align: center;">
+          <div style="font-size: 42px; line-height: 1;">🏆🎉</div>
+          <h2 style="font-size: 1.55rem; font-weight: 900; color: #0c4a6e; margin-top: 4px;">
+            KẾT QUẢ CUỘC ĐUA THUYỀN
+          </h2>
+          <p id="winnerAnnouncement" style="font-size: 0.94rem; font-weight: 700; color: #059669; margin-top: 4px;"></p>
+        </div>
+
+        <div class="podium-stage" id="podiumStage"></div>
+
+        <div class="results-table-wrap" id="resultsTableWrap"></div>
+
+        <div id="eliminatedBanner" class="hidden" style="background: #fef3c7; border: 1.5px solid #fcd34d; color: #92400e; padding: 10px 14px; border-radius: 14px; font-size: 0.82rem; font-weight: 800; margin-bottom: 14px; text-align: center;"></div>
+
+        <div class="podium-actions">
+          <button type="button" id="btnPlayAgain" class="btn" style="background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff;">
+            🔄 Đua lại lượt này
+          </button>
+          <button type="button" id="btnReturnSetup" class="btn" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff;">
+            ⚙️ Về màn hình thiết lập
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. BẢNG MÀU THUYỀN & DỮ LIỆU MẪU
+     * ============================================================================
+     */
+    const BOAT_PALETTES = [
+      { hull: '#ef4444', trim: '#fecaca', flag: '#dc2626', text: '#ffffff' },
+      { hull: '#3b82f6', trim: '#bfdbfe', flag: '#1d4ed8', text: '#ffffff' },
+      { hull: '#10b981', trim: '#a7f3d0', flag: '#047857', text: '#ffffff' },
+      { hull: '#f59e0b', trim: '#fde68a', flag: '#d97706', text: '#0f172a' },
+      { hull: '#8b5cf6', trim: '#ddd6fe', flag: '#6d28d9', text: '#ffffff' },
+      { hull: '#ec4899', trim: '#fbcfe8', flag: '#be185d', text: '#ffffff' },
+      { hull: '#06b6d4', trim: '#a5f3fc', flag: '#0e7490', text: '#ffffff' },
+      { hull: '#f97316', trim: '#fed7aa', flag: '#c2410c', text: '#ffffff' },
+      { hull: '#14b8a6', trim: '#99f6e4', flag: '#0f766e', text: '#ffffff' },
+      { hull: '#6366f1', trim: '#c7d2fe', flag: '#4338ca', text: '#ffffff' },
+      { hull: '#84cc16', trim: '#d9f99d', flag: '#4d7c0f', text: '#0f172a' },
+      { hull: '#e11d48', trim: '#fecdd3', flag: '#9f1239', text: '#ffffff' }
+    ];
+
+    const SAMPLE_TEAM_NAMES = [
+      'Nhóm Sư Tử',
+      'Nhóm Đại Bàng',
+      'Nhóm Cá Mập',
+      'Nhóm Rồng Lửa',
+      'Nhóm Sói Tuyết',
+      'Nhóm Phượng Hoàng',
+      'Nhóm Bão Táp',
+      'Nhóm Tia Chớp',
+      'Nhóm Hổ Vằn',
+      'Nhóm Cá Heo',
+      'Nhóm Sao Băng',
+      'Nhóm Chiến Thần'
+    ];
+
+    const GAME_STATE = {
+      SETUP: 'SETUP',
+      SHUFFLING: 'SHUFFLING',
+      COUNTDOWN: 'COUNTDOWN',
+      RACING: 'RACING',
+      PAUSED: 'PAUSED',
+      FINISHED: 'FINISHED'
+    };
+
+    /**
+     * ============================================================================
+     * 2. BỘ TỔNG HỢP ÂM THANH WEB AUDIO API (KHÔNG CẦN FILE NGOÀI)
+     * ============================================================================
+     */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      ensureContext() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        return this.muted;
+      }
+
+      tone(freq, type = 'sine', duration = 0.15, gainVal = 0.12, delay = 0, endFreq = null) {
+        if (this.muted) return;
+        this.ensureContext();
+        if (!this.ctx) return;
+
+        try {
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (endFreq !== null) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+          }
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(gainVal, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (e) {
+          // Bỏ qua nếu trình duyệt chặn autoplay trước tương tác
+        }
+      }
+
+      playClick() {
+        this.tone(520, 'sine', 0.08, 0.1, 0, 680);
+      }
+
+      playShuffle() {
+        this.tone(360, 'triangle', 0.12, 0.11, 0, 560);
+      }
+
+      playCountdown(num) {
+        if (num > 0) {
+          this.tone(440, 'triangle', 0.22, 0.15, 0);
+        } else {
+          // Còi xuất phát
+          this.tone(587.33, 'sawtooth', 0.38, 0.16, 0, 880);
+          this.tone(880, 'triangle', 0.42, 0.14, 0.04);
+        }
+      }
+
+      playBoost() {
+        this.tone(340, 'sawtooth', 0.28, 0.12, 0, 920);
+      }
+
+      playShield() {
+        this.tone(523.25, 'sine', 0.14, 0.12, 0);
+        this.tone(783.99, 'sine', 0.2, 0.12, 0.07);
+      }
+
+      playShieldBlock() {
+        this.tone(620, 'triangle', 0.18, 0.15, 0, 310);
+      }
+
+      playCannon() {
+        this.tone(280, 'square', 0.16, 0.13, 0, 95);
+        this.tone(640, 'sine', 0.12, 0.1, 0.02, 220);
+      }
+
+      playBump() {
+        this.tone(150, 'sawtooth', 0.18, 0.16, 0, 58);
+      }
+
+      playSharkSplash() {
+        this.tone(140, 'triangle', 0.24, 0.15, 0, 310);
+        this.tone(90, 'sawtooth', 0.28, 0.14, 0.05, 45);
+      }
+
+      playHit() {
+        this.tone(190, 'sawtooth', 0.25, 0.15, 0, 65);
+      }
+
+      playFinish() {
+        this.tone(784, 'triangle', 0.16, 0.14, 0);
+        this.tone(1046.5, 'triangle', 0.24, 0.14, 0.08);
+      }
+
+      playVictoryFanfare() {
+        const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+        const delays = [0, 0.11, 0.22, 0.34, 0.5, 0.62];
+        notes.forEach((n, i) => {
+          this.tone(n, 'triangle', i === notes.length - 1 ? 0.5 : 0.18, 0.16, delays[i]);
+        });
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 3. LỚP ĐIỀU KHIỂN CHÍNH CỦA TRÒ CHƠI ĐUA THUYỀN
+     * ============================================================================
+     */
+    class BoatRaceGame {
+      constructor() {
+        this.canvas = document.getElementById('raceCanvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.sound = new SoundEngine();
+
+        this.state = GAME_STATE.SETUP;
+        this.selectedDuration = 30;
+        this.startX = 160;
+        this.trackLength = 5200;
+        this.finishX = 5360;
+
+        this.teams = [];
+        this.boats = [];
+        this.items = [];
+        this.obstacles = [];
+        this.projectiles = [];
+        this.particles = [];
+        this.floatingTexts = [];
+        this.clouds = [];
+        this.islands = [];
+
+        this.width = window.innerWidth;
+        this.height = window.innerHeight;
+        this.laneTop = 120;
+        this.laneHeight = 60;
+
+        this.cameraX = 0;
+        this.waterPhase = 0;
+        this.raceElapsed = 0;
+        this.shuffleStepsLeft = 0;
+        this.shuffleStepTimer = 0;
+        this.countdownValue = 3;
+        this.countdownTimer = 0;
+        this.spawnTimer = 0.8;
+        this.postTop3Timer = 0;
+        this.finishHoldTimer = 0;
+        this.lastFrameTime = 0;
+
+        this.cacheDom();
+        this.bindEvents();
+        this.handleResize();
+        this.applyPreset(6);
+        this.generateScenery();
+
+        requestAnimationFrame((ts) => this.loop(ts));
+      }
+
+      cacheDom() {
+        this.dom = {
+          startScreen: document.getElementById('startScreen'),
+          playingHud: document.getElementById('playingHud'),
+          pauseModal: document.getElementById('pauseModal'),
+          podiumScreen: document.getElementById('podiumScreen'),
+          teamInput: document.getElementById('teamInput'),
+          teamCountBadge: document.getElementById('teamCountBadge'),
+          chkAutoRemoveWinner: document.getElementById('chkAutoRemoveWinner'),
+          hudTimer: document.getElementById('hudTimer'),
+          hudProgress: document.getElementById('hudProgress'),
+          hudFinishedRatio: document.getElementById('hudFinishedRatio'),
+          minimapTrack: document.getElementById('minimapTrack'),
+          liveRankList: document.getElementById('liveRankList'),
+          eventTicker: document.getElementById('eventTicker'),
+          pauseBtnIcon: document.getElementById('pauseBtnIcon'),
+          pauseBtnText: document.getElementById('pauseBtnText'),
+          winnerAnnouncement: document.getElementById('winnerAnnouncement'),
+          podiumStage: document.getElementById('podiumStage'),
+          resultsTableWrap: document.getElementById('resultsTableWrap'),
+          eliminatedBanner: document.getElementById('eliminatedBanner'),
+          toastBox: document.getElementById('toastBox')
+        };
+      }
+
+      bindEvents() {
+        window.addEventListener('resize', () => this.handleResize());
+
+        this.dom.teamInput.addEventListener('input', () => this.updateTeamCounter());
+
+        document.getElementById('btnPreset4').addEventListener('click', () => {
+          this.sound.playClick();
+          this.applyPreset(4);
+        });
+        document.getElementById('btnPreset6').addEventListener('click', () => {
+          this.sound.playClick();
+          this.applyPreset(6);
+        });
+        document.getElementById('btnPreset8').addEventListener('click', () => {
+          this.sound.playClick();
+          this.applyPreset(8);
+        });
+
+        document.getElementById('btnShuffleNames').addEventListener('click', () => {
+          const names = this.parseTeams();
+          if (names.length < 2) {
+            this.showToast('⚠️ Cần ít nhất 2 nhóm để đảo vị trí!');
+            return;
+          }
+          for (let i = names.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [names[i], names[j]] = [names[j], names[i]];
+          }
+          this.dom.teamInput.value = names.join('\n');
+          this.updateTeamCounter();
+          this.sound.playShuffle();
+          this.showToast('🎲 Đã đảo ngẫu nhiên thứ tự danh sách!');
+        });
+
+        document.getElementById('btnClearNames').addEventListener('click', () => {
+          this.sound.playClick();
+          this.dom.teamInput.value = '';
+          this.updateTeamCounter();
+          this.dom.teamInput.focus();
+        });
+
+        // Chọn thời lượng
+        document.querySelectorAll('.duration-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            this.sound.playClick();
+            document.querySelectorAll('.duration-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            this.selectedDuration = Number(btn.dataset.duration) || 30;
+          });
+        });
+
+        // Nút âm thanh
+        const toggleSoundHandler = () => {
+          const isMuted = this.sound.toggleMute();
+          document.querySelectorAll('.sound-icon').forEach(el => {
+            el.textContent = isMuted ? '🔇' : '🔊';
+          });
+          document.querySelectorAll('.sound-label').forEach(el => {
+            el.textContent = isMuted ? 'Đã tắt tiếng' : 'Âm thanh';
+          });
+          if (!isMuted) this.sound.playClick();
+        };
+        document.getElementById('btnSoundSetup').addEventListener('click', toggleSoundHandler);
+        document.getElementById('btnSoundHud').addEventListener('click', toggleSoundHandler);
+
+        // Nút bắt đầu đua
+        document.getElementById('btnStartRace').addEventListener('click', () => this.initiateRaceFromSetup());
+
+        // Nút điều khiển trên HUD
+        document.getElementById('btnPauseToggle').addEventListener('click', () => this.togglePause());
+        document.getElementById('btnResumeRace').addEventListener('click', () => this.togglePause());
+        document.getElementById('btnRestartSame').addEventListener('click', () => {
+          this.sound.playClick();
+          this.startRaceWithTeams(this.teams.map(t => t.name));
+        });
+        document.getElementById('btnBackSetup').addEventListener('click', () => this.returnToSetup(false));
+        document.getElementById('btnPauseToSetup').addEventListener('click', () => this.returnToSetup(false));
+
+        // Nút màn hình kết thúc
+        document.getElementById('btnPlayAgain').addEventListener('click', () => {
+          this.sound.playClick();
+          this.startRaceWithTeams(this.teams.map(t => t.name));
+        });
+        document.getElementById('btnReturnSetup').addEventListener('click', () => {
+          this.sound.playClick();
+          this.returnToSetup(true);
+        });
+      }
+
+      handleResize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.width = window.innerWidth;
+        this.height = window.innerHeight;
+        this.canvas.width = Math.floor(this.width * dpr);
+        this.canvas.height = Math.floor(this.height * dpr);
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        if (this.boats.length > 0) {
+          this.recomputeLanes(false);
+        }
+      }
+
+      showToast(message) {
+        const el = document.createElement('div');
+        el.className = 'toast-msg';
+        el.textContent = message;
+        this.dom.toastBox.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s';
+          setTimeout(() => el.remove(), 260);
+        }, 2200);
+      }
+
+      applyPreset(count) {
+        const list = SAMPLE_TEAM_NAMES.slice(0, count);
+        this.dom.teamInput.value = list.join('\n');
+        this.updateTeamCounter();
+      }
+
+      parseTeams() {
+        return this.dom.teamInput.value
+          .split(/\r?\n/)
+          .map(line => line.trim())
+          .filter(line => line.length > 0);
+      }
+
+      updateTeamCounter() {
+        const names = this.parseTeams();
+        const count = names.length;
+        const valid = count >= 2 && count <= 12;
+        this.dom.teamCountBadge.textContent = `${count} nhóm (2 - 12)`;
+        this.dom.teamCountBadge.classList.toggle('invalid', !valid);
+      }
+
+      generateScenery() {
+        this.clouds = [];
+        for (let i = 0; i < 16; i++) {
+          this.clouds.push({
+            x: i * 520 + Math.random() * 220,
+            y: 22 + Math.random() * 44,
+            scale: 0.7 + Math.random() * 0.65,
+            speed: 10 + Math.random() * 14
+          });
+        }
+
+        this.islands = [];
+        for (let i = 0; i < 24; i++) {
+          this.islands.push({
+            x: 240 + i * 420 + Math.random() * 150,
+            hasPalm: i % 2 === 0,
+            hasFlag: i % 3 === 1
+          });
+        }
+      }
+
+      initiateRaceFromSetup() {
+        const names = this.parseTeams();
+        if (names.length < 2) {
+          this.showToast('⚠️ Vui lòng nhập ít nhất 2 nhóm để bắt đầu đua!');
+          this.dom.teamInput.focus();
+          return;
+        }
+        if (names.length > 12) {
+          this.showToast('⚠️ Tối đa 12 nhóm trong một lượt đua!');
+          return;
+        }
+        this.sound.ensureContext();
+        this.sound.playClick();
+        this.startRaceWithTeams(names);
+      }
+
+      startRaceWithTeams(teamNames) {
+        // Gán màu riêng biệt cho từng nhóm
+        this.teams = teamNames.map((name, index) => ({
+          id: `team_${index}_${Date.now()}`,
+          name,
+          palette: BOAT_PALETTES[index % BOAT_PALETTES.length]
+        }));
+
+        // Tính quãng đường tương ứng thời lượng (~175 px/s tốc độ trung bình)
+        const baseCruiseSpeed = 175;
+        this.startX = 160;
+        this.trackLength = Math.round(baseCruiseSpeed * this.selectedDuration);
+        this.finishX = this.startX + this.trackLength;
+
+        // Khởi tạo thuyền tại vạch xuất phát (chưa có bất kỳ chướng ngại vật nào trên sông)
+        this.boats = this.teams.map((team, idx) => ({
+          id: team.id,
+          name: team.name,
+          palette: team.palette,
+          laneIndex: idx,
+          x: this.startX,
+          y: 0,
+          targetY: 0,
+          vy: 0,
+          bankAngle: 0,
+          baseSpeed: baseCruiseSpeed * (0.96 + Math.random() * 0.08),
+          speed: 0,
+          surgeTimer: 0.4 + Math.random() * 0.9,
+          surgeMultiplier: 1.0,
+          boostTimer: 0,
+          shieldActive: false,
+          stunTimer: 0,
+          spinPhase: 0,
+          bobPhase: Math.random() * Math.PI * 2,
+          hasCannon: Math.random() < 0.4,
+          laneSwitchCooldown: 1.2 + Math.random() * 2.0,
+          attackCooldown: 2.0 + Math.random() * 2.5,
+          finished: false,
+          finishTime: null,
+          rank: idx + 1,
+          hitsDealt: 0,
+          itemsGrabbed: 0
+        }));
+
+        this.recomputeLanes(true);
+
+        // Xóa sạch vật phẩm, chướng ngại vật và đạn cũ -> đường đua hoàn toàn trống lúc khởi đầu
+        this.items = [];
+        this.obstacles = [];
+        this.projectiles = [];
+        this.particles = [];
+        this.floatingTexts = [];
+
+        this.cameraX = 0;
+        this.raceElapsed = 0;
+        this.spawnTimer = 0.75;
+        this.postTop3Timer = 0;
+        this.finishHoldTimer = 0;
+
+        this.dom.eventTicker.innerHTML = '';
+        this.buildMinimapDots();
+        this.updateLiveLeaderboard();
+
+        // Chuyển đổi UI sang màn hình đua
+        this.dom.startScreen.classList.add('hidden');
+        this.dom.pauseModal.classList.add('hidden');
+        this.dom.podiumScreen.classList.add('hidden');
+        this.dom.playingHud.classList.remove('hidden');
+
+        this.dom.pauseBtnIcon.textContent = '⏸️';
+        this.dom.pauseBtnText.textContent = 'Tạm dừng';
+
+        // Giai đoạn 1: Tráo vị trí làn đua ngẫu nhiên ngay tại vạch xuất phát
+        this.state = GAME_STATE.SHUFFLING;
+        this.shuffleStepsLeft = 4;
+        this.shuffleStepTimer = 0.34;
+        this.performRandomLaneSwap();
+      }
+
+      recomputeLanes(snapImmediately = false) {
+        const topMargin = this.height < 600 ? 105 : 132;
+        const bottomMargin = this.height < 600 ? 96 : 118;
+        const usableHeight = Math.max(210, this.height - topMargin - bottomMargin);
+        this.laneTop = topMargin;
+        this.laneHeight = usableHeight / Math.max(1, this.boats.length);
+
+        this.boats.forEach(boat => {
+          boat.targetY = this.getLaneY(boat.laneIndex);
+          if (snapImmediately || boat.y === 0) {
+            boat.y = boat.targetY;
+          }
+        });
+      }
+
+      getLaneY(laneIndex) {
+        return this.laneTop + this.laneHeight * (laneIndex + 0.5);
+      }
+
+      performRandomLaneSwap() {
+        const lanePool = this.boats.map((_, i) => i);
+        for (let i = lanePool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [lanePool[i], lanePool[j]] = [lanePool[j], lanePool[i]];
+        }
+        this.boats.forEach((boat, idx) => {
+          boat.laneIndex = lanePool[idx];
+          boat.targetY = this.getLaneY(boat.laneIndex);
+        });
+        this.sound.playShuffle();
+      }
+
+      beginCountdown() {
+        this.state = GAME_STATE.COUNTDOWN;
+        this.countdownValue = 3;
+        this.countdownTimer = 0.82;
+        this.sound.playCountdown(3);
+      }
+
+      togglePause() {
+        if (this.state === GAME_STATE.RACING) {
+          this.state = GAME_STATE.PAUSED;
+          this.dom.pauseModal.classList.remove('hidden');
+          this.dom.pauseBtnIcon.textContent = '▶️';
+          this.dom.pauseBtnText.textContent = 'Tiếp tục';
+          this.sound.playClick();
+        } else if (this.state === GAME_STATE.PAUSED) {
+          this.state = GAME_STATE.RACING;
+          this.dom.pauseModal.classList.add('hidden');
+          this.dom.pauseBtnIcon.textContent = '⏸️';
+          this.dom.pauseBtnText.textContent = 'Tạm dừng';
+          this.sound.playClick();
+        }
+      }
+
+      returnToSetup(applyWinnerElimination = false) {
+        this.sound.playClick();
+        this.state = GAME_STATE.SETUP;
+
+        if (applyWinnerElimination && this.dom.chkAutoRemoveWinner.checked && this.boats.length > 0) {
+          const sorted = this.getSortedBoats();
+          const winnerName = sorted[0]?.name;
+          if (winnerName) {
+            const currentNames = this.parseTeams();
+            const remaining = currentNames.filter(n => n !== winnerName);
+            if (remaining.length >= 2) {
+              this.dom.teamInput.value = remaining.join('\n');
+              this.updateTeamCounter();
+              this.showToast(`🏅 Đã loại "${winnerName}" khỏi danh sách vòng tiếp theo!`);
+            } else {
+              this.showToast('ℹ️ Còn ít hơn 2 nhóm nên giữ nguyên danh sách!');
+            }
+          }
+        }
+
+        this.boats = [];
+        this.items = [];
+        this.obstacles = [];
+        this.projectiles = [];
+        this.particles = [];
+        this.floatingTexts = [];
+
+        this.dom.playingHud.classList.add('hidden');
+        this.dom.pauseModal.classList.add('hidden');
+        this.dom.podiumScreen.classList.add('hidden');
+        this.dom.startScreen.classList.remove('hidden');
+      }
+
+      buildMinimapDots() {
+        const track = this.dom.minimapTrack;
+        track.querySelectorAll('.minimap-dot').forEach(el => el.remove());
+        this.boats.forEach(boat => {
+          const dot = document.createElement('div');
+          dot.className = 'minimap-dot';
+          dot.id = `mm_${boat.id}`;
+          dot.style.backgroundColor = boat.palette.hull;
+          dot.style.left = '0%';
+          track.appendChild(dot);
+        });
+      }
+
+      pushTicker(htmlText, accentColor = '#38bdf8') {
+        const box = this.dom.eventTicker;
+        const item = document.createElement('div');
+        item.className = 'ticker-item';
+        item.style.borderLeftColor = accentColor;
+        item.innerHTML = htmlText;
+        box.appendChild(item);
+
+        while (box.children.length > 4) {
+          box.removeChild(box.firstChild);
+        }
+
+        setTimeout(() => {
+          if (item.parentNode) {
+            item.style.opacity = '0';
+            item.style.transition = 'opacity 0.25s';
+            setTimeout(() => item.remove(), 260);
+          }
+        }, 3200);
+      }
+
+      addFloatingText(x, y, text, color = '#ffffff') {
+        this.floatingTexts.push({
+          x,
+          y,
+          text,
+          color,
+          vy: -36,
+          life: 1.05,
+          maxLife: 1.05
+        });
+      }
+
+      /**
+       * Sinh bất ngờ chướng ngại vật (cá mập nhảy lên, xoáy nước, đá ngầm) hoặc vật phẩm phía trước đoàn đua
+       */
+      spawnSurpriseEntity() {
+        const activeBoats = this.boats.filter(b => !b.finished);
+        if (activeBoats.length === 0) return;
+
+        const minX = Math.min(...activeBoats.map(b => b.x));
+        const maxX = Math.max(...activeBoats.map(b => b.x));
+
+        // Chỉ sinh ở phía trước mặt thuyền, cách vạch đích ít nhất 180px
+        const spawnX = Math.min(
+          this.finishX - 180,
+          Math.max(minX + 185, maxX + 130 + Math.random() * 230)
+        );
+        if (spawnX >= this.finishX - 170 || spawnX <= this.startX + 110) return;
+
+        const laneIndex = Math.floor(Math.random() * this.boats.length);
+        const laneY = this.getLaneY(laneIndex);
+
+        if (Math.random() < 0.56) {
+          // Chướng ngại vật bất ngờ xuất hiện từ dưới nước
+          const pool = ['shark', 'shark', 'whirlpool', 'rock'];
+          const obsType = pool[Math.floor(Math.random() * pool.length)];
+          this.obstacles.push({
+            x: spawnX,
+            y: laneY,
+            laneIndex,
+            type: obsType,
+            emerge: 0,
+            leapPhase: 0,
+            splashed: false,
+            spinPhase: Math.random() * Math.PI * 2,
+            hitBoatIds: new Set(),
+            life: 11
+          });
+        } else {
+          // Vật phẩm tăng tốc / khiên / pháo nước
+          const pool = ['nitro', 'shield', 'cannon'];
+          const itemType = pool[Math.floor(Math.random() * pool.length)];
+          this.items.push({
+            x: spawnX,
+            y: laneY,
+            laneIndex,
+            type: itemType,
+            emerge: 0,
+            pulse: Math.random() * Math.PI * 2,
+            collected: false,
+            life: 12
+          });
+        }
+      }
+
+      /**
+       * ============================================================================
+       * 4. VÒNG LẶP CẬP NHẬT VẬT LÝ & LOGIC GAME
+       * ============================================================================
+       */
+      loop(timestamp) {
+        if (!this.lastFrameTime) this.lastFrameTime = timestamp;
+        const rawDt = (timestamp - this.lastFrameTime) / 1000;
+        this.lastFrameTime = timestamp;
+        const dt = Math.min(Math.max(rawDt, 0.001), 0.05);
+
+        this.update(dt);
+        this.render();
+
+        requestAnimationFrame((ts) => this.loop(ts));
+      }
+
+      update(dt) {
+        this.waterPhase += dt * 3.2;
+
+        // Mây trôi nền liên tục
+        this.clouds.forEach(c => {
+          c.x -= c.speed * dt;
+          if (c.x < -220) c.x = this.finishX + 900;
+        });
+
+        // 1. Giai đoạn đảo vị trí ngẫu nhiên tại vạch xuất phát
+        if (this.state === GAME_STATE.SHUFFLING) {
+          this.boats.forEach(boat => {
+            const dy = boat.targetY - boat.y;
+            boat.y += dy * Math.min(1, dt * 13);
+            boat.bankAngle = Math.max(-0.35, Math.min(0.35, dy * 0.014));
+          });
+
+          this.shuffleStepTimer -= dt;
+          if (this.shuffleStepTimer <= 0) {
+            this.shuffleStepsLeft--;
+            if (this.shuffleStepsLeft > 0) {
+              this.shuffleStepTimer = 0.34;
+              this.performRandomLaneSwap();
+            } else {
+              this.boats.forEach(b => {
+                b.y = b.targetY;
+                b.bankAngle = 0;
+              });
+              this.beginCountdown();
+            }
+          }
+          return;
+        }
+
+        // 2. Giai đoạn đếm ngược 3 - 2 - 1
+        if (this.state === GAME_STATE.COUNTDOWN) {
+          this.countdownTimer -= dt;
+          if (this.countdownTimer <= 0) {
+            this.countdownValue--;
+            if (this.countdownValue > 0) {
+              this.countdownTimer = 0.82;
+              this.sound.playCountdown(this.countdownValue);
+            } else {
+              this.sound.playCountdown(0);
+              this.state = GAME_STATE.RACING;
+              this.pushTicker('🚦 <b>XUẤT PHÁT!</b> Chúc các đội bứt phá ngoạn mục!', '#10b981');
+            }
+          }
+          return;
+        }
+
+        if (this.state !== GAME_STATE.RACING && this.state !== GAME_STATE.FINISHED) {
+          return;
+        }
+
+        const activeBoats = this.boats.filter(b => !b.finished);
+        if (this.state === GAME_STATE.RACING && activeBoats.length > 0) {
+          this.raceElapsed += dt;
+          this.dom.hudTimer.textContent = `${this.raceElapsed.toFixed(2)}s`;
+
+          // Sinh chướng ngại vật ẩn & vật phẩm ngẫu nhiên phía trước
+          this.spawnTimer -= dt;
+          if (this.spawnTimer <= 0) {
+            const batch = this.boats.length >= 6 ? 2 : 1;
+            for (let i = 0; i < batch; i++) {
+              this.spawnSurpriseEntity();
+            }
+            this.spawnTimer = Math.max(0.75, 1.5 - this.boats.length * 0.05);
+          }
+        }
+
+        // Cập nhật vật phẩm
+        for (let i = this.items.length - 1; i >= 0; i--) {
+          const it = this.items[i];
+          it.pulse += dt * 5;
+          it.emerge = Math.min(1, it.emerge + dt * 3.8);
+          it.life -= dt;
+          if (it.collected || it.life <= 0) {
+            this.items.splice(i, 1);
+          }
+        }
+
+        // Cập nhật chướng ngại vật (cá mập nhảy lên khỏi mặt nước)
+        for (let i = this.obstacles.length - 1; i >= 0; i--) {
+          const obs = this.obstacles[i];
+          obs.emerge = Math.min(1, obs.emerge + dt * 2.8);
+          obs.spinPhase += dt * 4.8;
+          obs.life -= dt;
+
+          if (obs.type === 'shark') {
+            obs.leapPhase += dt * 4.4;
+            const arc = Math.sin(obs.leapPhase);
+            if (arc > 0.85 && !obs.splashed) {
+              obs.splashed = true;
+              for (let p = 0; p < 7; p++) {
+                this.particles.push({
+                  x: obs.x + (Math.random() - 0.5) * 18,
+                  y: obs.y,
+                  vx: (Math.random() - 0.5) * 70,
+                  vy: -40 - Math.random() * 55,
+                  gravity: 180,
+                  size: 3 + Math.random() * 2.5,
+                  color: 'rgba(224, 242, 254, 0.92)',
+                  life: 0.48,
+                  maxLife: 0.48
+                });
+              }
+            } else if (arc < 0) {
+              obs.splashed = false;
+            }
+          }
+
+          if (obs.life <= 0) {
+            this.obstacles.splice(i, 1);
+          }
+        }
+
+        // Cập nhật đạn pháo nước & sóng xung kích
+        this.updateProjectiles(dt);
+
+        // Tìm thuyền dẫn đầu và cuối đoàn để giữ thế bám đuổi kịch tính
+        let leaderX = this.startX;
+        let trailerX = Infinity;
+        this.boats.forEach(b => {
+          if (b.x > leaderX) leaderX = b.x;
+          if (b.x < trailerX) trailerX = b.x;
+        });
+
+        // Cập nhật từng thuyền
+        this.boats.forEach(boat => {
+          boat.bobPhase += dt * (boat.boostTimer > 0 ? 14 : 7.5);
+
+          // Di chuyển chuyển làn mượt mà
+          const prevY = boat.y;
+          const dy = boat.targetY - boat.y;
+          boat.y += dy * Math.min(1, dt * 6.8);
+          boat.vy = (boat.y - prevY) / dt;
+          const targetBank = Math.max(-0.34, Math.min(0.34, boat.vy * 0.0022));
+          boat.bankAngle += (targetBank - boat.bankAngle) * Math.min(1, dt * 10);
+
+          if (boat.finished) {
+            boat.speed *= Math.pow(0.22, dt);
+            boat.x += boat.speed * dt;
+            return;
+          }
+
+          // A. Tự động đổi làn (né chướng ngại vật, săn vật phẩm, hoặc áp sát đối thủ)
+          boat.laneSwitchCooldown -= dt;
+          if (boat.laneSwitchCooldown <= 0 && boat.stunTimer <= 0 && this.boats.length > 1) {
+            boat.laneSwitchCooldown = 1.5 + Math.random() * 2.2;
+
+            const hazardAhead = this.obstacles.some(
+              obs => !obs.hitBoatIds.has(boat.id) &&
+                     Math.abs(obs.y - boat.y) < this.laneHeight * 0.45 &&
+                     obs.x > boat.x + 25 && obs.x < boat.x + 210
+            );
+
+            const itemAdjacent = this.items.find(
+              it => !it.collected &&
+                    it.x > boat.x + 30 && it.x < boat.x + 220 &&
+                    Math.abs(it.laneIndex - boat.laneIndex) === 1
+            );
+
+            let desiredLane = boat.laneIndex;
+            if (hazardAhead) {
+              const candidates = [];
+              if (boat.laneIndex > 0) candidates.push(boat.laneIndex - 1);
+              if (boat.laneIndex < this.boats.length - 1) candidates.push(boat.laneIndex + 1);
+              if (candidates.length > 0) {
+                desiredLane = candidates[Math.floor(Math.random() * candidates.length)];
+              }
+            } else if (itemAdjacent && Math.random() < 0.72) {
+              desiredLane = itemAdjacent.laneIndex;
+            } else if (Math.random() < 0.46) {
+              const step = Math.random() < 0.5 ? -1 : 1;
+              desiredLane = Math.max(0, Math.min(this.boats.length - 1, boat.laneIndex + step));
+            }
+
+            if (desiredLane !== boat.laneIndex) {
+              boat.laneIndex = desiredLane;
+              boat.targetY = this.getLaneY(desiredLane);
+              if (Math.random() < 0.4) {
+                this.addFloatingText(boat.x, boat.y - 24, '↪️ ĐỔI LÀN', '#bae6fd');
+              }
+            }
+          }
+
+          // B. Tấn công thuyền khác (Bắn pháo nước tầm xa hoặc Sóng xung kích tầm gần)
+          boat.attackCooldown -= dt;
+          if (boat.attackCooldown <= 0 && boat.stunTimer <= 0 && boat.x > this.startX + 110 && boat.x < this.finishX - 150) {
+            boat.attackCooldown = 2.4 + Math.random() * 2.8;
+            this.performBoatAttack(boat);
+          }
+
+          // C. Va chạm húc mạn thuyền khi đổi làn áp sát đối thủ
+          if (Math.abs(boat.vy) > 32 && boat.stunTimer <= 0) {
+            this.boats.forEach(rival => {
+              if (rival.id === boat.id || rival.finished || rival.stunTimer > 0) return;
+              if (Math.abs(rival.x - boat.x) < 42 && Math.abs(rival.y - boat.y) < 22) {
+                boat.vy *= -0.5;
+                if (rival.shieldActive) {
+                  rival.shieldActive = false;
+                  this.sound.playShieldBlock();
+                  this.addFloatingText(rival.x, rival.y - 28, '🛡️ ĐỠ CÚ HÚC!', '#7dd3fc');
+                } else {
+                  rival.stunTimer = 0.72;
+                  rival.x -= 14;
+                  boat.hitsDealt++;
+                  this.sound.playBump();
+                  this.addFloatingText(rival.x, rival.y - 28, '💥 HÚC MẠN!', '#fb923c');
+                  this.pushTicker(`💥 <b>${boat.name}</b> húc mạn thuyền <b>${rival.name}</b>!`, boat.palette.hull);
+                }
+              }
+            });
+          }
+
+          // D. Biến thiên tốc độ ngẫu nhiên từng nhịp sóng
+          boat.surgeTimer -= dt;
+          if (boat.surgeTimer <= 0) {
+            boat.surgeTimer = 0.55 + Math.random() * 1.05;
+            const gap = leaderX - boat.x;
+            const progress = (boat.x - this.startX) / this.trackLength;
+
+            let rubberBand = 0;
+            if (gap > 260) rubberBand = 0.14;
+            else if (gap > 140) rubberBand = 0.07;
+            else if (gap === 0 && (leaderX - trailerX) > 280) rubberBand = -0.05;
+
+            const variance = progress > 0.75 ? 0.34 : 0.24;
+            boat.surgeMultiplier = 0.88 + Math.random() * variance + rubberBand;
+          }
+
+          if (boat.boostTimer > 0) boat.boostTimer = Math.max(0, boat.boostTimer - dt);
+          if (boat.stunTimer > 0) {
+            boat.stunTimer = Math.max(0, boat.stunTimer - dt);
+            boat.spinPhase += dt * 11;
+          } else {
+            boat.spinPhase = 0;
+          }
+
+          let speed = boat.baseSpeed * boat.surgeMultiplier;
+          if (boat.boostTimer > 0) speed *= 1.5;
+          if (boat.stunTimer > 0) speed *= 0.35;
+
+          boat.speed = speed;
+          boat.x += boat.speed * dt;
+
+          // Bọt sóng sau đuôi thuyền
+          if (Math.random() < (boat.boostTimer > 0 ? 0.92 : 0.52)) {
+            this.particles.push({
+              x: boat.x - 28,
+              y: boat.y + (Math.random() - 0.5) * 14,
+              vx: -35 - Math.random() * 40,
+              vy: (Math.random() - 0.5) * 22,
+              gravity: 0,
+              size: boat.boostTimer > 0 ? (4 + Math.random() * 3.5) : (2.5 + Math.random() * 2.5),
+              color: boat.boostTimer > 0 ? '#fde047' : 'rgba(255, 255, 255, 0.85)',
+              life: 0.45 + Math.random() * 0.22,
+              maxLife: 0.68
+            });
+          }
+
+          // E. Kiểm tra ăn vật phẩm
+          this.items.forEach(it => {
+            if (!it.collected && it.emerge > 0.4) {
+              if (Math.abs(boat.x - it.x) < 36 && Math.abs(boat.y - it.y) < 26) {
+                it.collected = true;
+                boat.itemsGrabbed++;
+                if (it.type === 'nitro') {
+                  boat.boostTimer = 2.2;
+                  boat.stunTimer = 0;
+                  this.sound.playBoost();
+                  this.addFloatingText(boat.x, boat.y - 26, '⚡ TĂNG TỐC!', '#fde047');
+                  this.pushTicker(`⚡ <b>${boat.name}</b> ăn Nitro bứt tốc!`, boat.palette.hull);
+                } else if (it.type === 'shield') {
+                  boat.shieldActive = true;
+                  this.sound.playShield();
+                  this.addFloatingText(boat.x, boat.y - 26, '🛡️ KHIÊN BẢO VỆ', '#38bdf8');
+                  this.pushTicker(`🛡️ <b>${boat.name}</b> kích hoạt Khiên!`, boat.palette.hull);
+                } else if (it.type === 'cannon') {
+                  boat.hasCannon = true;
+                  boat.attackCooldown = 0.15;
+                  this.sound.playShield();
+                  this.addFloatingText(boat.x, boat.y - 26, '💣 NẠP PHÁO NƯỚC!', '#fb923c');
+                }
+              }
+            }
+          });
+
+          // F. Kiểm tra va chạm chướng ngại vật bất ngờ
+          this.obstacles.forEach(obs => {
+            if (!obs.hitBoatIds.has(boat.id) && obs.emerge > 0.45) {
+              if (Math.abs(boat.x - obs.x) < 34 && Math.abs(boat.y - obs.y) < 25) {
+                obs.hitBoatIds.add(boat.id);
+                if (boat.shieldActive) {
+                  boat.shieldActive = false;
+                  this.sound.playShieldBlock();
+                  this.addFloatingText(boat.x, boat.y - 26, '🛡️ KHIÊN ĐỠ ĐÒN!', '#7dd3fc');
+                  this.pushTicker(`🛡️ <b>${boat.name}</b> dùng khiên phá chướng ngại!`, boat.palette.hull);
+                } else {
+                  boat.stunTimer = 1.2;
+                  boat.boostTimer = 0;
+                  if (obs.type === 'shark') {
+                    this.sound.playSharkSplash();
+                  } else {
+                    this.sound.playHit();
+                  }
+                  const label = obs.type === 'shark' ? '🦈 CÁ MẬP TÁP!'
+                    : obs.type === 'whirlpool' ? '🌀 XOÁY NƯỚC!'
+                    : '🪨 ĐÁ NGẦM!';
+                  this.addFloatingText(boat.x, boat.y - 26, label, '#fda4af');
+                  this.pushTicker(`⚠️ <b>${boat.name}</b> trúng ${label.slice(2)}`, boat.palette.hull);
+                }
+              }
+            }
+          });
+
+          // G. Kiểm tra cán đích
+          if (boat.x >= this.finishX) {
+            boat.finished = true;
+            boat.finishTime = this.raceElapsed;
+            this.sound.playFinish();
+            this.addFloatingText(this.finishX, boat.y - 30, '🏁 VỀ ĐÍCH!', '#4ade80');
+            this.pushTicker(`🏁 <b>${boat.name}</b> cán đích (${boat.finishTime.toFixed(2)}s)!`, '#10b981');
+          }
+        });
+
+        // Cập nhật Camera bám theo nhóm dẫn đầu
+        let focusX = this.startX;
+        this.boats.forEach(b => {
+          if (!b.finished && b.x > focusX) focusX = b.x;
+        });
+        if (this.boats.every(b => b.finished)) {
+          focusX = this.finishX;
+        }
+
+        const targetCamX = Math.max(0, Math.min(this.finishX - this.width * 0.66, focusX - this.width * 0.55));
+        this.cameraX += (targetCamX - this.cameraX) * Math.min(1, dt * 5.5);
+
+        // Cập nhật HUD & hiệu ứng hạt
+        this.updateLiveLeaderboard();
+        this.updateParticlesAndTexts(dt);
+
+        // Kiểm tra kết thúc cuộc đua (khi tất cả đã về đích hoặc Top 3 đã xong quá 3.5s)
+        const finishedCount = this.boats.filter(b => b.finished).length;
+        if (this.state === GAME_STATE.RACING) {
+          if (finishedCount === this.boats.length) {
+            this.finishHoldTimer += dt;
+            if (this.finishHoldTimer >= 0.85) {
+              this.finishRaceAndShowPodium();
+            }
+          } else if (finishedCount >= Math.min(3, this.boats.length)) {
+            this.postTop3Timer += dt;
+            if (this.postTop3Timer >= 3.5) {
+              // Tự động hoàn tất các đội còn lại theo khoảng cách tới đích để không bị chờ quá lâu
+              this.boats.forEach(b => {
+                if (!b.finished) {
+                  const remDist = Math.max(10, this.finishX - b.x);
+                  b.finished = true;
+                  b.finishTime = this.raceElapsed + remDist / Math.max(120, b.baseSpeed);
+                }
+              });
+              this.finishRaceAndShowPodium();
+            }
+          }
+        }
+      }
+
+      performBoatAttack(attacker) {
+        const rivals = this.boats.filter(b => b.id !== attacker.id && !b.finished);
+        if (rivals.length === 0) return;
+
+        // 1. Bắn pháo nước vào đối thủ phía trước trong tầm 380px
+        const aheadRivals = rivals.filter(r => r.x > attacker.x + 30 && r.x < attacker.x + 380);
+        if (aheadRivals.length > 0 && (attacker.hasCannon || Math.random() < 0.42)) {
+          attacker.hasCannon = false;
+          const target = aheadRivals[Math.floor(Math.random() * aheadRivals.length)];
+          this.projectiles.push({
+            type: 'waterbomb',
+            attackerId: attacker.id,
+            attackerName: attacker.name,
+            attackerColor: attacker.palette.hull,
+            targetId: target.id,
+            startX: attacker.x + 24,
+            startY: attacker.y,
+            x: attacker.x + 24,
+            y: attacker.y,
+            elapsed: 0,
+            duration: 0.55
+          });
+          this.sound.playCannon();
+          this.addFloatingText(attacker.x, attacker.y - 28, '💣 BẮN PHÁO!', '#fde047');
+          return;
+        }
+
+        // 2. Phát sóng xung kích đẩy lùi đối thủ đang bám sát ngay bên cạnh
+        const closeRivals = rivals.filter(r => Math.hypot(r.x - attacker.x, r.y - attacker.y) < 118);
+        if (closeRivals.length > 0 && Math.random() < 0.48) {
+          this.projectiles.push({
+            type: 'shockwave',
+            x: attacker.x,
+            y: attacker.y,
+            radius: 16,
+            maxRadius: 122,
+            life: 0.44,
+            maxLife: 0.44
+          });
+          this.sound.playCannon();
+          this.addFloatingText(attacker.x, attacker.y - 28, '🌊 SÓNG XUNG KÍCH!', '#38bdf8');
+
+          closeRivals.forEach(rival => {
+            if (rival.shieldActive) {
+              rival.shieldActive = false;
+              this.sound.playShieldBlock();
+              this.addFloatingText(rival.x, rival.y - 26, '🛡️ ĐỠ SÓNG!', '#7dd3fc');
+            } else {
+              rival.stunTimer = Math.max(rival.stunTimer, 0.72);
+              rival.x -= 18;
+              attacker.hitsDealt++;
+              this.pushTicker(`🌊 <b>${attacker.name}</b> đẩy lùi <b>${rival.name}</b>!`, attacker.palette.hull);
+            }
+          });
+        }
+      }
+
+      updateProjectiles(dt) {
+        for (let i = this.projectiles.length - 1; i >= 0; i--) {
+          const proj = this.projectiles[i];
+          if (proj.type === 'shockwave') {
+            proj.life -= dt;
+            proj.radius += (proj.maxRadius - proj.radius) * Math.min(1, dt * 8.5);
+            if (proj.life <= 0) this.projectiles.splice(i, 1);
+            continue;
+          }
+
+          proj.elapsed += dt;
+          const t = Math.min(1, proj.elapsed / proj.duration);
+          const target = this.boats.find(b => b.id === proj.targetId);
+          const endX = target ? target.x : proj.startX + 220;
+          const endY = target ? target.y : proj.startY;
+
+          proj.x = proj.startX + (endX - proj.startX) * t;
+          proj.y = proj.startY + (endY - proj.startY) * t - Math.sin(t * Math.PI) * 54;
+
+          if (t >= 1) {
+            for (let p = 0; p < 10; p++) {
+              this.particles.push({
+                x: proj.x,
+                y: proj.y,
+                vx: (Math.random() - 0.5) * 105,
+                vy: (Math.random() - 0.5) * 85 - 20,
+                gravity: 150,
+                size: 3.5 + Math.random() * 3,
+                color: '#38bdf8',
+                life: 0.52,
+                maxLife: 0.52
+              });
+            }
+
+            if (target && !target.finished) {
+              const attacker = this.boats.find(b => b.id === proj.attackerId);
+              if (target.shieldActive) {
+                target.shieldActive = false;
+                this.sound.playShieldBlock();
+                this.addFloatingText(target.x, target.y - 28, '🛡️ CHẶN PHÁO!', '#7dd3fc');
+                this.pushTicker(`🛡️ <b>${target.name}</b> dùng khiên đỡ pháo từ <b>${proj.attackerName}</b>!`, target.palette.hull);
+              } else {
+                target.stunTimer = 1.1;
+                target.boostTimer = 0;
+                if (attacker) attacker.hitsDealt++;
+                this.sound.playHit();
+                this.addFloatingText(target.x, target.y - 28, '💦 TRÚNG PHÁO!', '#fda4af');
+                this.pushTicker(`💣 <b>${proj.attackerName}</b> bắn trúng <b>${target.name}</b>!`, proj.attackerColor);
+              }
+            }
+
+            this.projectiles.splice(i, 1);
+          }
+        }
+      }
+
+      updateParticlesAndTexts(dt) {
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          if (p.gravity) p.vy += p.gravity * dt;
+          p.life -= dt;
+          if (p.life <= 0) this.particles.splice(i, 1);
+        }
+
+        for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
+          const ft = this.floatingTexts[i];
+          ft.y += ft.vy * dt;
+          ft.life -= dt;
+          if (ft.life <= 0) this.floatingTexts.splice(i, 1);
+        }
+      }
+
+      getSortedBoats() {
+        return [...this.boats].sort((a, b) => {
+          if (a.finished && b.finished) return a.finishTime - b.finishTime;
+          if (a.finished) return -1;
+          if (b.finished) return 1;
+          return b.x - a.x;
+        });
+      }
+
+      updateLiveLeaderboard() {
+        const sorted = this.getSortedBoats();
+        const finishedCount = this.boats.filter(b => b.finished).length;
+        this.dom.hudFinishedRatio.textContent = `${finishedCount}/${this.boats.length}`;
+
+        const leaderX = sorted[0] ? sorted[0].x : this.startX;
+        const pct = Math.max(0, Math.min(100, Math.round(((leaderX - this.startX) / this.trackLength) * 100)));
+        this.dom.hudProgress.textContent = `${pct}%`;
+
+        // Cập nhật mini-map
+        this.boats.forEach(boat => {
+          const dot = document.getElementById(`mm_${boat.id}`);
+          if (dot) {
+            const bPct = Math.max(0, Math.min(100, ((boat.x - this.startX) / this.trackLength) * 100));
+            dot.style.left = `${bPct}%`;
+          }
+        });
+
+        // Cập nhật bảng xếp hạng thu nhỏ
+        this.dom.liveRankList.innerHTML = sorted.map((b, idx) => {
+          const rankClass = idx === 0 ? 'top1' : idx === 1 ? 'top2' : idx === 2 ? 'top3' : '';
+          const tag = b.finished
+            ? `🏁 ${b.finishTime.toFixed(1)}s`
+            : b.boostTimer > 0
+              ? '⚡'
+              : b.shieldActive
+                ? '🛡️'
+                : '';
+          return `
+            <div class="rank-row-item">
+              <span class="rank-num ${rankClass}">${idx + 1}</span>
+              <span class="rank-color-dot" style="background:${b.palette.hull}"></span>
+              <span class="rank-team-name">${this.escapeHtml(b.name)}</span>
+              <span class="rank-status-tag">${tag}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      finishRaceAndShowPodium() {
+        this.state = GAME_STATE.FINISHED;
+        this.sound.playVictoryFanfare();
+
+        // Tung pháo giấy ăn mừng
+        const confettiColors = ['#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#8b5cf6', '#ef4444'];
+        for (let i = 0; i < 95; i++) {
+          this.particles.push({
+            x: this.cameraX + Math.random() * this.width,
+            y: -20 - Math.random() * 120,
+            vx: (Math.random() - 0.5) * 140,
+            vy: 90 + Math.random() * 160,
+            gravity: 60,
+            size: 5 + Math.random() * 5,
+            color: confettiColors[i % confettiColors.length],
+            life: 4.5,
+            maxLife: 4.5
+          });
+        }
+
+        const sorted = this.getSortedBoats();
+        const winner = sorted[0];
+        this.dom.winnerAnnouncement.textContent = `Quán quân: ${winner.name} (${winner.finishTime.toFixed(2)} giây)!`;
+
+        // Dựng bục Top 3 (Hạng 2 - Hạng 1 - Hạng 3)
+        const order = [1, 0, 2].filter(i => sorted[i]);
+        this.dom.podiumStage.innerHTML = order.map(rankIdx => {
+          const b = sorted[rankIdx];
+          const place = rankIdx + 1;
+          const medal = place === 1 ? '👑' : place === 2 ? '🥈' : '🥉';
+          return `
+            <div class="podium-col">
+              <div class="podium-crown">${medal}</div>
+              <div class="podium-team">${this.escapeHtml(b.name)}</div>
+              <div class="podium-time">${b.finishTime.toFixed(2)}s</div>
+              <div class="podium-block podium-${place}">#${place}</div>
+            </div>
+          `;
+        }).join('');
+
+        // Bảng xếp hạng đầy đủ
+        this.dom.resultsTableWrap.innerHTML = sorted.map((b, idx) => `
+          <div class="results-row ${idx === 0 ? 'winner-row' : ''}">
+            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+              <span style="font-weight:900; width:26px; color:#0369a1;">#${idx + 1}</span>
+              <span style="width:12px; height:12px; border-radius:50%; background:${b.palette.hull}; flex-shrink:0;"></span>
+              <strong style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${this.escapeHtml(b.name)}</strong>
+            </div>
+            <div style="display:flex; align-items:center; gap:12px; flex-shrink:0; font-size:0.8rem; color:#475569; font-weight:700;">
+              <span title="Số lần tấn công trúng đối thủ">💥 ${b.hitsDealt}</span>
+              <span title="Vật phẩm nhặt được">⚡ ${b.itemsGrabbed}</span>
+              <strong style="color:#0f172a; font-variant-numeric:tabular-nums;">${b.finishTime.toFixed(2)}s</strong>
+            </div>
+          </div>
+        `).join('');
+
+        if (this.dom.chkAutoRemoveWinner.checked && winner) {
+          this.dom.eliminatedBanner.classList.remove('hidden');
+          this.dom.eliminatedBanner.textContent = `ℹ️ Khi bấm "Về màn hình thiết lập", đội "${winner.name}" sẽ tự động được loại khỏi danh sách.`;
+        } else {
+          this.dom.eliminatedBanner.classList.add('hidden');
+        }
+
+        this.dom.playingHud.classList.add('hidden');
+        this.dom.podiumScreen.classList.remove('hidden');
+      }
+
+      escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /**
+       * ============================================================================
+       * 5. HỆ THỐNG VẼ ĐỒ HỌA CANVAS
+       * ============================================================================
+       */
+      render() {
+        const ctx = this.ctx;
+        const w = this.width;
+        const h = this.height;
+        const waterTop = Math.max(76, this.laneTop - 26);
+        const waterBottom = h - 28;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // 1. Bầu trời & bờ sông phía trên
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, waterTop);
+        skyGrad.addColorStop(0, '#38bdf8');
+        skyGrad.addColorStop(1, '#bae6fd');
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, w, waterTop);
+
+        // Mây trắng trôi nhẹ
+        this.clouds.forEach(c => {
+          const sx = c.x - this.cameraX * 0.25;
+          if (sx < -160 || sx > w + 160) return;
+          this.drawCloud(ctx, sx, c.y, c.scale);
+        });
+
+        // Bờ cỏ xanh dọc mép sông trên
+        ctx.fillStyle = '#22c55e';
+        ctx.fillRect(0, waterTop - 16, w, 16);
+        ctx.fillStyle = '#16a34a';
+        ctx.fillRect(0, waterTop - 4, w, 4);
+
+        // Cây dừa & cờ trang trí dọc bờ sông
+        this.islands.forEach(isl => {
+          const sx = isl.x - this.cameraX * 0.85;
+          if (sx < -80 || sx > w + 80) return;
+          this.drawBankDecor(ctx, sx, waterTop - 14, isl);
+        });
+
+        // 2. Mặt nước sông chuyển động
+        const waterGrad = ctx.createLinearGradient(0, waterTop, 0, waterBottom);
+        waterGrad.addColorStop(0, '#0284c7');
+        waterGrad.addColorStop(0.5, '#0369a1');
+        waterGrad.addColorStop(1, '#075985');
+        ctx.fillStyle = waterGrad;
+        ctx.fillRect(0, waterTop, w, waterBottom - waterTop);
+
+        // Gợn sóng ngang lấp lánh
+        ctx.strokeStyle = 'rgba(186, 230, 253, 0.22)';
+        ctx.lineWidth = 2;
+        const waveStep = 140;
+        const firstWaveX = -((this.cameraX + this.waterPhase * 18) % waveStep);
+        for (let y = waterTop + 26; y < waterBottom - 16; y += 44) {
+          for (let x = firstWaveX; x < w + waveStep; x += waveStep) {
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.quadraticCurveTo(x + 25, y - 5, x + 50, y);
+            ctx.stroke();
+          }
+        }
+
+        // Bờ dưới
+        ctx.fillStyle = '#15803d';
+        ctx.fillRect(0, waterBottom, w, h - waterBottom);
+
+        // 3. Các thực thể trên đường đua
+        if (this.boats.length > 0) {
+          this.drawLanesAndMarkers(ctx, waterTop, waterBottom);
+          this.drawObstacles(ctx);
+          this.drawItems(ctx);
+          this.drawBoats(ctx);
+          this.drawProjectiles(ctx);
+        } else {
+          this.drawDemoBoats(ctx, (waterTop + waterBottom) * 0.5);
+        }
+
+        // 4. Hạt hiệu ứng & chữ nổi
+        this.drawParticlesAndTexts(ctx);
+
+        // 5. Biểu ngữ trạng thái Xáo trộn / Đếm ngược
+        if (this.state === GAME_STATE.SHUFFLING) {
+          this.drawCenterBanner(ctx, w, h, '🎲 ĐẢO VỊ TRÍ NGẪU NHIÊN!', '#e879f9');
+        } else if (this.state === GAME_STATE.COUNTDOWN) {
+          const label = this.countdownValue > 0 ? `${this.countdownValue}` : 'XUẤT PHÁT!';
+          this.drawCenterBanner(ctx, w, h, label, '#fde047');
+        }
+      }
+
+      drawCloud(ctx, x, y, scale) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.beginPath();
+        ctx.arc(0, 0, 18, 0, Math.PI * 2);
+        ctx.arc(16, -4, 22, 0, Math.PI * 2);
+        ctx.arc(36, 0, 17, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      drawBankDecor(ctx, x, y, isl) {
+        ctx.save();
+        ctx.translate(x, y);
+        if (isl.hasPalm) {
+          ctx.strokeStyle = '#78350f';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(4, -18, 2, -32);
+          ctx.stroke();
+
+          ctx.fillStyle = '#15803d';
+          for (let a = -2; a <= 2; a++) {
+            ctx.beginPath();
+            ctx.ellipse(2 + a * 7, -32 + Math.abs(a) * 2, 10, 4, a * 0.35, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        if (isl.hasFlag) {
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(18, 0);
+          ctx.lineTo(18, -26);
+          ctx.stroke();
+
+          ctx.fillStyle = '#f43f5e';
+          ctx.beginPath();
+          ctx.moveTo(18, -26);
+          ctx.lineTo(34, -20);
+          ctx.lineTo(18, -14);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      drawLanesAndMarkers(ctx, waterTop, waterBottom) {
+        // Đường kẻ phân làn mờ
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+        ctx.setLineDash([12, 12]);
+        ctx.lineWidth = 1.5;
+        for (let i = 1; i < this.boats.length; i++) {
+          const y = this.laneTop + this.laneHeight * i;
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(this.width, y);
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+
+        // Vạch xuất phát
+        const startScreenX = this.startX + 26 - this.cameraX;
+        if (startScreenX > -40 && startScreenX < this.width + 40) {
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(startScreenX, waterTop);
+          ctx.lineTo(startScreenX, waterBottom);
+          ctx.stroke();
+        }
+
+        // Vạch đích kẻ caro đen trắng
+        const finishScreenX = this.finishX - this.cameraX;
+        if (finishScreenX > -60 && finishScreenX < this.width + 60) {
+          const sq = 12;
+          for (let y = waterTop; y < waterBottom; y += sq) {
+            const row = Math.floor((y - waterTop) / sq);
+            for (let col = 0; col < 2; col++) {
+              ctx.fillStyle = (row + col) % 2 === 0 ? '#ffffff' : '#0f172a';
+              ctx.fillRect(finishScreenX + col * sq, y, sq, Math.min(sq, waterBottom - y));
+            }
+          }
+        }
+      }
+
+      drawObstacles(ctx) {
+        this.obstacles.forEach(obs => {
+          const sx = obs.x - this.cameraX;
+          if (sx < -65 || sx > this.width + 65) return;
+
+          const emerge = obs.emerge;
+          ctx.save();
+          ctx.translate(sx, obs.y);
+
+          // Vòng sóng cảnh báo khi vừa bất ngờ trồi lên
+          if (emerge < 1) {
+            ctx.strokeStyle = `rgba(255, 255, 255, ${1 - emerge})`;
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.ellipse(0, 4, 14 + emerge * 26, 7 + emerge * 13, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          ctx.scale(emerge, emerge);
+
+          if (obs.type === 'whirlpool') {
+            ctx.rotate(obs.spinPhase);
+            ctx.strokeStyle = 'rgba(224, 242, 254, 0.92)';
+            ctx.lineWidth = 2.5;
+            for (let r = 6; r <= 19; r += 6) {
+              ctx.beginPath();
+              ctx.arc(0, 0, r, 0, Math.PI * 1.45);
+              ctx.stroke();
+            }
+          } else if (obs.type === 'rock') {
+            const rise = (1 - emerge) * 14;
+            ctx.translate(0, rise);
+            ctx.fillStyle = '#475569';
+            ctx.beginPath();
+            ctx.moveTo(-17, 10);
+            ctx.lineTo(-10, -11);
+            ctx.lineTo(4, -15);
+            ctx.lineTo(17, 8);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          } else {
+            // Cá mập bất ngờ nhảy lên khỏi mặt nước
+            const jumpVal = Math.max(0, Math.sin(obs.leapPhase));
+            const jumpHeight = jumpVal * 26;
+            const pitch = Math.cos(obs.leapPhase) * 0.5;
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(0, 6, 16 + jumpVal * 8, 6, 0, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.save();
+            ctx.translate(0, -jumpHeight);
+            ctx.rotate(-pitch);
+
+            ctx.fillStyle = '#334155';
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 20, 9, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#f1f5f9';
+            ctx.beginPath();
+            ctx.ellipse(0, 4, 16, 4.5, 0, 0, Math.PI);
+            ctx.fill();
+
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath();
+            ctx.moveTo(-4, -7);
+            ctx.lineTo(2, -18);
+            ctx.lineTo(8, -6);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(-11, -2, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(-11.5, -2, 1.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+          }
+
+          ctx.restore();
+        });
+      }
+
+      drawItems(ctx) {
+        this.items.forEach(it => {
+          if (it.collected) return;
+          const sx = it.x - this.cameraX;
+          if (sx < -50 || sx > this.width + 50) return;
+
+          const sy = it.y + Math.sin(it.pulse) * 4;
+          const scale = it.emerge * (1 + Math.sin(it.pulse * 1.3) * 0.08);
+
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.scale(scale, scale);
+
+          ctx.beginPath();
+          ctx.arc(0, 0, 18, 0, Math.PI * 2);
+          ctx.fillStyle = it.type === 'nitro'
+            ? 'rgba(250, 204, 21, 0.35)'
+            : it.type === 'shield'
+              ? 'rgba(56, 189, 248, 0.35)'
+              : 'rgba(249, 115, 22, 0.35)';
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(0, 0, 14, 0, Math.PI * 2);
+          ctx.fillStyle = it.type === 'nitro' ? '#f59e0b' : it.type === 'shield' ? '#0284c7' : '#ea580c';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+
+          ctx.font = '15px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(it.type === 'nitro' ? '⚡' : it.type === 'shield' ? '🛡️' : '💣', 0, 1);
+
+          ctx.restore();
+        });
+      }
+
+      drawProjectiles(ctx) {
+        this.projectiles.forEach(proj => {
+          const sx = proj.x - this.cameraX;
+          if (proj.type === 'shockwave') {
+            const alpha = Math.max(0, proj.life / proj.maxLife);
+            ctx.save();
+            ctx.strokeStyle = `rgba(56, 189, 248, ${alpha * 0.9})`;
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.ellipse(sx, proj.y, proj.radius, proj.radius * 0.55, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          } else {
+            ctx.save();
+            ctx.translate(sx, proj.y);
+            ctx.fillStyle = '#0284c7';
+            ctx.beginPath();
+            ctx.arc(0, 0, 9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#bae6fd';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+            ctx.restore();
+          }
+        });
+      }
+
+      drawBoats(ctx) {
+        const sortedByY = [...this.boats].sort((a, b) => a.y - b.y);
+        sortedByY.forEach(boat => {
+          const sx = boat.x - this.cameraX;
+          if (sx < -160 || sx > this.width + 160) return;
+
+          const sy = boat.y + Math.sin(boat.bobPhase) * 2.5;
+          this.drawSingleBoat(ctx, sx, sy, boat);
+        });
+      }
+
+      drawSingleBoat(ctx, x, y, boat) {
+        ctx.save();
+        ctx.translate(x, y);
+
+        // Ngọn lửa Nitro phía sau
+        if (boat.boostTimer > 0) {
+          const flameLen = 24 + Math.random() * 14;
+          const grad = ctx.createLinearGradient(-32, 0, -32 - flameLen, 0);
+          grad.addColorStop(0, '#fef08a');
+          grad.addColorStop(0.5, '#f97316');
+          grad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(-30, -8);
+          ctx.lineTo(-32 - flameLen, 0);
+          ctx.lineTo(-30, 8);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        const tilt = boat.stunTimer > 0
+          ? Math.sin(boat.spinPhase) * 0.45
+          : (boat.bankAngle || 0) + Math.cos(boat.bobPhase) * 0.04;
+
+        ctx.save();
+        ctx.rotate(tilt);
+
+        // Mái chèo chuyển động
+        const oarSwing = Math.sin(boat.bobPhase * 1.4) * 0.45;
+        ctx.strokeStyle = '#fde68a';
+        ctx.lineWidth = 2.5;
+        [-8, 6].forEach(ox => {
+          ctx.save();
+          ctx.translate(ox, -9);
+          ctx.rotate(-0.4 + oarSwing);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(-4, -12);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.save();
+          ctx.translate(ox, 9);
+          ctx.rotate(0.4 - oarSwing);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(-4, 12);
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // Thân thuyền
+        ctx.fillStyle = boat.palette.hull;
+        ctx.beginPath();
+        ctx.moveTo(34, 0);
+        ctx.quadraticCurveTo(16, -14, -28, -11);
+        ctx.lineTo(-32, 0);
+        ctx.lineTo(-28, 11);
+        ctx.quadraticCurveTo(16, 14, 34, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        // Khoang thuyền
+        ctx.fillStyle = boat.palette.trim;
+        ctx.beginPath();
+        ctx.ellipse(-2, 0, 18, 6.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Tay chèo
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(-4, 0, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Nòng pháo nước nếu đang nạp đạn
+        if (boat.hasCannon) {
+          ctx.fillStyle = '#1e293b';
+          ctx.fillRect(14, -3.5, 12, 7);
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath();
+          ctx.arc(26, 0, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Bong bóng khiên bảo vệ
+        if (boat.shieldActive) {
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2.5;
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
+          ctx.beginPath();
+          ctx.ellipse(2, 0, 42, 20, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        ctx.restore();
+
+        // Bảng tên nhóm phía trên thuyền
+        const label = boat.name.length > 16 ? boat.name.slice(0, 15) + '…' : boat.name;
+        ctx.font = '800 11.5px "Be Vietnam Pro", sans-serif';
+        const textW = ctx.measureText(label).width;
+        const pillW = textW + 16;
+        const pillH = 20;
+        const pillY = -30;
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
+        this.roundRect(ctx, -pillW / 2, pillY - pillH / 2, pillW, pillH, 9);
+        ctx.fill();
+
+        ctx.strokeStyle = boat.palette.hull;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, 0, pillY + 0.5);
+
+        ctx.restore();
+      }
+
+      drawDemoBoats(ctx, centerY) {
+        for (let i = 0; i < 4; i++) {
+          const demoX = ((this.waterPhase * 32 + i * 240) % (this.width + 200)) - 100;
+          const demoY = centerY + (i - 1.5) * 58 + Math.sin(this.waterPhase + i) * 6;
+          this.drawSingleBoat(ctx, demoX, demoY, {
+            name: SAMPLE_TEAM_NAMES[i],
+            palette: BOAT_PALETTES[i],
+            bobPhase: this.waterPhase * 2 + i,
+            boostTimer: i === 0 ? 1 : 0,
+            shieldActive: i === 2,
+            stunTimer: 0,
+            bankAngle: 0,
+            hasCannon: i === 1
+          });
+        }
+      }
+
+      drawParticlesAndTexts(ctx) {
+        this.particles.forEach(p => {
+          const sx = p.x - this.cameraX;
+          if (sx < -30 || sx > this.width + 30) return;
+          const alpha = Math.max(0, p.life / p.maxLife);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(sx, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        this.floatingTexts.forEach(ft => {
+          const sx = ft.x - this.cameraX;
+          if (sx < -120 || sx > this.width + 120) return;
+          const alpha = Math.max(0, ft.life / ft.maxLife);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.font = '900 13px "Be Vietnam Pro", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = '#0f172a';
+          ctx.strokeText(ft.text, sx, ft.y);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, sx, ft.y);
+          ctx.restore();
+        });
+      }
+
+      drawCenterBanner(ctx, w, h, text, fillColor) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.32)';
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.translate(w / 2, h / 2);
+        const fontSize = Math.min(46, Math.max(24, w * 0.055));
+        ctx.font = `900 ${fontSize}px "Be Vietnam Pro", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        ctx.lineWidth = 8;
+        ctx.strokeStyle = '#0f172a';
+        ctx.strokeText(text, 0, 0);
+
+        ctx.fillStyle = fillColor;
+        ctx.fillText(text, 0, 0);
+        ctx.restore();
+      }
+
+      roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      window.boatRaceGame = new BoatRaceGame();
+    });
+  </script>
+</body>
+</html>
