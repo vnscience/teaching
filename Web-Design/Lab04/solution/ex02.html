@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Currency Converter</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+    }
+    .box {
+      width: 340px;
+      background-color: #0a8cff;
+      border-radius: 10px;
+      padding: 20px;
+      box-sizing: border-box;
+      color: white;
+    }
+    h2 {
+      color: #6b1d2f;
+      margin-top: 0;
+    }
+    .row {
+      margin-bottom: 12px;
+    }
+    label {
+      display: inline-block;
+      width: 80px;
+    }
+    input {
+      width: 150px;
+      padding: 6px;
+      border: 2px solid transparent;
+      outline: none;
+    }
+    select {
+      width: 210px;
+      padding: 6px;
+      border: none;
+      outline: none;
+    }
+    input.error {
+      border-color: red;
+    }
+    #result {
+      color: #6b1d2f;
+      font-weight: bold;
+      min-height: 20px;
+      margin: 15px 0;
+    }
+    button {
+      background-color: #0000ff;
+      color: white;
+      border: none;
+      padding: 8px 24px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="box">
+    <h2>Currency Converter</h2>
+
+    <div class="row">
+      <label for="amount">Amount</label>
+      <input type="number" id="amount" step="any"> (VND)
+    </div>
+
+    <div class="row">
+      <label for="currency">Convert to</label>
+      <select id="currency">
+        <option value="USD">USD</option>
+        <option value="EUR">EUR</option>
+        <option value="AUD">AUD</option>
+      </select>
+    </div>
+
+    <p id="result" role="status"></p>
+
+    <button id="btnConvert" type="button">Convert</button>
+  </div>
+
+  <script>
+    const RATES = {
+      USD: 22000,
+      EUR: 26000,
+      AUD: 16000
+    };
+
+    const amountInput = document.getElementById('amount');
+    const currencySelect = document.getElementById('currency');
+    const resultEl = document.getElementById('result');
+    const btnConvert = document.getElementById('btnConvert');
+
+    // Clear error border as the user edits the field
+    amountInput.addEventListener('input', function () {
+      amountInput.classList.remove('error');
+    });
+
+    // Validate and convert currency on button click
+    btnConvert.addEventListener('click', function () {
+      const rawAmount = amountInput.value.trim();
+
+      if (rawAmount === '') {
+        amountInput.classList.add('error');
+        resultEl.textContent = 'Please enter an amount in VND.';
+        return;
+      }
+
+      const vnd = parseFloat(rawAmount);
+      if (vnd < 0) {
+        amountInput.classList.add('error');
+        resultEl.textContent = 'Amount cannot be negative.';
+        return;
+      }
+
+      const targetCurrency = currencySelect.value;
+      const converted = vnd / RATES[targetCurrency];
+
+      const formattedVnd = vnd.toLocaleString('en-US', { maximumFractionDigits: 2 });
+      const formattedResult = converted.toLocaleString('en-US', { maximumFractionDigits: 2 });
+
+      resultEl.textContent = `${formattedVnd} VND = ${formattedResult} ${targetCurrency}`;
+    });
+  </script>
+
+</body>
+</html>

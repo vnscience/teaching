@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Bouncing Ball & Scrolling Footer</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(to bottom, #0033ff, #3399ff);
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: 15px;
+      box-sizing: border-box;
+    }
+    .wrapper {
+      width: 100%;
+      max-width: 700px;
+    }
+    .controls {
+      margin-bottom: 10px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    button {
+      background-color: #0022cc;
+      color: white;
+      border: 1px solid #001188;
+      padding: 6px 24px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #0033ee;
+    }
+    #field {
+      position: relative;
+      width: 100%;
+      max-width: 700px;
+      height: 500px;
+      background-color: #999999;
+      overflow: hidden;
+    }
+    #ball {
+      position: absolute;
+      width: 70px;
+      height: 70px;
+      left: 315px;
+      top: 215px;
+    }
+    #footer {
+      width: 100%;
+      max-width: 700px;
+      height: 36px;
+      line-height: 36px;
+      background-color: #0000ff;
+      color: white;
+      overflow: hidden;
+    }
+    #footerText {
+      position: relative;
+      display: inline-block;
+      white-space: nowrap;
+      left: 280px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="wrapper">
+    <div class="controls">
+      <button id="btnPlay" type="button">Play</button>
+      <button id="btnStop" type="button">Stop</button>
+      <button id="btnStartText" type="button">Start text</button>
+      <button id="btnPauseText" type="button">Pause text</button>
+    </div>
+
+    <div id="field">
+      <img id="ball" src="images/ball.png" alt="Soccer Ball">
+    </div>
+
+    <div id="footer">
+      <span id="footerText">Welcome to footer!!!</span>
+    </div>
+  </div>
+
+  <script>
+    // --- Ball Animation (4b & 4c) ---
+    const field = document.getElementById('field');
+    const ball = document.getElementById('ball');
+    const btnPlay = document.getElementById('btnPlay');
+    const btnStop = document.getElementById('btnStop');
+
+    let x = 315;
+    let y = 215;
+    let dx = 3;
+    let dy = 3;
+    let ballTimer = null;
+
+    btnPlay.addEventListener('click', function () {
+      if (ballTimer !== null) return; // Prevent duplicate timers
+
+      ballTimer = setInterval(function () {
+        x += dx;
+        y += dy;
+
+        const maxX = field.clientWidth - ball.offsetWidth;
+        const maxY = field.clientHeight - ball.offsetHeight;
+
+        if (x <= 0) {
+          x = 0;
+          dx = -dx;
+        } else if (x >= maxX) {
+          x = maxX;
+          dx = -dx;
+        }
+
+        if (y <= 0) {
+          y = 0;
+          dy = -dy;
+        } else if (y >= maxY) {
+          y = maxY;
+          dy = -dy;
+        }
+
+        ball.style.left = x + 'px';
+        ball.style.top = y + 'px';
+      }, 20);
+    });
+
+    btnStop.addEventListener('click', function () {
+      clearInterval(ballTimer);
+      ballTimer = null;
+    });
+
+    // --- Scrolling Footer Text (4a) ---
+    const footer = document.getElementById('footer');
+    const footerText = document.getElementById('footerText');
+    const btnStartText = document.getElementById('btnStartText');
+    const btnPauseText = document.getElementById('btnPauseText');
+
+    let textX = 280;
+    let textTimer = null;
+
+    function startFooterScroll() {
+      if (textTimer !== null) return; // Prevent duplicate timers
+
+      textTimer = setInterval(function () {
+        textX -= 2;
+        if (textX < -footerText.offsetWidth) {
+          textX = footer.clientWidth;
+        }
+        footerText.style.left = textX + 'px';
+      }, 20);
+    }
+
+    function pauseFooterScroll() {
+      clearInterval(textTimer);
+      textTimer = null;
+    }
+
+    btnStartText.addEventListener('click', startFooterScroll);
+    btnPauseText.addEventListener('click', pauseFooterScroll);
+    footer.addEventListener('mouseenter', pauseFooterScroll);
+  </script>
+
+</body>
+</html>

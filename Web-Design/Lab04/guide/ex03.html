@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Nova X8 Smartphone</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 30px;
+    }
+    .container {
+      max-width: 750px;
+    }
+    .product-top {
+      display: flex;
+      gap: 50px;
+      align-items: flex-start;
+    }
+    .main-image {
+      width: 260px;
+      height: 360px;
+      object-fit: contain;
+    }
+    .product-info h2 {
+      margin-top: 10px;
+      font-size: 26px;
+    }
+    .price {
+      color: #d92626;
+      font-size: 22px;
+      font-weight: bold;
+      margin: 15px 0 25px;
+    }
+    .colors-label {
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+    .color-list {
+      display: flex;
+      gap: 10px;
+    }
+    .color-btn {
+      width: 30px;
+      height: 30px;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+    .color-btn.selected {
+      border-color: #222;
+    }
+    .color-btn[data-color="gold"] { background-color: #d8c098; }
+    .color-btn[data-color="blue"] { background-color: #5b9bd5; }
+    .color-btn[data-color="black"] { background-color: #222a35; }
+    .color-btn[data-color="silver"] { background-color: #bfc5ce; }
+
+    .thumbnails {
+      display: flex;
+      gap: 12px;
+      margin-top: 25px;
+    }
+    .thumb-btn {
+      background: white;
+      border: 2px solid transparent;
+      padding: 4px;
+      cursor: pointer;
+    }
+    .thumb-btn.active {
+      border-color: orange;
+    }
+    .thumb-btn img {
+      width: 55px;
+      height: 75px;
+      object-fit: contain;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="product-top">
+      <img id="mainImg" class="main-image" src="images/phone-gold-1.png" alt="Nova X8 Smartphone">
+
+      <div class="product-info">
+        <h2>Nova X8</h2>
+        <div class="price">20,050,000 VND</div>
+        <div class="colors-label">Colors</div>
+        <div class="color-list" id="colorList">
+          <button type="button" class="color-btn selected" data-color="gold" aria-label="Gold color"></button>
+          <button type="button" class="color-btn" data-color="blue" aria-label="Blue color"></button>
+          <button type="button" class="color-btn" data-color="black" aria-label="Black color"></button>
+          <button type="button" class="color-btn" data-color="silver" aria-label="Silver color"></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="thumbnails" id="thumbList"></div>
+  </div>
+
+  <script>
+    // TODO: Follow the step-by-step guide in ex03-guide.md to complete the JavaScript code.
+  </script>
+
+</body>
+</html>

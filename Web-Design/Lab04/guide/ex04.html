@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Bouncing Ball & Scrolling Footer</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(to bottom, #0033ff, #3399ff);
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: 15px;
+      box-sizing: border-box;
+    }
+    .wrapper {
+      width: 100%;
+      max-width: 700px;
+    }
+    .controls {
+      margin-bottom: 10px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    button {
+      background-color: #0022cc;
+      color: white;
+      border: 1px solid #001188;
+      padding: 6px 24px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #0033ee;
+    }
+    #field {
+      position: relative;
+      width: 100%;
+      max-width: 700px;
+      height: 500px;
+      background-color: #999999;
+      overflow: hidden;
+    }
+    #ball {
+      position: absolute;
+      width: 70px;
+      height: 70px;
+      left: 315px;
+      top: 215px;
+    }
+    #footer {
+      width: 100%;
+      max-width: 700px;
+      height: 36px;
+      line-height: 36px;
+      background-color: #0000ff;
+      color: white;
+      overflow: hidden;
+    }
+    #footerText {
+      position: relative;
+      display: inline-block;
+      white-space: nowrap;
+      left: 280px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="wrapper">
+    <div class="controls">
+      <button id="btnPlay" type="button">Play</button>
+      <button id="btnStop" type="button">Stop</button>
+      <button id="btnStartText" type="button">Start text</button>
+      <button id="btnPauseText" type="button">Pause text</button>
+    </div>
+
+    <div id="field">
+      <img id="ball" src="images/ball.png" alt="Soccer Ball">
+    </div>
+
+    <div id="footer">
+      <span id="footerText">Welcome to footer!!!</span>
+    </div>
+  </div>
+
+  <script>
+    // TODO: Follow the step-by-step guide in ex04-guide.md to complete the JavaScript code.
+  </script>
+
+</body>
+</html>

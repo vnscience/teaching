@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Work Schedule</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to bottom, #0066ff, #66a3cc);
+      min-height: 100vh;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .ads {
+      width: 120px;
+      height: 260px;
+      background-color: #0066ff;
+      border: 1px solid #0044cc;
+      color: white;
+      font-weight: bold;
+      font-size: 14px;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      margin: 140px 15px 0;
+      line-height: 1.5;
+    }
+    .main {
+      width: 100%;
+      max-width: 780px;
+      margin-bottom: 40px;
+    }
+    /* Header */
+    .header {
+      background-color: #7eb5d6;
+      padding: 15px 20px 0;
+      position: relative;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .cal-badge {
+      width: 60px;
+      background: white;
+      border-radius: 6px;
+      overflow: hidden;
+      text-align: center;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+    .cal-badge-top {
+      background-color: #d9383a;
+      height: 16px;
+    }
+    .cal-badge-day {
+      font-size: 28px;
+      font-weight: bold;
+      color: #333;
+      padding: 6px 0;
+    }
+    .header h1 {
+      color: #b30000;
+      font-size: 26px;
+      letter-spacing: 1px;
+    }
+    .user-icon {
+      font-size: 26px;
+      color: #0055aa;
+      align-self: flex-start;
+    }
+    /* Navigation Tabs */
+    .tabs {
+      display: flex;
+      justify-content: flex-end;
+      gap: 4px;
+      margin-top: 8px;
+    }
+    .tab {
+      background-color: #0044cc;
+      color: white;
+      padding: 7px 14px;
+      border-radius: 8px 8px 0 0;
+      font-size: 13px;
+      text-decoration: none;
+    }
+    .tab.active {
+      background-color: #0066ee;
+    }
+    /* Input Bar */
+    .add-bar {
+      background-color: #0066ee;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+    .add-bar input {
+      padding: 7px 10px;
+      border: 2px solid transparent;
+      font-size: 13px;
+      outline: none;
+    }
+    #taskDesc {
+      width: 390px;
+    }
+    #taskDate {
+      width: 160px;
+    }
+    .add-bar input.error {
+      border-color: red;
+    }
+    #btnAdd {
+      background-color: #0055dd;
+      color: white;
+      border: 1px solid #002266;
+      padding: 7px 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    #btnAdd:hover {
+      background-color: #0044bb;
+    }
+    /* Task List */
+    #tasks {
+      background-color: #0a147a;
+      color: white;
+    }
+    .task {
+      display: flex;
+      align-items: center;
+      padding: 10px 15px;
+      border-bottom: 1px solid #5566bb;
+    }
+    .task.newest {
+      background-color: #990000;
+    }
+    .task-icon {
+      width: 36px;
+      height: 36px;
+      margin-right: 15px;
+      flex-shrink: 0;
+    }
+    .task-text {
+      flex: 1;
+      font-size: 14px;
+    }
+    .task-date {
+      width: 140px;
+      font-size: 14px;
+    }
+    .task-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .task-actions button {
+      background-color: #0066ee;
+      color: white;
+      border: 1px solid #003388;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .task-actions button:hover {
+      background-color: #0055cc;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ads">CONTACT<br>US<br>FOR ADS</div>
+
+  <div class="main">
+    <div class="header">
+      <div class="header-top">
+        <div class="cal-badge">
+          <div class="cal-badge-top"></div>
+          <div class="cal-badge-day">7</div>
+        </div>
+        <h1>WORK SCHEDULE</h1>
+        <div class="user-icon">&#128100;</div>
+      </div>
+
+      <div class="tabs">
+        <a href="#" class="tab active">Personal</a>
+        <a href="#" class="tab">Organization</a>
+        <a href="#" class="tab">Feedback</a>
+      </div>
+    </div>
+
+    <div class="add-bar">
+      <input type="text" id="taskDesc" placeholder="Task description">
+      <input type="text" id="taskDate" placeholder="Date (dd/mm/yyyy)">
+      <button type="button" id="btnAdd">Add</button>
+    </div>
+
+    <div id="tasks">
+      <div class="task">
+        <img class="task-icon" src="images/calendar.png" alt="Calendar">
+        <span class="task-text">Join the "Blood Donation Day" volunteer program</span>
+        <span class="task-date">10/10/2026</span>
+        <div class="task-actions">
+          <button type="button" class="btn-delete">Delete</button>
+          <button type="button" class="btn-update">Update</button>
+        </div>
+      </div>
+
+      <div class="task">
+        <img class="task-icon" src="images/calendar.png" alt="Calendar">
+        <span class="task-text">Review for the final exams</span>
+        <span class="task-date">12/12/2026</span>
+        <div class="task-actions">
+          <button type="button" class="btn-delete">Delete</button>
+          <button type="button" class="btn-update">Update</button>
+        </div>
+      </div>
+
+      <div class="task">
+        <img class="task-icon" src="images/calendar.png" alt="Calendar">
+        <span class="task-text">Present a topic in the Web Applications course</span>
+        <span class="task-date">09/09/2026</span>
+        <div class="task-actions">
+          <button type="button" class="btn-delete">Delete</button>
+          <button type="button" class="btn-update">Update</button>
+        </div>
+      </div>
+
+      <div class="task">
+        <img class="task-icon" src="images/calendar.png" alt="Calendar">
+        <span class="task-text">Join the "Green Summer" campaign</span>
+        <span class="task-date">08/08/2026</span>
+        <div class="task-actions">
+          <button type="button" class="btn-delete">Delete</button>
+          <button type="button" class="btn-update">Update</button>
+        </div>
+      </div>
+
+      <div class="task">
+        <img class="task-icon" src="images/calendar.png" alt="Calendar">
+        <span class="task-text">Attend the IT job fair</span>
+        <span class="task-date">08/09/2026</span>
+        <div class="task-actions">
+          <button type="button" class="btn-delete">Delete</button>
+          <button type="button" class="btn-update">Update</button>
+        </div>
+      </div>
+
+      <div class="task">
+        <img class="task-icon" src="images/calendar.png" alt="Calendar">
+        <span class="task-text">Workshop: Career orientation in IT</span>
+        <span class="task-date">25/11/2026</span>
+        <div class="task-actions">
+          <button type="button" class="btn-delete">Delete</button>
+          <button type="button" class="btn-update">Update</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ads">CONTACT<br>US<br>FOR ADS</div>
+
+  <script>
+    // TODO: Follow the step-by-step guide in ex05-guide.md to complete the JavaScript code.
+  </script>
+
+</body>
+</html>

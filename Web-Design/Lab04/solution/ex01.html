@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>BMI Calculator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+    }
+
+    .box {
+      width: 340px;
+      background-color: #0a8cff;
+      border-radius: 10px;
+      padding: 20px;
+      box-sizing: border-box;
+      color: white;
+    }
+
+    h2 {
+      color: #6b1d2f;
+      margin-top: 0;
+    }
+
+    .row {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: inline-block;
+      width: 70px;
+    }
+
+    input {
+      width: 170px;
+      padding: 6px;
+      border: 2px solid transparent;
+      outline: none;
+    }
+
+    input.error {
+      border-color: red;
+    }
+
+    #result {
+      color: #6b1d2f;
+      font-weight: bold;
+      min-height: 20px;
+      margin: 15px 0;
+    }
+
+    button {
+      background-color: #0000ff;
+      color: white;
+      border: none;
+      padding: 8px 24px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="box">
+    <h2>BMI Calculator</h2>
+
+    <div class="row">
+      <label for="weight">Weight</label>
+      <input type="number" id="weight" step="any"> (kg)
+    </div>
+
+    <div class="row">
+      <label for="height">Height</label>
+      <input type="number" id="height" step="any"> (m)
+    </div>
+
+    <p id="result" role="status"></p>
+
+    <button id="btnCalc" type="button">Calculate</button>
+  </div>
+
+  <script>
+    const weightInput = document.getElementById('weight');
+    const heightInput = document.getElementById('height');
+    const resultEl = document.getElementById('result');
+    const btnCalc = document.getElementById('btnCalc');
+
+    // Clear error border as the user edits the field
+    weightInput.addEventListener('input', function () {
+      weightInput.classList.remove('error');
+    });
+
+    heightInput.addEventListener('input', function () {
+      heightInput.classList.remove('error');
+    });
+
+    // Validate and calculate BMI on button click
+    btnCalc.addEventListener('click', function () {
+      const wVal = weightInput.value.trim();
+      const hVal = heightInput.value.trim();
+      let hasError = false;
+
+      if (wVal === '') {
+        weightInput.classList.add('error');
+        hasError = true;
+      }
+      if (hVal === '') {
+        heightInput.classList.add('error');
+        hasError = true;
+      }
+
+      if (hasError) {
+        resultEl.textContent = 'Please fill in all required fields.';
+        return;
+      }
+
+      const weight = parseFloat(wVal);
+      const height = parseFloat(hVal);
+
+      if (weight <= 0 || height <= 0) {
+        resultEl.textContent = 'Weight and height must be greater than 0.';
+        return;
+      }
+
+      const bmi = weight / (height * height);
+      let category = '';
+
+      if (bmi < 18.5) {
+        category = 'Underweight';
+      } else if (bmi < 25) {
+        category = 'Normal';
+      } else if (bmi < 30) {
+        category = 'Overweight';
+      } else {
+        category = 'Obese';
+      }
+
+      resultEl.textContent = `BMI = ${bmi.toFixed(2)}: ${category}`;
+    });
+  </script>
+
+</body>
+
+</html>

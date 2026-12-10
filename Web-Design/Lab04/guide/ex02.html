@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Currency Converter</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+    }
+    .box {
+      width: 340px;
+      background-color: #0a8cff;
+      border-radius: 10px;
+      padding: 20px;
+      box-sizing: border-box;
+      color: white;
+    }
+    h2 {
+      color: #6b1d2f;
+      margin-top: 0;
+    }
+    .row {
+      margin-bottom: 12px;
+    }
+    label {
+      display: inline-block;
+      width: 80px;
+    }
+    input {
+      width: 160px;
+      padding: 6px;
+      border: 2px solid transparent;
+      outline: none;
+    }
+    select {
+      width: 210px;
+      padding: 6px;
+      border: none;
+      outline: none;
+    }
+    input.error {
+      border-color: red;
+    }
+    #result {
+      color: #6b1d2f;
+      font-weight: bold;
+      min-height: 20px;
+      margin: 15px 0;
+    }
+    button {
+      background-color: #0000ff;
+      color: white;
+      border: none;
+      padding: 8px 24px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="box">
+    <h2>Currency Converter</h2>
+
+    <div class="row">
+      <label for="amount">Amount</label>
+      <input type="number" id="amount" step="any"> (VND)
+    </div>
+
+    <div class="row">
+      <label for="currency">Convert to</label>
+      <select id="currency">
+        <option value="USD">USD</option>
+        <option value="EUR">EUR</option>
+        <option value="AUD">AUD</option>
+      </select>
+    </div>
+
+    <p id="result" role="status"></p>
+
+    <button id="btnConvert" type="button">Convert</button>
+  </div>
+
+  <script>
+    // TODO: Follow the step-by-step guide in ex02-guide.md to complete the JavaScript code.
+  </script>
+
+</body>
+</html>
