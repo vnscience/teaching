@@ -563,7 +563,9 @@
         space: 'Space: O(N)',
         buildCode: (arr, params) => {
           const queries = params.diff.queries;
-          const qStr = queries.map(q => `{${q.leftBound}, ${q.rightBound}, ${q.deltaVal}}`).join(', ');
+          const lArr = queries.map(q => q.leftBound).join(', ');
+          const rArr = queries.map(q => q.rightBound).join(', ');
+          const dArr = queries.map(q => q.deltaVal).join(', ');
           return [
             '#include <iostream>',
             'using namespace std;',
@@ -574,10 +576,10 @@
             '    int diffArr[105] = {0};',
             '    diffArr[0] = arr[0];',
             '    for (int i = 1; i < n; i++) diffArr[i] = arr[i] - arr[i - 1];',
-            `    int queries[][3] = {${qStr}};`,
+            `    int leftArr[] = {${lArr}}, rightArr[] = {${rArr}}, deltaArr[] = {${dArr}};`,
             `    for (int q = 0; q < ${queries.length}; q++) {`,
-            '        int leftBound = queries[q][0], rightBound = queries[q][1], deltaVal = queries[q][2];',
-            '        diffArr[leftBound] += deltaVal; diffArr[rightBound + 1] -= deltaVal;',
+            '        diffArr[leftArr[q]] += deltaArr[q];',
+            '        diffArr[rightArr[q] + 1] -= deltaArr[q];',
             '    }',
             '    arr[0] = diffArr[0];',
             '    for (int i = 1; i < n; i++) arr[i] = arr[i - 1] + diffArr[i];',
@@ -957,7 +959,7 @@
 
         steps.push({
           phase: `Cập nhật truy vấn #${qIdx + 1}`,
-          line: 13,
+          line: 12,
           arr: [...arr],
           auxName: 'diffArr[]',
           aux: [...diffArr],
@@ -965,14 +967,15 @@
           diffPlusIdx: leftBound,
           diffMinusIdx: rightBound + 1,
           vars: {
-            leftBound,
-            rightBound,
-            deltaVal,
+            q: qIdx,
+            'leftArr[q]': leftBound,
+            'rightArr[q]': rightBound,
+            'deltaArr[q]': deltaVal,
             [`diffArr[${leftBound}]`]: diffArr[leftBound],
             [`diffArr[${rightBound + 1}]`]: diffArr[rightBound + 1]
           },
           equation: `diffArr[${leftBound}] += ${deltaVal}, diffArr[${rightBound + 1}] -= ${deltaVal}`,
-          explanation: `Cập nhật đoạn [${leftBound}, ${rightBound}] thêm deltaVal = ${deltaVal} trong O(1): Cộng ${deltaVal} vào diffArr[${leftBound}] (${diffArr[leftBound]}) và trừ ${deltaVal} tại diffArr[${rightBound + 1}] (${diffArr[rightBound + 1]}).`
+          explanation: `Cập nhật đoạn [${leftBound}, ${rightBound}] thêm deltaArr[${qIdx}] = ${deltaVal} trong O(1): Cộng ${deltaVal} vào diffArr[${leftBound}] (${diffArr[leftBound]}) và trừ ${deltaVal} tại diffArr[${rightBound + 1}] (${diffArr[rightBound + 1]}).`
         });
       });
 
