@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trực Quan Hóa Thuật Toán Mảng 1 Chiều (C++)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    /* Custom scrollbar for code & explanation panels */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .code-line {
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .code-line-active {
+      background-color: rgba(37, 99, 235, 0.12);
+      border-left: 3px solid #2563eb;
+    }
+    /* Custom range slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #2563eb;
+      margin-top: -6px;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#f8fafc] text-slate-900 selection:bg-blue-500/20 selection:text-blue-900">
+
+  <!-- Toast Notification (Replaces alert) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300 bg-white/95 border border-slate-200 text-slate-800 px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-sm font-medium backdrop-blur-md">
+    <span id="toast-icon" class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+    <span id="toast-msg">Thông báo</span>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="border-b border-slate-200 bg-white/90 backdrop-blur-md sticky top-0 z-30 shadow-sm">
+    <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-md shadow-blue-600/20 font-mono font-bold text-white text-base">
+          A[]
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 leading-tight">
+            1D Array Algorithm Visualizer
+          </h1>
+          <p class="text-xs text-slate-500 hidden sm:block">Trực quan hóa thuật toán mảng 1 chiều &amp; Code C++</p>
+        </div>
+      </div>
+
+      <!-- Algorithm Tabs -->
+      <nav id="algo-tabs" class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200/80 overflow-x-auto max-w-full">
+        <button data-algo="prefix" class="algo-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap bg-blue-600 text-white font-semibold shadow-sm">
+          1. Prefix Sum
+        </button>
+        <button data-algo="twopointer" class="algo-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-white/80">
+          2. Two Pointers
+        </button>
+        <button data-algo="sliding" class="algo-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-white/80">
+          3. Sliding Window
+        </button>
+        <button data-algo="kadane" class="algo-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-white/80">
+          4. Kadane
+        </button>
+        <button data-algo="diff" class="algo-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-white/80">
+          5. Difference Array
+        </button>
+      </nav>
+
+      <!-- Complexity Badges & Sound Toggle -->
+      <div class="flex items-center gap-2">
+        <div class="hidden xl:flex items-center gap-2 text-xs font-mono">
+          <span id="badge-time" class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 font-medium">
+            Time: O(N)
+          </span>
+          <span id="badge-space" class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 font-medium">
+            Space: O(N)
+          </span>
+        </div>
+        <button id="btn-sound" title="Bật/Tắt âm thanh hiệu ứng" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-slate-700 hover:text-slate-900 transition-colors flex items-center gap-1.5 text-xs font-medium">
+          <svg id="icon-sound-on" class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+          </svg>
+          <svg id="icon-sound-off" class="w-4 h-4 text-slate-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
+          </svg>
+          <span class="hidden sm:inline" id="sound-label">Âm thanh</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Control & Input Bar -->
+  <section class="border-b border-slate-200 bg-slate-50/90">
+    <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Left: Custom Inputs -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-600/15 transition-all shadow-sm">
+          <label for="input-array" class="text-xs font-mono font-semibold text-slate-500">Mảng arr[]:</label>
+          <input id="input-array" type="text" value="3, 1, 4, 2, 5, 2, 6" class="bg-transparent text-xs sm:text-sm font-mono text-slate-900 font-medium focus:outline-none w-36 sm:w-48" placeholder="VD: 3, 1, 4, 2, 5" />
+        </div>
+
+        <!-- Dynamic Algorithm Parameters -->
+        <div id="dynamic-params" class="flex flex-wrap items-center gap-2"></div>
+
+        <button id="btn-apply" class="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-semibold text-xs sm:text-sm transition-all shadow-sm shadow-blue-600/20">
+          Áp dụng
+        </button>
+        <button id="btn-random" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 active:scale-95 border border-slate-300 text-slate-700 font-medium text-xs sm:text-sm transition-all flex items-center gap-1.5 shadow-sm">
+          <svg class="w-3.5 h-3.5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          Ngẫu nhiên
+        </button>
+      </div>
+
+      <!-- Right: Playback Controls -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <div class="flex items-center gap-1 bg-white p-1 rounded-xl border border-slate-200 shadow-sm">
+          <button id="btn-reset" title="Về bước đầu" class="p-2 rounded-lg hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
+            </svg>
+          </button>
+          <button id="btn-prev" title="Bước trước (Mũi tên Trái)" class="p-2 rounded-lg hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <button id="btn-play" title="Chạy / Tạm dừng (Phím Space)" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm flex items-center gap-1.5 transition-all shadow-sm shadow-emerald-600/20">
+            <svg id="icon-play" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+            <svg id="icon-pause" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+            </svg>
+            <span id="play-label">Chạy</span>
+          </button>
+          <button id="btn-next" title="Bước tiếp (Mũi tên Phải)" class="p-2 rounded-lg hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Speed Control -->
+        <div class="hidden md:flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border border-slate-200 shadow-sm">
+          <span class="text-xs text-slate-500 font-medium">Tốc độ:</span>
+          <input id="speed-slider" type="range" min="0.5" max="3" step="0.25" value="1" class="w-20" />
+          <span id="speed-label" class="text-xs font-mono font-semibold text-blue-600 w-8">1.0x</span>
+        </div>
+
+        <!-- Step Counter -->
+        <div class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 shadow-sm text-xs font-mono text-slate-600">
+          Bước <span id="step-current" class="text-blue-600 font-bold">0</span> / <span id="step-total" class="text-slate-500">0</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main 2-Column Workspace -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+    
+    <!-- Left Column: Interactive HTML5 Canvas (~58% -> 7 cols) -->
+    <div class="lg:col-span-7 flex flex-col gap-3">
+      <div class="relative flex-1 min-h-[380px] sm:min-h-[460px] bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm flex flex-col">
+        <!-- Canvas Top Header -->
+        <div class="px-4 py-2.5 border-b border-slate-200 bg-slate-50/80 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span id="canvas-title" class="ml-2 text-xs sm:text-sm font-semibold text-slate-800">
+              Mô phỏng: Prefix Sum (Mảng cộng dồn)
+            </span>
+          </div>
+          <!-- Color Legend -->
+          <div id="canvas-legend" class="flex flex-wrap items-center gap-3 text-[11px] font-medium text-slate-600">
+            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-blue-600 inline-block"></i> Đang xét</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-emerald-600 inline-block"></i> Cộng / Tối ưu</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block"></i> Con trỏ / Khung</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></i> Trừ / Loại bỏ</span>
+          </div>
+        </div>
+
+        <!-- Canvas Container -->
+        <div id="canvas-wrapper" class="relative flex-1 w-full h-full min-h-[340px] bg-[#f8fafc]">
+          <canvas id="algo-canvas" class="block w-full h-full"></canvas>
+        </div>
+
+        <!-- Bottom Shortcut Hint -->
+        <div class="px-4 py-2 border-t border-slate-200 bg-slate-50/80 flex items-center justify-between text-[11px] text-slate-500">
+          <span>Phím tắt: <kbd class="px-1.5 py-0.5 bg-white text-slate-700 rounded border border-slate-300 font-mono shadow-2xs">Space</kbd> Chạy/Dừng, <kbd class="px-1.5 py-0.5 bg-white text-slate-700 rounded border border-slate-300 font-mono shadow-2xs">←</kbd> <kbd class="px-1.5 py-0.5 bg-white text-slate-700 rounded border border-slate-300 font-mono shadow-2xs">→</kbd> Chuyển bước</span>
+          <span id="status-badge" class="font-mono font-medium text-blue-600">Sẵn sàng</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Step Explanation, Variable Watch, C++ Code (~42% -> 5 cols) -->
+    <div class="lg:col-span-5 flex flex-col gap-3">
+      
+      <!-- 1. Step Explanation Card -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-blue-600 flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Giải thích bước hiện tại
+          </h2>
+          <span id="step-phase-badge" class="text-[11px] font-mono font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
+            Khởi tạo
+          </span>
+        </div>
+        <p id="step-explanation" class="text-sm text-slate-700 leading-relaxed min-h-[44px]">
+          Nhấn "Chạy" hoặc nút "Bước tiếp" để bắt đầu theo dõi từng bước thực thi của thuật toán.
+        </p>
+      </div>
+
+      <!-- 2. Variable Watch Panel -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-amber-600 mb-2.5 flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+          Theo dõi biến (Variable Watch)
+        </h2>
+        <div id="variable-watch" class="flex flex-wrap gap-2">
+          <!-- Variable badges injected dynamically -->
+        </div>
+      </div>
+
+      <!-- 3. C++ Demo Code Panel -->
+      <div class="flex-1 bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm flex flex-col min-h-[260px]">
+        <div class="px-4 py-2.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 font-mono text-[11px] font-bold">C++17</span>
+            <span id="cpp-filename" class="text-xs font-mono font-medium text-slate-700">prefix_sum.cpp</span>
+          </div>
+          <button id="btn-copy-code" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs text-slate-700 hover:text-slate-900 font-medium transition-colors flex items-center gap-1.5 shadow-2xs">
+            <svg class="w-3.5 h-3.5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span id="copy-label">Copy C++</span>
+          </button>
+        </div>
+        <div id="cpp-code-container" class="flex-1 overflow-auto py-2 font-mono text-xs sm:text-[13px] leading-6 select-text bg-[#f8fafc]/60">
+          <!-- Code lines injected dynamically -->
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. WEB AUDIO API SOUND SYNTHESIZER (Subtle feedback without external assets)
+     * ============================================================================
+     */
+    class SoundFX {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq = 440, type = 'sine', duration = 0.07, gainVal = 0.05) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          gain.gain.setValueAtTime(gainVal, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + duration);
+        } catch (e) {
+          // Ignore audio context restrictions if not yet interacted
+        }
+      }
+
+      step() {
+        this.playTone(520, 'sine', 0.055, 0.035);
+      }
+
+      success() {
+        this.playTone(587.33, 'triangle', 0.09, 0.05);
+        setTimeout(() => this.playTone(880, 'triangle', 0.14, 0.05), 75);
+      }
+
+      click() {
+        this.playTone(380, 'sine', 0.04, 0.03);
+      }
+    }
+
+    const sfx = new SoundFX();
+
+    /**
+     * ============================================================================
+     * 2. TOAST NOTIFICATION HELPER (Never use alert())
+     * ============================================================================
+     */
+    let toastTimer = null;
+    function showToast(message, type = 'info') {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-msg');
+      const iconEl = document.getElementById('toast-icon');
+      msgEl.textContent = message;
+
+      iconEl.className = 'w-2.5 h-2.5 rounded-full ';
+      if (type === 'error') iconEl.className += 'bg-rose-500';
+      else if (type === 'success') iconEl.className += 'bg-emerald-500';
+      else iconEl.className += 'bg-blue-600';
+
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-3');
+      }, 2800);
+    }
+
+    /**
+     * ============================================================================
+     * 3. C++ CODE TEMPLATES & SYNTAX HIGHLIGHTER
+     * ============================================================================
+     */
+    const CPP_SOURCES = {
+      prefix: {
+        filename: 'prefix_sum.cpp',
+        title: 'Mô phỏng: Prefix Sum (Mảng cộng dồn)',
+        time: 'Time: O(N) / Query O(1)',
+        space: 'Space: O(N)',
+        code: [
+          '#include <iostream>',
+          'using namespace std;',
+          '',
+          'int main() {',
+          '    int arr[] = {3, 1, 4, 2, 5, 2, 6};',
+          '    int n = sizeof(arr) / sizeof(arr[0]);',
+          '    int P[105] = {0};',
+          '    for (int i = 0; i < n; i++) {',
+          '        P[i + 1] = P[i] + arr[i];',
+          '    }',
+          '    int L = 1, R = 4;',
+          '    int ans = P[R + 1] - P[L];',
+          '    cout << "Tong [" << L << ".." << R << "] = " << ans;',
+          '    return 0;',
+          '}'
+        ]
+      },
+      twopointer: {
+        filename: 'two_pointers.cpp',
+        title: 'Mô phỏng: Two Pointers (Hai con trỏ đối xứng)',
+        time: 'Time: O(N)',
+        space: 'Space: O(1)',
+        code: [
+          '#include <iostream>',
+          'using namespace std;',
+          '',
+          'int main() {',
+          '    int arr[] = {1, 2, 4, 5, 7, 9, 11};',
+          '    int n = sizeof(arr) / sizeof(arr[0]);',
+          '    int target = 11;',
+          '    int left = 0, right = n - 1;',
+          '    while (left < right) {',
+          '        int sum = arr[left] + arr[right];',
+          '        if (sum == target) {',
+          '            cout << "Tim thay: " << left << ", " << right;',
+          '            break;',
+          '        } else if (sum < target) {',
+          '            left++;',
+          '        } else {',
+          '            right--;',
+          '        }',
+          '    }',
+          '    return 0;',
+          '}'
+        ]
+      },
+      sliding: {
+        filename: 'sliding_window.cpp',
+        title: 'Mô phỏng: Sliding Window (Cửa sổ trượt cố định)',
+        time: 'Time: O(N)',
+        space: 'Space: O(1)',
+        code: [
+          '#include <iostream>',
+          'using namespace std;',
+          '',
+          'int main() {',
+          '    int arr[] = {2, 5, 1, 8, 2, 9, 1};',
+          '    int n = sizeof(arr) / sizeof(arr[0]);',
+          '    int k = 3, win_sum = 0;',
+          '    for (int i = 0; i < k; i++) win_sum += arr[i];',
+          '    int max_sum = win_sum;',
+          '    for (int i = k; i < n; i++) {',
+          '        win_sum += arr[i] - arr[i - k];',
+          '        if (win_sum > max_sum) max_sum = win_sum;',
+          '    }',
+          '    cout << "Tong lon nhat: " << max_sum;',
+          '    return 0;',
+          '}'
+        ]
+      },
+      kadane: {
+        filename: 'kadane_algorithm.cpp',
+        title: 'Mô phỏng: Kadane\'s Algorithm (Mảng con tổng lớn nhất)',
+        time: 'Time: O(N)',
+        space: 'Space: O(1)',
+        code: [
+          '#include <iostream>',
+          '#include <algorithm>',
+          'using namespace std;',
+          '',
+          'int main() {',
+          '    int arr[] = {-2, 1, -3, 4, -1, 2, 1, -5, 4};',
+          '    int n = sizeof(arr) / sizeof(arr[0]);',
+          '    int cur_sum = arr[0], max_sum = arr[0];',
+          '    for (int i = 1; i < n; i++) {',
+          '        cur_sum = max(arr[i], cur_sum + arr[i]);',
+          '        max_sum = max(max_sum, cur_sum);',
+          '    }',
+          '    cout << "Max Subarray Sum = " << max_sum;',
+          '    return 0;',
+          '}'
+        ]
+      },
+      diff: {
+        filename: 'difference_array.cpp',
+        title: 'Mô phỏng: Difference Array (Mảng hiệu cập nhật đoạn)',
+        time: 'Time: O(N + Q)',
+        space: 'Space: O(N)',
+        code: [
+          '#include <iostream>',
+          'using namespace std;',
+          '',
+          'int main() {',
+          '    int arr[] = {10, 10, 10, 10, 10, 10};',
+          '    int n = sizeof(arr) / sizeof(arr[0]);',
+          '    int D[105] = {0};',
+          '    D[0] = arr[0];',
+          '    for (int i = 1; i < n; i++) D[i] = arr[i] - arr[i - 1];',
+          '    // Cap nhat doan [L, R] them val:',
+          '    D[L] += val; D[R + 1] -= val;',
+          '    // Khoi phuc mang arr:',
+          '    arr[0] = D[0];',
+          '    for (int i = 1; i < n; i++) arr[i] = arr[i - 1] + D[i];',
+          '    return 0;',
+          '}'
+        ]
+      }
+    };
+
+    function highlightCppLine(line) {
+      let escaped = line
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      // Comments
+      if (escaped.trim().startsWith('//')) {
+        return `<span class="text-slate-400 italic">${escaped}</span>`;
+      }
+
+      // Preprocessor directives (#include)
+      if (escaped.trim().startsWith('#')) {
+        return `<span class="text-purple-600 font-medium">${escaped}</span>`;
+      }
+
+      // Strings
+      escaped = escaped.replace(/(&quot;|")(.*?)(&quot;|")/g, '<span class="text-amber-700">$1$2$3</span>');
+
+      // Keywords
+      const keywords = /\b(int|using|namespace|std|return|for|while|if|else|break|void|sizeof)\b/g;
+      escaped = escaped.replace(keywords, '<span class="text-blue-700 font-semibold">$1</span>');
+
+      // Functions
+      escaped = escaped.replace(/\b(main|max|min|cout)\b/g, '<span class="text-emerald-700 font-semibold">$1</span>');
+
+      return escaped;
+    }
+
+    /**
+     * ============================================================================
+     * 4. STEP-BY-STEP ALGORITHM GENERATORS (Precomputed States for Smooth Scrubbing)
+     * ============================================================================
+     */
+
+    // 4.1 PREFIX SUM
+    function generatePrefixSteps(arr, params) {
+      const n = arr.length;
+      const L = Math.max(0, Math.min(n - 1, params.L));
+      const R = Math.max(L, Math.min(n - 1, params.R));
+      const P = new Array(n + 1).fill(null);
+      P[0] = 0;
+
+      const steps = [];
+      steps.push({
+        phase: 'Khởi tạo',
+        line: 7,
+        arr: [...arr],
+        auxName: 'Mảng P[]',
+        aux: [...P],
+        activeArrIdx: -1,
+        activeAuxIdx: 0,
+        highlights: { 0: 'aux-amber' },
+        vars: { n, L, R, 'P[0]': 0 },
+        equation: 'int P[105] = {0};  ⇒  P[0] = 0',
+        explanation: `Khởi tạo mảng tĩnh P[105] với toàn bộ phần tử bằng 0, đặt giá trị cơ sở P[0] = 0.`
+      });
+
+      for (let i = 0; i < n; i++) {
+        const prevP = P[i];
+        P[i + 1] = prevP + arr[i];
+        steps.push({
+          phase: 'Xây dựng P[]',
+          line: 9,
+          arr: [...arr],
+          auxName: 'Mảng P[]',
+          aux: [...P],
+          activeArrIdx: i,
+          activeAuxIdx: i + 1,
+          prevAuxIdx: i,
+          vars: { i, 'arr[i]': arr[i], 'P[i]': prevP, 'P[i+1]': P[i + 1] },
+          equation: `P[${i + 1}] = P[${i}] + arr[${i}] = ${prevP} + ${arr[i]} = ${P[i + 1]}`,
+          explanation: `Tại chỉ số i = ${i}: Cộng P[${i}] (${prevP}) với arr[${i}] (${arr[i]}) để được P[${i + 1}] = ${P[i + 1]}.`
+        });
+      }
+
+      const ans = P[R + 1] - P[L];
+      steps.push({
+        phase: 'Truy vấn O(1)',
+        line: 12,
+        arr: [...arr],
+        auxName: 'Mảng P[]',
+        aux: [...P],
+        rangeHighlight: [L, R],
+        queryAuxPlus: R + 1,
+        queryAuxMinus: L,
+        isDone: true,
+        vars: { L, R, 'P[R+1]': P[R + 1], 'P[L]': P[L], ans },
+        equation: `ans = P[${R + 1}] - P[${L}] = ${P[R + 1]} - ${P[L]} = ${ans}`,
+        explanation: `Hoàn tất! Tổng các phần tử đoạn [${L}, ${R}] được tính tức thì trong O(1): P[${R + 1}] - P[${L}] = ${P[R + 1]} - ${P[L]} = ${ans}.`
+      });
+
+      return steps;
+    }
+
+    // 4.2 TWO POINTERS
+    function generateTwoPointerSteps(rawArr, params) {
+      const arr = [...rawArr].sort((a, b) => a - b);
+      const n = arr.length;
+      const target = params.target;
+      let left = 0;
+      let right = n - 1;
+
+      const steps = [];
+      steps.push({
+        phase: 'Khởi tạo',
+        line: 8,
+        arr: [...arr],
+        left,
+        right,
+        vars: { n, target, left, right, 'arr[left]': arr[left], 'arr[right]': arr[right] },
+        equation: `Mảng arr[] đã sắp xếp tăng dần | Mục tiêu target = ${target}`,
+        explanation: `Đặt hai con trỏ ở hai đầu mảng arr[]: left = 0 (giá trị ${arr[left]}) và right = ${right} (giá trị ${arr[right]}).`
+      });
+
+      let found = false;
+      while (left < right) {
+        const sum = arr[left] + arr[right];
+        steps.push({
+          phase: 'Kiểm tra tổng',
+          line: 10,
+          arr: [...arr],
+          left,
+          right,
+          vars: { target, left, right, sum },
+          equation: `arr[${left}] + arr[${right}] = ${arr[left]} + ${arr[right]} = ${sum} (so với ${target})`,
+          explanation: `Tính tổng hai phần tử tại con trỏ: arr[${left}] + arr[${right}] = ${arr[left]} + ${arr[right]} = ${sum}.`
+        });
+
+        if (sum === target) {
+          found = true;
+          steps.push({
+            phase: 'Tìm thấy!',
+            line: 12,
+            arr: [...arr],
+            left,
+            right,
+            matchedPair: [left, right],
+            isDone: true,
+            vars: { target, left, right, sum, 'Kết quả': `(${left}, ${right})` },
+            equation: `Tìm thấy cặp chỉ số (${left}, ${right}): ${arr[left]} + ${arr[right]} = ${target}`,
+            explanation: `Chính xác! Tổng bằng ${target}. Cặp phần tử cần tìm nằm tại vị trí left = ${left} và right = ${right}.`
+          });
+          break;
+        } else if (sum < target) {
+          const oldLeft = left;
+          left++;
+          steps.push({
+            phase: 'Tăng left',
+            line: 15,
+            arr: [...arr],
+            left,
+            right,
+            movedPointer: 'left',
+            vars: { target, left, right, sum },
+            equation: `${sum} < ${target}  ⇒  Tăng left từ ${oldLeft} lên ${left}`,
+            explanation: `Vì tổng ${sum} nhỏ hơn ${target}, ta cần giá trị lớn hơn nên dịch con trỏ left sang phải (left = ${left}).`
+          });
+        } else {
+          const oldRight = right;
+          right--;
+          steps.push({
+            phase: 'Giảm right',
+            line: 17,
+            arr: [...arr],
+            left,
+            right,
+            movedPointer: 'right',
+            vars: { target, left, right, sum },
+            equation: `${sum} > ${target}  ⇒  Giảm right từ ${oldRight} xuống ${right}`,
+            explanation: `Vì tổng ${sum} lớn hơn ${target}, ta cần giá trị nhỏ hơn nên dịch con trỏ right sang trái (right = ${right}).`
+          });
+        }
+      }
+
+      if (!found) {
+        steps.push({
+          phase: 'Kết thúc',
+          line: 20,
+          arr: [...arr],
+          left,
+          right,
+          isDone: true,
+          vars: { target, left, right, 'Kết quả': 'Không tồn tại' },
+          equation: `left (${left}) >= right (${right}) ⇒ Không tìm thấy cặp có tổng ${target}`,
+          explanation: `Hai con trỏ đã gặp nhau (left = ${left}, right = ${right}) mà không tìm thấy cặp số nào có tổng bằng ${target}.`
+        });
+      }
+
+      return steps;
+    }
+
+    // 4.3 SLIDING WINDOW
+    function generateSlidingSteps(arr, params) {
+      const n = arr.length;
+      const k = Math.max(1, Math.min(n, params.k));
+      const steps = [];
+
+      let windowSum = 0;
+      for (let i = 0; i < k; i++) {
+        windowSum += arr[i];
+      }
+      let maxSum = windowSum;
+      let bestRange = [0, k - 1];
+
+      steps.push({
+        phase: 'Cửa sổ đầu tiên',
+        line: 9,
+        arr: [...arr],
+        windowRange: [0, k - 1],
+        bestRange: [...bestRange],
+        vars: { n, k, win_sum: windowSum, max_sum: maxSum, 'Khung tốt nhất': `[0..${k - 1}]` },
+        equation: `Tổng cửa sổ đầu [0..${k - 1}] = ${windowSum} | max_sum = ${maxSum}`,
+        explanation: `Tính tổng của ${k} phần tử đầu tiên từ chỉ số 0 đến ${k - 1}, thu được win_sum = ${windowSum} và gán max_sum = ${maxSum}.`
+      });
+
+      for (let i = k; i < n; i++) {
+        const addVal = arr[i];
+        const remVal = arr[i - k];
+        const prevSum = windowSum;
+        windowSum = windowSum + addVal - remVal;
+        const isNewMax = windowSum > maxSum;
+        if (isNewMax) {
+          maxSum = windowSum;
+          bestRange = [i - k + 1, i];
+        }
+
+        steps.push({
+          phase: 'Trượt cửa sổ',
+          line: isNewMax ? 12 : 11,
+          arr: [...arr],
+          windowRange: [i - k + 1, i],
+          bestRange: [...bestRange],
+          addIdx: i,
+          remIdx: i - k,
+          vars: {
+            i,
+            'Thêm arr[i]': `+${addVal}`,
+            'Bỏ arr[i-k]': `-${remVal}`,
+            win_sum: windowSum,
+            max_sum: maxSum
+          },
+          equation: `win_sum = ${prevSum} + arr[${i}](${addVal}) - arr[${i - k}](${remVal}) = ${windowSum}`,
+          explanation: `Trượt cửa sổ sang [${i - k + 1}..${i}]: Cộng phần tử mới arr[${i}] = ${addVal}, trừ phần tử rời khỏi khung arr[${i - k}] = ${remVal}. Tổng mới là ${windowSum}${isNewMax ? ` > max_sum cũ, cập nhật max_sum = ${maxSum}!` : '.'}`
+        });
+      }
+
+      steps.push({
+        phase: 'Hoàn tất',
+        line: 14,
+        arr: [...arr],
+        windowRange: [...bestRange],
+        bestRange: [...bestRange],
+        isDone: true,
+        vars: { k, max_sum: maxSum, 'Đoạn tối ưu': `[${bestRange[0]}..${bestRange[1]}]` },
+        equation: `Kết quả: Đoạn [${bestRange[0]}..${bestRange[1]}] có tổng lớn nhất = ${maxSum}`,
+        explanation: `Đã duyệt hết mảng arr[]! Cửa sổ kích thước k = ${k} có tổng lớn nhất là ${maxSum} tại đoạn [${bestRange[0]}..${bestRange[1]}].`
+      });
+
+      return steps;
+    }
+
+    // 4.4 KADANE'S ALGORITHM
+    function generateKadaneSteps(arr) {
+      const n = arr.length;
+      const steps = [];
+
+      let currentSum = arr[0];
+      let maxSum = arr[0];
+      let curStart = 0;
+      let bestRange = [0, 0];
+
+      steps.push({
+        phase: 'Khởi tạo',
+        line: 8,
+        arr: [...arr],
+        activeIdx: 0,
+        curRange: [0, 0],
+        bestRange: [0, 0],
+        vars: { i: 0, cur_sum: currentSum, max_sum: maxSum, 'Đoạn tốt nhất': '[0..0]' },
+        equation: `cur_sum = arr[0] = ${arr[0]} | max_sum = ${arr[0]}`,
+        explanation: `Khởi tạo tại phần tử đầu tiên i = 0: cur_sum = arr[0] = ${arr[0]} và max_sum = ${arr[0]}.`
+      });
+
+      for (let i = 1; i < n; i++) {
+        const extendSum = currentSum + arr[i];
+        const restart = arr[i] > extendSum;
+        if (restart) {
+          currentSum = arr[i];
+          curStart = i;
+        } else {
+          currentSum = extendSum;
+        }
+
+        const isNewBest = currentSum > maxSum;
+        if (isNewBest) {
+          maxSum = currentSum;
+          bestRange = [curStart, i];
+        }
+
+        steps.push({
+          phase: restart ? 'Bắt đầu mảng con mới' : 'Mở rộng mảng con',
+          line: isNewBest ? 11 : 10,
+          arr: [...arr],
+          activeIdx: i,
+          curRange: [curStart, i],
+          bestRange: [...bestRange],
+          decision: restart ? 'restart' : 'extend',
+          vars: {
+            i,
+            'arr[i]': arr[i],
+            cur_sum: currentSum,
+            max_sum: maxSum,
+            'Đoạn tốt nhất': `[${bestRange[0]}..${bestRange[1]}]`
+          },
+          equation: `max(arr[${i}]=${arr[i]}, ${extendSum}) = ${currentSum} | max_sum = ${maxSum}`,
+          explanation: restart
+            ? `Tại i = ${i} (arr[${i}] = ${arr[i]}): Nếu nối tiếp sẽ được ${extendSum} < ${arr[i]}, nên ta bỏ đoạn cũ và bắt đầu mảng con mới từ chỉ số ${i} (cur_sum = ${currentSum}).${isNewBest ? ` Kỷ lục mới: max_sum = ${maxSum}!` : ''}`
+            : `Tại i = ${i} (arr[${i}] = ${arr[i]}): Nối tiếp vào đoạn hiện tại cho tổng ${extendSum} >= ${arr[i]}, cập nhật cur_sum = ${currentSum}.${isNewBest ? ` Kỷ lục mới: max_sum = ${maxSum}!` : ''}`
+        });
+      }
+
+      steps.push({
+        phase: 'Hoàn tất',
+        line: 13,
+        arr: [...arr],
+        curRange: [...bestRange],
+        bestRange: [...bestRange],
+        isDone: true,
+        vars: { max_sum: maxSum, 'Đoạn tối ưu': `[${bestRange[0]}..${bestRange[1]}]` },
+        equation: `Tổng mảng con liên tiếp lớn nhất = ${maxSum} tại [${bestRange[0]}..${bestRange[1]}]`,
+        explanation: `Thuật toán Kadane hoàn tất! Mảng con liên tiếp có tổng lớn nhất là ${maxSum} (từ chỉ số ${bestRange[0]} đến ${bestRange[1]}).`
+      });
+
+      return steps;
+    }
+
+    // 4.5 DIFFERENCE ARRAY
+    function generateDiffSteps(arr, params) {
+      const n = arr.length;
+      const steps = [];
+      const D = new Array(n + 1).fill(0);
+
+      // Build initial D
+      D[0] = arr[0];
+      for (let i = 1; i < n; i++) {
+        D[i] = arr[i] - arr[i - 1];
+      }
+
+      steps.push({
+        phase: 'Xây dựng mảng hiệu D[]',
+        line: 9,
+        arr: [...arr],
+        auxName: 'Mảng hiệu D[]',
+        aux: [...D],
+        vars: { n, 'D[0]': D[0], 'Số truy vấn': params.queries.length },
+        equation: `D[0] = arr[0] = ${D[0]}, D[i] = arr[i] - arr[i-1]`,
+        explanation: `Khởi tạo mảng tĩnh D[105] từ mảng gốc arr[] sao cho tổng tiền tố của D[] chính là arr[].`
+      });
+
+      // Apply range queries
+      params.queries.forEach((q, qIdx) => {
+        const L = Math.max(0, Math.min(n - 1, q.L));
+        const R = Math.max(L, Math.min(n - 1, q.R));
+        const val = q.val;
+
+        D[L] += val;
+        D[R + 1] -= val;
+
+        steps.push({
+          phase: `Cập nhật truy vấn #${qIdx + 1}`,
+          line: 11,
+          arr: [...arr],
+          auxName: 'Mảng hiệu D[]',
+          aux: [...D],
+          rangeHighlight: [L, R],
+          diffPlusIdx: L,
+          diffMinusIdx: R + 1,
+          vars: {
+            'Truy vấn': `[${L}, ${R}] +(${val})`,
+            [`D[${L}]`]: D[L],
+            [`D[${R + 1}]`]: D[R + 1]
+          },
+          equation: `Tăng [${L}..${R}] thêm ${val}  ⇒  D[${L}] += ${val}, D[${R + 1}] -= ${val}`,
+          explanation: `Cập nhật đoạn [${L}, ${R}] thêm ${val} chỉ trong O(1): Cộng ${val} vào D[${L}] (thành ${D[L]}) và trừ ${val} tại D[${R + 1}] (thành ${D[R + 1]}).`
+        });
+      });
+
+      // Reconstruct arr via prefix sum
+      const resA = [...arr];
+      resA[0] = D[0];
+      steps.push({
+        phase: 'Khôi phục mảng arr[]',
+        line: 13,
+        arr: [...resA],
+        auxName: 'Mảng hiệu D[]',
+        aux: [...D],
+        activeArrIdx: 0,
+        activeAuxIdx: 0,
+        vars: { i: 0, 'arr[0]': resA[0] },
+        equation: `arr[0] = D[0] = ${resA[0]}`,
+        explanation: `Bắt đầu khôi phục mảng kết quả arr[] bằng tổng cộng dồn trên mảng hiệu D[]: arr[0] = D[0] = ${resA[0]}.`
+      });
+
+      for (let i = 1; i < n; i++) {
+        const prevA = resA[i - 1];
+        resA[i] = prevA + D[i];
+        steps.push({
+          phase: 'Khôi phục mảng arr[]',
+          line: 14,
+          arr: [...resA],
+          auxName: 'Mảng hiệu D[]',
+          aux: [...D],
+          activeArrIdx: i,
+          activeAuxIdx: i,
+          vars: { i, 'arr[i-1]': prevA, 'D[i]': D[i], 'arr[i]': resA[i] },
+          equation: `arr[${i}] = arr[${i - 1}] + D[${i}] = ${prevA} + (${D[i]}) = ${resA[i]}`,
+          explanation: `Khôi phục tại i = ${i}: arr[${i}] = arr[${i - 1}] + D[${i}] = ${prevA} + (${D[i]}) = ${resA[i]}.`
+        });
+      }
+
+      steps.push({
+        phase: 'Hoàn tất',
+        line: 15,
+        arr: [...resA],
+        auxName: 'Mảng hiệu D[]',
+        aux: [...D],
+        isDone: true,
+        vars: { 'Mảng mới': `{${resA.join(', ')}}` },
+        equation: `Mảng arr[] sau cập nhật: {${resA.join(', ')}}`,
+        explanation: `Hoàn tất! Mảng tĩnh arr[] đã được cập nhật tất cả các đoạn trong tổng thời gian O(N + Q).`
+      });
+
+      return steps;
+    }
+
+    /**
+     * ============================================================================
+     * 5. APPLICATION STATE & CONTROLLER
+     * ============================================================================
+     */
+    const state = {
+      algo: 'prefix',
+      array: [3, 1, 4, 2, 5, 2, 6],
+      params: {
+        prefix: { L: 1, R: 4 },
+        twopointer: { target: 11 },
+        sliding: { k: 3 },
+        kadane: {},
+        diff: {
+          queries: [
+            { L: 1, R: 3, val: 5 },
+            { L: 2, R: 5, val: -2 }
+          ]
+        }
+      },
+      steps: [],
+      stepIndex: 0,
+      isPlaying: false,
+      speed: 1.0,
+      playTimer: null,
+      // Smooth visual interpolation state
+      animProgress: 1
+    };
+
+    const DEFAULT_DATASETS = {
+      prefix: {
+        array: [3, 1, 4, 2, 5, 2, 6],
+        params: { L: 1, R: 4 }
+      },
+      twopointer: {
+        array: [1, 2, 4, 5, 7, 9, 11],
+        params: { target: 11 }
+      },
+      sliding: {
+        array: [2, 5, 1, 8, 2, 9, 1],
+        params: { k: 3 }
+      },
+      kadane: {
+        array: [-2, 1, -3, 4, -1, 2, 1, -5, 4],
+        params: {}
+      },
+      diff: {
+        array: [10, 10, 10, 10, 10, 10],
+        params: {
+          queries: [
+            { L: 1, R: 3, val: 5 },
+            { L: 2, R: 5, val: -2 }
+          ]
+        }
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 6. DYNAMIC UI CONTROLS & RENDERING
+     * ============================================================================
+     */
+    function renderDynamicParams() {
+      const container = document.getElementById('dynamic-params');
+      container.innerHTML = '';
+
+      if (state.algo === 'prefix') {
+        const { L, R } = state.params.prefix;
+        container.innerHTML = `
+          <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 shadow-sm">
+            <label class="text-xs font-mono font-semibold text-slate-500">L:</label>
+            <input id="param-L" type="number" value="${L}" min="0" max="${state.array.length - 1}" class="bg-transparent text-xs sm:text-sm font-mono font-semibold text-blue-600 w-10 focus:outline-none" />
+          </div>
+          <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 shadow-sm">
+            <label class="text-xs font-mono font-semibold text-slate-500">R:</label>
+            <input id="param-R" type="number" value="${R}" min="0" max="${state.array.length - 1}" class="bg-transparent text-xs sm:text-sm font-mono font-semibold text-blue-600 w-10 focus:outline-none" />
+          </div>
+        `;
+      } else if (state.algo === 'twopointer') {
+        const { target } = state.params.twopointer;
+        container.innerHTML = `
+          <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 shadow-sm">
+            <label class="text-xs font-mono font-semibold text-slate-500">Target:</label>
+            <input id="param-target" type="number" value="${target}" class="bg-transparent text-xs sm:text-sm font-mono font-semibold text-emerald-700 w-14 focus:outline-none" />
+          </div>
+        `;
+      } else if (state.algo === 'sliding') {
+        const { k } = state.params.sliding;
+        container.innerHTML = `
+          <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 shadow-sm">
+            <label class="text-xs font-mono font-semibold text-slate-500">Khung k:</label>
+            <input id="param-k" type="number" value="${k}" min="1" max="${state.array.length}" class="bg-transparent text-xs sm:text-sm font-mono font-semibold text-amber-700 w-12 focus:outline-none" />
+          </div>
+        `;
+      } else if (state.algo === 'diff') {
+        const qStr = state.params.diff.queries
+          .map(q => `${q.L}:${q.R}:${q.val >= 0 ? '+' + q.val : q.val}`)
+          .join(', ');
+        container.innerHTML = `
+          <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 shadow-sm" title="Định dạng L:R:val, cách nhau dấu phẩy">
+            <label class="text-xs font-mono font-semibold text-slate-500">Truy vấn:</label>
+            <input id="param-queries" type="text" value="${qStr}" class="bg-transparent text-xs sm:text-sm font-mono font-semibold text-amber-700 w-36 sm:w-44 focus:outline-none" placeholder="1:3:+5, 2:5:-2" />
+          </div>
+        `;
+      }
+    }
+
+    function renderCppCode() {
+      const meta = CPP_SOURCES[state.algo];
+      document.getElementById('cpp-filename').textContent = meta.filename;
+      document.getElementById('canvas-title').textContent = meta.title;
+      document.getElementById('badge-time').textContent = meta.time;
+      document.getElementById('badge-space').textContent = meta.space;
+
+      const container = document.getElementById('cpp-code-container');
+      container.innerHTML = meta.code
+        .map((line, idx) => {
+          const lineNum = idx + 1;
+          return `
+            <div id="code-line-${lineNum}" class="code-line px-3 py-0.5 flex items-start gap-3 border-l-[3px] border-transparent">
+              <span class="text-slate-400 select-none w-5 text-right shrink-0">${lineNum}</span>
+              <pre class="whitespace-pre font-mono text-slate-800 overflow-x-visible">${highlightCppLine(line) || ' '}</pre>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function updateRightPanel() {
+      const step = state.steps[state.stepIndex];
+      if (!step) return;
+
+      // Step counters
+      document.getElementById('step-current').textContent = state.stepIndex + 1;
+      document.getElementById('step-total').textContent = state.steps.length;
+
+      // Phase & Explanation
+      const phaseBadge = document.getElementById('step-phase-badge');
+      phaseBadge.textContent = step.phase;
+      phaseBadge.className = step.isDone
+        ? 'text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200'
+        : 'text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200';
+
+      document.getElementById('step-explanation').textContent = step.explanation;
+      document.getElementById('status-badge').textContent = step.isDone ? 'Hoàn thành' : 'Đang mô phỏng';
+      document.getElementById('status-badge').className = step.isDone ? 'font-mono text-emerald-600 font-semibold' : 'font-mono text-blue-600 font-medium';
+
+      // Variable Watch
+      const watchContainer = document.getElementById('variable-watch');
+      watchContainer.innerHTML = Object.entries(step.vars || {})
+        .map(([k, v]) => `
+          <div class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 font-mono text-xs flex items-center gap-1.5">
+            <span class="text-slate-500">${k}:</span>
+            <span class="text-blue-700 font-semibold">${v}</span>
+          </div>
+        `)
+        .join('');
+
+      // Highlight active C++ line
+      document.querySelectorAll('.code-line').forEach(el => el.classList.remove('code-line-active'));
+      if (step.line) {
+        const activeEl = document.getElementById(`code-line-${step.line}`);
+        if (activeEl) {
+          activeEl.classList.add('code-line-active');
+          activeEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+      }
+    }
+
+    function rebuildSteps(resetIndex = true) {
+      pausePlayback();
+      const arr = state.array;
+      if (state.algo === 'prefix') {
+        state.steps = generatePrefixSteps(arr, state.params.prefix);
+      } else if (state.algo === 'twopointer') {
+        state.array = [...arr].sort((a, b) => a - b);
+        document.getElementById('input-array').value = state.array.join(', ');
+        state.steps = generateTwoPointerSteps(state.array, state.params.twopointer);
+      } else if (state.algo === 'sliding') {
+        state.steps = generateSlidingSteps(arr, state.params.sliding);
+      } else if (state.algo === 'kadane') {
+        state.steps = generateKadaneSteps(arr);
+      } else if (state.algo === 'diff') {
+        state.steps = generateDiffSteps(arr, state.params.diff);
+      }
+
+      if (resetIndex) state.stepIndex = 0;
+      state.animProgress = 0;
+      updateRightPanel();
+    }
+
+    /**
+     * ============================================================================
+     * 7. HIGH-DPI HTML5 CANVAS RENDERER (Smooth Animations & Rich Visual Cues)
+     * ============================================================================
+     */
+    const canvas = document.getElementById('algo-canvas');
+    const ctx = canvas.getContext('2d');
+    const canvasWrapper = document.getElementById('canvas-wrapper');
+
+    function resizeCanvas() {
+      const rect = canvasWrapper.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(300, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    function drawRoundRect(x, y, w, h, r, fill, stroke, lineWidth = 2) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      if (fill) {
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+      if (stroke) {
+        ctx.lineWidth = lineWidth;
+        ctx.strokeStyle = stroke;
+        ctx.stroke();
+      }
+    }
+
+    function drawPointerArrow(x, y, label, color, pointUp = false) {
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.strokeStyle = color;
+      ctx.font = '600 12px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+
+      if (!pointUp) {
+        // Arrow pointing down to cell top
+        ctx.fillText(label, x, y - 24);
+        ctx.beginPath();
+        ctx.moveTo(x, y - 18);
+        ctx.lineTo(x, y - 5);
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x - 5, y - 10);
+        ctx.lineTo(x + 5, y - 10);
+        ctx.lineTo(x, y - 3);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        // Arrow pointing up to cell bottom
+        ctx.fillText(label, x, y + 34);
+        ctx.beginPath();
+        ctx.moveTo(x, y + 20);
+        ctx.lineTo(x, y + 6);
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x - 5, y + 11);
+        ctx.lineTo(x + 5, y + 11);
+        ctx.lineTo(x, y + 4);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function renderCanvasFrame() {
+      const width = canvasWrapper.clientWidth;
+      const height = canvasWrapper.clientHeight;
+      ctx.clearRect(0, 0, width, height);
+
+      // Subtle light background grid
+      ctx.strokeStyle = 'rgba(203, 213, 225, 0.45)';
+      ctx.lineWidth = 1;
+      const gridSize = 28;
+      for (let gx = 0; gx < width; gx += gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, height);
+        ctx.stroke();
+      }
+      for (let gy = 0; gy < height; gy += gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(width, gy);
+        ctx.stroke();
+      }
+
+      const step = state.steps[state.stepIndex];
+      if (!step) return;
+
+      // Smooth transition factor
+      if (state.animProgress < 1) {
+        state.animProgress = Math.min(1, state.animProgress + 0.08);
+      }
+
+      const arr = step.arr;
+      const n = arr.length;
+      const hasAux = Array.isArray(step.aux);
+      const maxCols = hasAux ? Math.max(n, step.aux.length) : n;
+
+      // Responsive cell sizing
+      const horizontalPadding = Math.max(24, width * 0.06);
+      const availW = width - horizontalPadding * 2;
+      const gap = Math.max(6, Math.min(12, availW / (maxCols * 7)));
+      const cellW = Math.max(34, Math.min(68, (availW - gap * (maxCols - 1)) / maxCols));
+      const cellH = Math.max(40, Math.min(58, cellW * 0.88));
+
+      // Top Equation Banner inside Canvas
+      if (step.equation) {
+        const bannerW = Math.min(width - 32, 680);
+        const bannerX = (width - bannerW) / 2;
+        const bannerY = 18;
+        drawRoundRect(bannerX, bannerY, bannerW, 38, 10, '#ffffff', '#bfdbfe', 1.5);
+        ctx.fillStyle = '#1e40af';
+        ctx.font = `600 ${width < 520 ? 11 : 13}px "JetBrains Mono", monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(step.equation, width / 2, bannerY + 19);
+      }
+
+      // Compute primary array position
+      const totalArrW = n * cellW + (n - 1) * gap;
+      const startX = (width - totalArrW) / 2;
+      const primaryY = hasAux ? height * 0.33 : height * 0.45;
+
+      // Draw Highlight Bracket for Window / Subarray Range
+      const bracketRange = step.windowRange || step.curRange || step.rangeHighlight;
+      if (bracketRange) {
+        const [rl, rr] = bracketRange;
+        const bx = startX + rl * (cellW + gap) - 6;
+        const bw = (rr - rl + 1) * cellW + (rr - rl) * gap + 12;
+        const by = primaryY - 8;
+        const bh = cellH + 16;
+        const strokeColor = step.isDone ? '#059669' : '#d97706';
+        const fillColor = step.isDone ? 'rgba(5, 150, 105, 0.08)' : 'rgba(217, 119, 6, 0.08)';
+        drawRoundRect(bx, by, bw, bh, 12, fillColor, strokeColor, 2);
+      }
+
+      // Draw Best Range Bracket below for Kadane / Sliding Window
+      if (step.bestRange && !step.isDone) {
+        const [bl, br] = step.bestRange;
+        const bx = startX + bl * (cellW + gap);
+        const bw = (br - bl + 1) * cellW + (br - bl) * gap;
+        const lineY = primaryY + cellH + 26;
+        ctx.strokeStyle = '#059669';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(bx, lineY - 4);
+        ctx.lineTo(bx, lineY);
+        ctx.lineTo(bx + bw, lineY);
+        ctx.lineTo(bx + bw, lineY - 4);
+        ctx.stroke();
+
+        ctx.fillStyle = '#047857';
+        ctx.font = '600 11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`Tốt nhất [${bl}..${br}]`, bx + bw / 2, lineY + 14);
+      }
+
+      // Label for Array arr[]
+      ctx.fillStyle = '#475569';
+      ctx.font = '600 12px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('Mảng arr[]:', startX, primaryY - 34);
+
+      // Draw Array arr[] Cells
+      for (let i = 0; i < n; i++) {
+        const cx = startX + i * (cellW + gap);
+        const cy = primaryY;
+
+        let bg = '#ffffff';
+        let border = '#cbd5e1';
+        let textCol = '#0f172a';
+
+        // Semantic coloring
+        if (step.matchedPair && (i === step.matchedPair[0] || i === step.matchedPair[1])) {
+          bg = '#d1fae5';
+          border = '#059669';
+          textCol = '#065f46';
+        } else if (step.isDone && step.bestRange && i >= step.bestRange[0] && i <= step.bestRange[1]) {
+          bg = '#d1fae5';
+          border = '#059669';
+          textCol = '#065f46';
+        } else if (step.isDone && step.rangeHighlight && i >= step.rangeHighlight[0] && i <= step.rangeHighlight[1]) {
+          bg = '#d1fae5';
+          border = '#059669';
+          textCol = '#065f46';
+        } else if (step.addIdx === i) {
+          bg = '#d1fae5';
+          border = '#059669';
+          textCol = '#065f46';
+        } else if (step.remIdx === i) {
+          bg = '#ffe4e6';
+          border = '#e11d48';
+          textCol = '#9f1239';
+        } else if (step.activeArrIdx === i || step.activeIdx === i) {
+          bg = '#dbeafe';
+          border = '#2563eb';
+          textCol = '#1e3a8a';
+        } else if (state.algo === 'twopointer' && (i === step.left || i === step.right)) {
+          bg = '#fef3c7';
+          border = '#d97706';
+          textCol = '#92400e';
+        }
+
+        drawRoundRect(cx, cy, cellW, cellH, 10, bg, border, 2);
+
+        // Cell value
+        ctx.fillStyle = textCol;
+        ctx.font = `700 ${cellW < 42 ? 13 : 16}px "JetBrains Mono", monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(arr[i]), cx + cellW / 2, cy + cellH / 2);
+
+        // Index label below cell
+        ctx.fillStyle = '#64748b';
+        ctx.font = '500 11px "JetBrains Mono", monospace';
+        ctx.fillText(String(i), cx + cellW / 2, cy + cellH + 13);
+      }
+
+      // Pointers for Two Pointers
+      if (state.algo === 'twopointer') {
+        if (step.left === step.right) {
+          const px = startX + step.left * (cellW + gap) + cellW / 2;
+          drawPointerArrow(px, primaryY, 'L=R', '#d97706', false);
+        } else {
+          const lx = startX + step.left * (cellW + gap) + cellW / 2;
+          const rx = startX + step.right * (cellW + gap) + cellW / 2;
+          drawPointerArrow(lx, primaryY, 'left', '#2563eb', false);
+          drawPointerArrow(rx, primaryY, 'right', '#d97706', false);
+        }
+      }
+
+      // Active index pointer for Kadane / Sliding Window / Prefix
+      if (typeof step.activeIdx === 'number' && step.activeIdx >= 0) {
+        const ax = startX + step.activeIdx * (cellW + gap) + cellW / 2;
+        drawPointerArrow(ax, primaryY, `i=${step.activeIdx}`, '#2563eb', false);
+      }
+      if (typeof step.activeArrIdx === 'number' && step.activeArrIdx >= 0) {
+        const ax = startX + step.activeArrIdx * (cellW + gap) + cellW / 2;
+        drawPointerArrow(ax, primaryY, `i=${step.activeArrIdx}`, '#2563eb', false);
+      }
+
+      // Draw Secondary Array (Prefix Sum P or Difference Array D)
+      if (hasAux) {
+        const aux = step.aux;
+        const m = aux.length;
+        const totalAuxW = m * cellW + (m - 1) * gap;
+        const auxStartX = (width - totalAuxW) / 2;
+        const auxY = height * 0.67;
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '600 12px "JetBrains Mono", monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(`${step.auxName}:`, auxStartX, auxY - 14);
+
+        for (let j = 0; j < m; j++) {
+          const cx = auxStartX + j * (cellW + gap);
+          const cy = auxY;
+          const val = aux[j];
+
+          let bg = '#f1f5f9';
+          let border = '#cbd5e1';
+          let textCol = val === null ? '#94a3b8' : '#0f172a';
+
+          if (step.activeAuxIdx === j || step.diffPlusIdx === j || step.queryAuxPlus === j) {
+            bg = '#d1fae5';
+            border = '#059669';
+            textCol = '#065f46';
+          } else if (step.prevAuxIdx === j) {
+            bg = '#fef3c7';
+            border = '#d97706';
+            textCol = '#92400e';
+          } else if (step.diffMinusIdx === j || step.queryAuxMinus === j) {
+            bg = '#ffe4e6';
+            border = '#e11d48';
+            textCol = '#9f1239';
+          }
+
+          drawRoundRect(cx, cy, cellW, cellH, 10, bg, border, 2);
+
+          ctx.fillStyle = textCol;
+          ctx.font = `700 ${cellW < 42 ? 13 : 16}px "JetBrains Mono", monospace`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(val === null ? '?' : String(val), cx + cellW / 2, cy + cellH / 2);
+
+          ctx.fillStyle = '#64748b';
+          ctx.font = '500 11px "JetBrains Mono", monospace';
+          ctx.fillText(String(j), cx + cellW / 2, cy + cellH + 13);
+        }
+
+        // Visual connecting line for Prefix Sum step
+        if (state.algo === 'prefix' && typeof step.activeAuxIdx === 'number' && step.activeAuxIdx > 0) {
+          const targetX = auxStartX + step.activeAuxIdx * (cellW + gap) + cellW / 2;
+          const sourceArrX = startX + (step.activeAuxIdx - 1) * (cellW + gap) + cellW / 2;
+          ctx.save();
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = 'rgba(37, 99, 235, 0.55)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(sourceArrX, primaryY + cellH + 18);
+          ctx.lineTo(targetX, auxY - 4);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      requestAnimationFrame(renderCanvasFrame);
+    }
+
+    /**
+     * ============================================================================
+     * 8. PLAYBACK & USER EVENT HANDLERS
+     * ============================================================================
+     */
+    function startPlayback() {
+      if (state.stepIndex >= state.steps.length - 1) {
+        state.stepIndex = 0;
+      }
+      state.isPlaying = true;
+      document.getElementById('icon-play').classList.add('hidden');
+      document.getElementById('icon-pause').classList.remove('hidden');
+      document.getElementById('play-label').textContent = 'Tạm dừng';
+
+      scheduleNextTick();
+    }
+
+    function pausePlayback() {
+      state.isPlaying = false;
+      clearTimeout(state.playTimer);
+      document.getElementById('icon-play').classList.remove('hidden');
+      document.getElementById('icon-pause').classList.add('hidden');
+      document.getElementById('play-label').textContent = 'Chạy';
+    }
+
+    function scheduleNextTick() {
+      clearTimeout(state.playTimer);
+      if (!state.isPlaying) return;
+      const delay = Math.round(1150 / state.speed);
+      state.playTimer = setTimeout(() => {
+        if (!state.isPlaying) return;
+        if (state.stepIndex < state.steps.length - 1) {
+          state.stepIndex++;
+          state.animProgress = 0;
+          updateRightPanel();
+          if (state.steps[state.stepIndex].isDone) {
+            sfx.success();
+            pausePlayback();
+          } else {
+            sfx.step();
+            scheduleNextTick();
+          }
+        } else {
+          pausePlayback();
+        }
+      }, delay);
+    }
+
+    function stepForward() {
+      pausePlayback();
+      if (state.stepIndex < state.steps.length - 1) {
+        state.stepIndex++;
+        state.animProgress = 0;
+        updateRightPanel();
+        if (state.steps[state.stepIndex].isDone) sfx.success();
+        else sfx.step();
+      }
+    }
+
+    function stepBackward() {
+      pausePlayback();
+      if (state.stepIndex > 0) {
+        state.stepIndex--;
+        state.animProgress = 0;
+        updateRightPanel();
+        sfx.step();
+      }
+    }
+
+    function resetSteps() {
+      pausePlayback();
+      state.stepIndex = 0;
+      state.animProgress = 0;
+      updateRightPanel();
+      sfx.click();
+    }
+
+    function parseAndApplyInputs() {
+      const rawArrStr = document.getElementById('input-array').value;
+      const parsed = rawArrStr
+        .split(/[\s,]+/)
+        .map(s => s.trim())
+        .filter(s => s !== '')
+        .map(Number);
+
+      if (parsed.length < 2 || parsed.length > 14 || parsed.some(isNaN)) {
+        showToast('Vui lòng nhập từ 2 đến 14 số nguyên hợp lệ!', 'error');
+        return;
+      }
+
+      state.array = parsed;
+
+      if (state.algo === 'prefix') {
+        const L = parseInt(document.getElementById('param-L').value, 10) || 0;
+        const R = parseInt(document.getElementById('param-R').value, 10) || 0;
+        if (L < 0 || R >= parsed.length || L > R) {
+          showToast(`Chỉ số L, R phải thỏa mãn 0 <= L <= R <= ${parsed.length - 1}`, 'error');
+          return;
+        }
+        state.params.prefix = { L, R };
+      } else if (state.algo === 'twopointer') {
+        const target = parseInt(document.getElementById('param-target').value, 10);
+        if (isNaN(target)) {
+          showToast('Giá trị Target không hợp lệ!', 'error');
+          return;
+        }
+        state.params.twopointer = { target };
+        showToast('Mảng đã được tự động sắp xếp tăng dần cho Two Pointers.', 'info');
+      } else if (state.algo === 'sliding') {
+        const k = parseInt(document.getElementById('param-k').value, 10);
+        if (isNaN(k) || k < 1 || k > parsed.length) {
+          showToast(`Kích thước khung k phải từ 1 đến ${parsed.length}`, 'error');
+          return;
+        }
+        state.params.sliding = { k };
+      } else if (state.algo === 'diff') {
+        const qRaw = document.getElementById('param-queries').value;
+        const parts = qRaw.split(',').map(s => s.trim()).filter(Boolean);
+        const queries = [];
+        for (const p of parts) {
+          const [lStr, rStr, vStr] = p.split(':');
+          const L = parseInt(lStr, 10);
+          const R = parseInt(rStr, 10);
+          const val = parseInt(vStr, 10);
+          if (isNaN(L) || isNaN(R) || isNaN(val) || L < 0 || R >= parsed.length || L > R) {
+            showToast(`Truy vấn "${p}" không hợp lệ! Định dạng: L:R:val (0 <= L <= R < ${parsed.length})`, 'error');
+            return;
+          }
+          queries.push({ L, R, val });
+        }
+        if (queries.length === 0) {
+          showToast('Cần ít nhất 1 truy vấn cập nhật đoạn!', 'error');
+          return;
+        }
+        state.params.diff = { queries };
+      }
+
+      rebuildSteps(true);
+      sfx.click();
+      showToast('Đã cập nhật dữ liệu mô phỏng!', 'success');
+    }
+
+    function randomizeData() {
+      const len = Math.floor(Math.random() * 4) + 6; // 6 to 9 elements
+      let newArr = [];
+      if (state.algo === 'kadane') {
+        for (let i = 0; i < len; i++) {
+          newArr.push(Math.floor(Math.random() * 17) - 7); // -7 to 9
+        }
+      } else if (state.algo === 'twopointer') {
+        for (let i = 0; i < len; i++) {
+          newArr.push(Math.floor(Math.random() * 18) + 1);
+        }
+        newArr.sort((a, b) => a - b);
+        const idx1 = Math.floor(Math.random() * (len - 1));
+        const idx2 = idx1 + 1 + Math.floor(Math.random() * (len - idx1 - 1));
+        state.params.twopointer.target = newArr[idx1] + newArr[idx2];
+      } else if (state.algo === 'diff') {
+        const base = Math.floor(Math.random() * 8) + 5;
+        newArr = new Array(len).fill(base);
+        const l1 = 1, r1 = Math.min(len - 1, 3);
+        const l2 = 2, r2 = Math.min(len - 1, len - 2);
+        state.params.diff.queries = [
+          { L: l1, R: r1, val: Math.floor(Math.random() * 6) + 2 },
+          { L: l2, R: r2, val: -(Math.floor(Math.random() * 4) + 1) }
+        ];
+      } else {
+        for (let i = 0; i < len; i++) {
+          newArr.push(Math.floor(Math.random() * 12) + 1);
+        }
+        if (state.algo === 'prefix') {
+          const L = Math.floor(Math.random() * Math.floor(len / 2));
+          const R = L + Math.floor(Math.random() * (len - L));
+          state.params.prefix = { L, R };
+        } else if (state.algo === 'sliding') {
+          state.params.sliding = { k: Math.min(len - 1, Math.floor(Math.random() * 2) + 3) };
+        }
+      }
+
+      state.array = newArr;
+      document.getElementById('input-array').value = newArr.join(', ');
+      renderDynamicParams();
+      rebuildSteps(true);
+      sfx.click();
+    }
+
+    function switchAlgorithm(algoKey) {
+      if (state.algo === algoKey) return;
+      state.algo = algoKey;
+
+      // Update Tab Active Styles
+      document.querySelectorAll('.algo-tab').forEach(btn => {
+        if (btn.dataset.algo === algoKey) {
+          btn.className = 'algo-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap bg-blue-600 text-white font-semibold shadow-sm';
+        } else {
+          btn.className = 'algo-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-white/80';
+        }
+      });
+
+      // Load clean default dataset for the selected algorithm
+      const def = DEFAULT_DATASETS[algoKey];
+      state.array = [...def.array];
+      state.params[algoKey] = JSON.parse(JSON.stringify(def.params));
+      document.getElementById('input-array').value = state.array.join(', ');
+
+      renderDynamicParams();
+      renderCppCode();
+      rebuildSteps(true);
+      sfx.click();
+    }
+
+    // Bind UI Listeners
+    document.querySelectorAll('.algo-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchAlgorithm(btn.dataset.algo));
+    });
+
+    document.getElementById('btn-apply').addEventListener('click', parseAndApplyInputs);
+    document.getElementById('btn-random').addEventListener('click', randomizeData);
+    document.getElementById('btn-reset').addEventListener('click', resetSteps);
+    document.getElementById('btn-prev').addEventListener('click', stepBackward);
+    document.getElementById('btn-next').addEventListener('click', stepForward);
+    document.getElementById('btn-play').addEventListener('click', () => {
+      if (state.isPlaying) pausePlayback();
+      else startPlayback();
+    });
+
+    document.getElementById('speed-slider').addEventListener('input', e => {
+      state.speed = parseFloat(e.target.value);
+      document.getElementById('speed-label').textContent = `${state.speed.toFixed(1)}x`;
+    });
+
+    document.getElementById('btn-sound').addEventListener('click', () => {
+      sfx.enabled = !sfx.enabled;
+      document.getElementById('icon-sound-on').classList.toggle('hidden', !sfx.enabled);
+      document.getElementById('icon-sound-off').classList.toggle('hidden', sfx.enabled);
+      if (sfx.enabled) sfx.click();
+    });
+
+    // Clipboard copy using document.execCommand('copy') for iFrame compatibility
+    document.getElementById('btn-copy-code').addEventListener('click', () => {
+      const rawCode = CPP_SOURCES[state.algo].code.join('\n');
+      const textarea = document.createElement('textarea');
+      textarea.value = rawCode;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        document.getElementById('copy-label').textContent = 'Đã chép!';
+        showToast('Đã sao chép code C++ vào bộ nhớ tạm!', 'success');
+        setTimeout(() => {
+          document.getElementById('copy-label').textContent = 'Copy C++';
+        }, 1800);
+      } catch (err) {
+        showToast('Không thể sao chép tự động.', 'error');
+      }
+      document.body.removeChild(textarea);
+    });
+
+    // Keyboard shortcuts (Space, Left Arrow, Right Arrow)
+    window.addEventListener('keydown', e => {
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (state.isPlaying) pausePlayback();
+        else startPlayback();
+      } else if (e.code === 'ArrowRight') {
+        e.preventDefault();
+        stepForward();
+      } else if (e.code === 'ArrowLeft') {
+        e.preventDefault();
+        stepBackward();
+      }
+    });
+
+    // Initialize on Window Load
+    window.onload = function () {
+      resizeCanvas();
+      renderDynamicParams();
+      renderCppCode();
+      rebuildSteps(true);
+      requestAnimationFrame(renderCanvasFrame);
+    };
+  </script>
+</body>
+</html>
