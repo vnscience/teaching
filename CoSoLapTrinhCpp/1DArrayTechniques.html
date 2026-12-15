@@ -7,14 +7,14 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
             sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
+            mono: ['"Courier New"', 'Courier', 'monospace'],
           },
         },
       },
@@ -29,6 +29,9 @@
       color: #0f172a;
       font-family: 'Inter', sans-serif;
       overflow-x: hidden;
+    }
+    .font-code {
+      font-family: "Courier New", Courier, monospace;
     }
     /* Custom scrollbar for code & explanation panels */
     ::-webkit-scrollbar {
@@ -49,8 +52,8 @@
       transition: background-color 0.2s ease, border-color 0.2s ease;
     }
     .code-line-active {
-      background-color: rgba(37, 99, 235, 0.12);
-      border-left: 3px solid #2563eb;
+      background-color: rgba(37, 99, 235, 0.14);
+      border-left: 4px solid #2563eb;
     }
     /* Custom range slider */
     input[type="range"] {
@@ -81,7 +84,7 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-[#f8fafc] text-slate-900 selection:bg-blue-500/20 selection:text-blue-900">
+<body class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col bg-[#f8fafc] text-slate-900 selection:bg-blue-500/20 selection:text-blue-900">
 
   <!-- Toast Notification (Replaces alert) -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300 bg-white/95 border border-slate-200 text-slate-800 px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-sm font-medium backdrop-blur-md">
@@ -90,51 +93,51 @@
   </div>
 
   <!-- Top Navigation Bar -->
-  <header class="border-b border-slate-200 bg-white/90 backdrop-blur-md sticky top-0 z-30 shadow-sm">
-    <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+  <header class="border-b border-slate-200 bg-white/95 backdrop-blur-md shrink-0 z-30 shadow-xs">
+    <div class="max-w-[1920px] mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2">
       <!-- Brand -->
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-md shadow-blue-600/20 font-mono font-bold text-white text-base">
-          A[]
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-sm font-code font-bold text-white text-sm">
+          a[]
         </div>
-        <div>
-          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 leading-tight">
-            1D Array Algorithm Visualizer
+        <div class="flex items-baseline gap-2">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">
+            1D Array Visualizer
           </h1>
-          <p class="text-xs text-slate-500 hidden sm:block">Trực quan hóa thuật toán mảng 1 chiều &amp; Code C++</p>
+          <span class="text-xs text-slate-500 hidden xl:inline">Mô phỏng thuật toán mảng 1 chiều &amp; C++</span>
         </div>
       </div>
 
       <!-- Algorithm Tabs -->
-      <nav id="algo-tabs" class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200/80 overflow-x-auto max-w-full">
-        <button data-algo="prefix" class="algo-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap bg-blue-600 text-white font-semibold shadow-sm">
+      <nav id="algo-tabs" class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/80 overflow-x-auto max-w-full">
+        <button data-algo="prefix" class="algo-tab px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap bg-blue-600 text-white font-semibold shadow-sm">
           1. Prefix Sum
         </button>
-        <button data-algo="twopointer" class="algo-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-white/80">
+        <button data-algo="twopointer" class="algo-tab px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-white/80">
           2. Two Pointers
         </button>
-        <button data-algo="sliding" class="algo-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-white/80">
+        <button data-algo="sliding" class="algo-tab px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-white/80">
           3. Sliding Window
         </button>
-        <button data-algo="kadane" class="algo-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-white/80">
+        <button data-algo="kadane" class="algo-tab px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-white/80">
           4. Kadane
         </button>
-        <button data-algo="diff" class="algo-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-white/80">
+        <button data-algo="diff" class="algo-tab px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-white/80">
           5. Difference Array
         </button>
       </nav>
 
       <!-- Complexity Badges & Sound Toggle -->
       <div class="flex items-center gap-2">
-        <div class="hidden xl:flex items-center gap-2 text-xs font-mono">
-          <span id="badge-time" class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 font-medium">
+        <div class="hidden xl:flex items-center gap-1.5 text-xs font-code font-bold">
+          <span id="badge-time" class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700">
             Time: O(N)
           </span>
-          <span id="badge-space" class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 font-medium">
+          <span id="badge-space" class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-700">
             Space: O(N)
           </span>
         </div>
-        <button id="btn-sound" title="Bật/Tắt âm thanh hiệu ứng" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-slate-700 hover:text-slate-900 transition-colors flex items-center gap-1.5 text-xs font-medium">
+        <button id="btn-sound" title="Bật/Tắt âm thanh hiệu ứng" class="p-1.5 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-slate-700 hover:text-slate-900 transition-colors flex items-center gap-1.5 text-xs font-medium">
           <svg id="icon-sound-on" class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
           </svg>
@@ -148,22 +151,22 @@
   </header>
 
   <!-- Control & Input Bar -->
-  <section class="border-b border-slate-200 bg-slate-50/90">
-    <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+  <section class="border-b border-slate-200 bg-slate-50/90 shrink-0">
+    <div class="max-w-[1920px] mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2">
       <!-- Left: Custom Inputs -->
-      <div class="flex flex-wrap items-center gap-2.5">
-        <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-600/15 transition-all shadow-sm">
-          <label for="input-array" class="text-xs font-mono font-semibold text-slate-500">Mảng arr[]:</label>
-          <input id="input-array" type="text" value="3, 1, 4, 2, 5, 2, 6" class="bg-transparent text-xs sm:text-sm font-mono text-slate-900 font-medium focus:outline-none w-36 sm:w-48" placeholder="VD: 3, 1, 4, 2, 5" />
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-xl px-2.5 py-1 focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-600/15 transition-all shadow-2xs">
+          <label for="input-array" class="text-xs sm:text-sm font-code font-bold text-slate-600">arr[]:</label>
+          <input id="input-array" type="text" value="3, 1, 4, 2, 5, 2, 6" class="bg-transparent text-xs sm:text-sm font-code text-slate-900 font-bold focus:outline-none w-36 sm:w-48" placeholder="VD: 3, 1, 4, 2, 5" />
         </div>
 
         <!-- Dynamic Algorithm Parameters -->
         <div id="dynamic-params" class="flex flex-wrap items-center gap-2"></div>
 
-        <button id="btn-apply" class="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-semibold text-xs sm:text-sm transition-all shadow-sm shadow-blue-600/20">
+        <button id="btn-apply" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-semibold text-xs sm:text-sm transition-all shadow-xs">
           Áp dụng
         </button>
-        <button id="btn-random" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 active:scale-95 border border-slate-300 text-slate-700 font-medium text-xs sm:text-sm transition-all flex items-center gap-1.5 shadow-sm">
+        <button id="btn-random" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 active:scale-95 border border-slate-300 text-slate-700 font-medium text-xs sm:text-sm transition-all flex items-center gap-1.5 shadow-2xs">
           <svg class="w-3.5 h-3.5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
           </svg>
@@ -172,19 +175,19 @@
       </div>
 
       <!-- Right: Playback Controls -->
-      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-        <div class="flex items-center gap-1 bg-white p-1 rounded-xl border border-slate-200 shadow-sm">
-          <button id="btn-reset" title="Về bước đầu" class="p-2 rounded-lg hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-colors">
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-1 bg-white p-0.5 rounded-xl border border-slate-200 shadow-2xs">
+          <button id="btn-reset" title="Về bước đầu" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-colors">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
             </svg>
           </button>
-          <button id="btn-prev" title="Bước trước (Mũi tên Trái)" class="p-2 rounded-lg hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-colors">
+          <button id="btn-prev" title="Bước trước (Mũi tên Trái)" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-colors">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
             </svg>
           </button>
-          <button id="btn-play" title="Chạy / Tạm dừng (Phím Space)" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm flex items-center gap-1.5 transition-all shadow-sm shadow-emerald-600/20">
+          <button id="btn-play" title="Chạy / Tạm dừng (Phím Space)" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm flex items-center gap-1.5 transition-all shadow-2xs">
             <svg id="icon-play" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
               <path d="M8 5v14l11-7z" />
             </svg>
@@ -193,7 +196,7 @@
             </svg>
             <span id="play-label">Chạy</span>
           </button>
-          <button id="btn-next" title="Bước tiếp (Mũi tên Phải)" class="p-2 rounded-lg hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-colors">
+          <button id="btn-next" title="Bước tiếp (Mũi tên Phải)" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-colors">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
             </svg>
@@ -201,107 +204,109 @@
         </div>
 
         <!-- Speed Control -->
-        <div class="hidden md:flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border border-slate-200 shadow-sm">
+        <div class="hidden md:flex items-center gap-2 bg-white px-2.5 py-1 rounded-xl border border-slate-200 shadow-2xs">
           <span class="text-xs text-slate-500 font-medium">Tốc độ:</span>
-          <input id="speed-slider" type="range" min="0.5" max="3" step="0.25" value="1" class="w-20" />
-          <span id="speed-label" class="text-xs font-mono font-semibold text-blue-600 w-8">1.0x</span>
+          <input id="speed-slider" type="range" min="0.5" max="3" step="0.25" value="1" class="w-16" />
+          <span id="speed-label" class="text-xs font-code font-bold text-blue-600 w-8">1.0x</span>
         </div>
 
         <!-- Step Counter -->
-        <div class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 shadow-sm text-xs font-mono text-slate-600">
-          Bước <span id="step-current" class="text-blue-600 font-bold">0</span> / <span id="step-total" class="text-slate-500">0</span>
+        <div class="px-2.5 py-1 rounded-xl bg-white border border-slate-200 shadow-2xs text-xs sm:text-sm font-code text-slate-600">
+          Bước <span id="step-current" class="text-blue-600 font-bold">0</span>/<span id="step-total" class="text-slate-500">0</span>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Main 2-Column Workspace -->
-  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+  <!-- Main 2-Column Workspace (Fits 16:9 single screen) -->
+  <main class="flex-1 min-h-0 max-w-[1920px] w-full mx-auto px-4 py-3 grid grid-cols-1 lg:grid-cols-12 gap-3.5">
     
-    <!-- Left Column: Interactive HTML5 Canvas (~58% -> 7 cols) -->
-    <div class="lg:col-span-7 flex flex-col gap-3">
-      <div class="relative flex-1 min-h-[380px] sm:min-h-[460px] bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm flex flex-col">
+    <!-- Left Column: Interactive HTML5 Canvas (6 cols) -->
+    <div class="lg:col-span-6 flex flex-col min-h-[340px] lg:min-h-0">
+      <div class="relative flex-1 min-h-0 bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm flex flex-col">
         <!-- Canvas Top Header -->
-        <div class="px-4 py-2.5 border-b border-slate-200 bg-slate-50/80 flex flex-wrap items-center justify-between gap-2">
+        <div class="px-3.5 py-2 border-b border-slate-200 bg-slate-50/90 flex flex-wrap items-center justify-between gap-2 shrink-0">
           <div class="flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
             <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
             <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-            <span id="canvas-title" class="ml-2 text-xs sm:text-sm font-semibold text-slate-800">
-              Mô phỏng: Prefix Sum (Mảng cộng dồn)
+            <span id="canvas-title" class="ml-1.5 text-sm font-bold text-slate-800">
+              Mô phỏng: Prefix Sum
             </span>
           </div>
           <!-- Color Legend -->
-          <div id="canvas-legend" class="flex flex-wrap items-center gap-3 text-[11px] font-medium text-slate-600">
+          <div id="canvas-legend" class="flex flex-wrap items-center gap-2.5 text-xs font-medium text-slate-600">
             <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-blue-600 inline-block"></i> Đang xét</span>
             <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-emerald-600 inline-block"></i> Cộng / Tối ưu</span>
             <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block"></i> Con trỏ / Khung</span>
-            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></i> Trừ / Loại bỏ</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></i> Trừ / Bỏ</span>
           </div>
         </div>
 
         <!-- Canvas Container -->
-        <div id="canvas-wrapper" class="relative flex-1 w-full h-full min-h-[340px] bg-[#f8fafc]">
+        <div id="canvas-wrapper" class="relative flex-1 w-full h-full min-h-[260px] bg-[#f8fafc]">
           <canvas id="algo-canvas" class="block w-full h-full"></canvas>
         </div>
 
         <!-- Bottom Shortcut Hint -->
-        <div class="px-4 py-2 border-t border-slate-200 bg-slate-50/80 flex items-center justify-between text-[11px] text-slate-500">
-          <span>Phím tắt: <kbd class="px-1.5 py-0.5 bg-white text-slate-700 rounded border border-slate-300 font-mono shadow-2xs">Space</kbd> Chạy/Dừng, <kbd class="px-1.5 py-0.5 bg-white text-slate-700 rounded border border-slate-300 font-mono shadow-2xs">←</kbd> <kbd class="px-1.5 py-0.5 bg-white text-slate-700 rounded border border-slate-300 font-mono shadow-2xs">→</kbd> Chuyển bước</span>
-          <span id="status-badge" class="font-mono font-medium text-blue-600">Sẵn sàng</span>
+        <div class="px-3.5 py-1.5 border-t border-slate-200 bg-slate-50/90 flex items-center justify-between text-xs text-slate-500 shrink-0">
+          <span>Phím tắt: <kbd class="px-1.5 py-0.5 bg-white text-slate-700 rounded border border-slate-300 font-code font-bold">Space</kbd> Chạy/Dừng, <kbd class="px-1.5 py-0.5 bg-white text-slate-700 rounded border border-slate-300 font-code font-bold">←</kbd> <kbd class="px-1.5 py-0.5 bg-white text-slate-700 rounded border border-slate-300 font-code font-bold">→</kbd> Chuyển bước</span>
+          <span id="status-badge" class="font-code font-bold text-blue-600">Sẵn sàng</span>
         </div>
       </div>
     </div>
 
-    <!-- Right Column: Step Explanation, Variable Watch, C++ Code (~42% -> 5 cols) -->
-    <div class="lg:col-span-5 flex flex-col gap-3">
+    <!-- Right Column: Step Explanation, Variable Watch, C++ Code (6 cols) -->
+    <div class="lg:col-span-6 flex flex-col gap-2.5 min-h-0">
       
       <!-- 1. Step Explanation Card -->
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <div class="flex items-center justify-between mb-2">
+      <div class="bg-white border border-slate-200 rounded-2xl px-4 py-2.5 shadow-sm shrink-0">
+        <div class="flex items-center justify-between mb-1">
           <h2 class="text-xs font-bold uppercase tracking-wider text-blue-600 flex items-center gap-1.5">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
             Giải thích bước hiện tại
           </h2>
-          <span id="step-phase-badge" class="text-[11px] font-mono font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
+          <span id="step-phase-badge" class="text-xs font-code font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
             Khởi tạo
           </span>
         </div>
-        <p id="step-explanation" class="text-sm text-slate-700 leading-relaxed min-h-[44px]">
+        <p id="step-explanation" class="text-sm sm:text-[15px] text-slate-800 leading-snug">
           Nhấn "Chạy" hoặc nút "Bước tiếp" để bắt đầu theo dõi từng bước thực thi của thuật toán.
         </p>
       </div>
 
       <!-- 2. Variable Watch Panel -->
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <h2 class="text-xs font-bold uppercase tracking-wider text-amber-600 mb-2.5 flex items-center gap-1.5">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-          </svg>
-          Theo dõi biến (Variable Watch)
-        </h2>
-        <div id="variable-watch" class="flex flex-wrap gap-2">
-          <!-- Variable badges injected dynamically -->
+      <div class="bg-white border border-slate-200 rounded-2xl px-4 py-2.5 shadow-sm shrink-0">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-amber-600 flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+            Theo dõi biến (lowerCamelCase)
+          </h2>
+          <div id="variable-watch" class="flex flex-wrap gap-1.5">
+            <!-- Variable badges injected dynamically -->
+          </div>
         </div>
       </div>
 
       <!-- 3. C++ Demo Code Panel -->
-      <div class="flex-1 bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm flex flex-col min-h-[260px]">
-        <div class="px-4 py-2.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+      <div class="flex-1 min-h-[220px] bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm flex flex-col">
+        <div class="px-4 py-2 border-b border-slate-200 bg-slate-50 flex items-center justify-between shrink-0">
           <div class="flex items-center gap-2">
-            <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 font-mono text-[11px] font-bold">C++17</span>
-            <span id="cpp-filename" class="text-xs font-mono font-medium text-slate-700">prefix_sum.cpp</span>
+            <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 font-code text-xs font-bold">C++17</span>
+            <span id="cpp-filename" class="text-sm font-code font-bold text-slate-700">prefixSum.cpp</span>
           </div>
-          <button id="btn-copy-code" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs text-slate-700 hover:text-slate-900 font-medium transition-colors flex items-center gap-1.5 shadow-2xs">
+          <button id="btn-copy-code" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs text-slate-700 hover:text-slate-900 font-semibold transition-colors flex items-center gap-1.5 shadow-2xs">
             <svg class="w-3.5 h-3.5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
             </svg>
             <span id="copy-label">Copy C++</span>
           </button>
         </div>
-        <div id="cpp-code-container" class="flex-1 overflow-auto py-2 font-mono text-xs sm:text-[13px] leading-6 select-text bg-[#f8fafc]/60">
+        <div id="cpp-code-container" class="flex-1 overflow-auto py-1.5 font-code text-[15px] sm:text-[16px] leading-[1.45] select-text bg-[#f8fafc]/70">
           <!-- Code lines injected dynamically -->
         </div>
       </div>
@@ -396,12 +401,12 @@
 
     /**
      * ============================================================================
-     * 3. C++ CODE TEMPLATES & SYNTAX HIGHLIGHTER
+     * 3. C++ CODE TEMPLATES & SYNTAX HIGHLIGHTER (Strict lowerCamelCase variables)
      * ============================================================================
      */
     const CPP_SOURCES = {
       prefix: {
-        filename: 'prefix_sum.cpp',
+        filename: 'prefixSum.cpp',
         title: 'Mô phỏng: Prefix Sum (Mảng cộng dồn)',
         time: 'Time: O(N) / Query O(1)',
         space: 'Space: O(N)',
@@ -412,19 +417,19 @@
           'int main() {',
           '    int arr[] = {3, 1, 4, 2, 5, 2, 6};',
           '    int n = sizeof(arr) / sizeof(arr[0]);',
-          '    int P[105] = {0};',
+          '    int prefixSum[105] = {0};',
           '    for (int i = 0; i < n; i++) {',
-          '        P[i + 1] = P[i] + arr[i];',
+          '        prefixSum[i + 1] = prefixSum[i] + arr[i];',
           '    }',
-          '    int L = 1, R = 4;',
-          '    int ans = P[R + 1] - P[L];',
-          '    cout << "Tong [" << L << ".." << R << "] = " << ans;',
+          '    int leftBound = 1, rightBound = 4;',
+          '    int rangeSum = prefixSum[rightBound + 1] - prefixSum[leftBound];',
+          '    cout << "Tong [" << leftBound << ".." << rightBound << "] = " << rangeSum;',
           '    return 0;',
           '}'
         ]
       },
       twopointer: {
-        filename: 'two_pointers.cpp',
+        filename: 'twoPointers.cpp',
         title: 'Mô phỏng: Two Pointers (Hai con trỏ đối xứng)',
         time: 'Time: O(N)',
         space: 'Space: O(1)',
@@ -435,17 +440,17 @@
           'int main() {',
           '    int arr[] = {1, 2, 4, 5, 7, 9, 11};',
           '    int n = sizeof(arr) / sizeof(arr[0]);',
-          '    int target = 11;',
-          '    int left = 0, right = n - 1;',
-          '    while (left < right) {',
-          '        int sum = arr[left] + arr[right];',
-          '        if (sum == target) {',
-          '            cout << "Tim thay: " << left << ", " << right;',
+          '    int targetSum = 11;',
+          '    int leftIdx = 0, rightIdx = n - 1;',
+          '    while (leftIdx < rightIdx) {',
+          '        int curSum = arr[leftIdx] + arr[rightIdx];',
+          '        if (curSum == targetSum) {',
+          '            cout << "Tim thay: " << leftIdx << ", " << rightIdx;',
           '            break;',
-          '        } else if (sum < target) {',
-          '            left++;',
+          '        } else if (curSum < targetSum) {',
+          '            leftIdx++;',
           '        } else {',
-          '            right--;',
+          '            rightIdx--;',
           '        }',
           '    }',
           '    return 0;',
@@ -453,7 +458,7 @@
         ]
       },
       sliding: {
-        filename: 'sliding_window.cpp',
+        filename: 'slidingWindow.cpp',
         title: 'Mô phỏng: Sliding Window (Cửa sổ trượt cố định)',
         time: 'Time: O(N)',
         space: 'Space: O(1)',
@@ -464,20 +469,20 @@
           'int main() {',
           '    int arr[] = {2, 5, 1, 8, 2, 9, 1};',
           '    int n = sizeof(arr) / sizeof(arr[0]);',
-          '    int k = 3, win_sum = 0;',
-          '    for (int i = 0; i < k; i++) win_sum += arr[i];',
-          '    int max_sum = win_sum;',
-          '    for (int i = k; i < n; i++) {',
-          '        win_sum += arr[i] - arr[i - k];',
-          '        if (win_sum > max_sum) max_sum = win_sum;',
+          '    int winSize = 3, winSum = 0;',
+          '    for (int i = 0; i < winSize; i++) winSum += arr[i];',
+          '    int maxSum = winSum;',
+          '    for (int i = winSize; i < n; i++) {',
+          '        winSum += arr[i] - arr[i - winSize];',
+          '        if (winSum > maxSum) maxSum = winSum;',
           '    }',
-          '    cout << "Tong lon nhat: " << max_sum;',
+          '    cout << "Tong lon nhat: " << maxSum;',
           '    return 0;',
           '}'
         ]
       },
       kadane: {
-        filename: 'kadane_algorithm.cpp',
+        filename: 'kadaneAlgorithm.cpp',
         title: 'Mô phỏng: Kadane\'s Algorithm (Mảng con tổng lớn nhất)',
         time: 'Time: O(N)',
         space: 'Space: O(1)',
@@ -489,18 +494,18 @@
           'int main() {',
           '    int arr[] = {-2, 1, -3, 4, -1, 2, 1, -5, 4};',
           '    int n = sizeof(arr) / sizeof(arr[0]);',
-          '    int cur_sum = arr[0], max_sum = arr[0];',
+          '    int curSum = arr[0], maxSum = arr[0];',
           '    for (int i = 1; i < n; i++) {',
-          '        cur_sum = max(arr[i], cur_sum + arr[i]);',
-          '        max_sum = max(max_sum, cur_sum);',
+          '        curSum = max(arr[i], curSum + arr[i]);',
+          '        maxSum = max(maxSum, curSum);',
           '    }',
-          '    cout << "Max Subarray Sum = " << max_sum;',
+          '    cout << "Max Subarray Sum = " << maxSum;',
           '    return 0;',
           '}'
         ]
       },
       diff: {
-        filename: 'difference_array.cpp',
+        filename: 'differenceArray.cpp',
         title: 'Mô phỏng: Difference Array (Mảng hiệu cập nhật đoạn)',
         time: 'Time: O(N + Q)',
         space: 'Space: O(N)',
@@ -511,14 +516,14 @@
           'int main() {',
           '    int arr[] = {10, 10, 10, 10, 10, 10};',
           '    int n = sizeof(arr) / sizeof(arr[0]);',
-          '    int D[105] = {0};',
-          '    D[0] = arr[0];',
-          '    for (int i = 1; i < n; i++) D[i] = arr[i] - arr[i - 1];',
-          '    // Cap nhat doan [L, R] them val:',
-          '    D[L] += val; D[R + 1] -= val;',
+          '    int diffArr[105] = {0};',
+          '    diffArr[0] = arr[0];',
+          '    for (int i = 1; i < n; i++) diffArr[i] = arr[i] - arr[i - 1];',
+          '    // Cap nhat doan [leftBound, rightBound] them deltaVal:',
+          '    diffArr[leftBound] += deltaVal; diffArr[rightBound + 1] -= deltaVal;',
           '    // Khoi phuc mang arr:',
-          '    arr[0] = D[0];',
-          '    for (int i = 1; i < n; i++) arr[i] = arr[i - 1] + D[i];',
+          '    arr[0] = diffArr[0];',
+          '    for (int i = 1; i < n; i++) arr[i] = arr[i - 1] + diffArr[i];',
           '    return 0;',
           '}'
         ]
@@ -556,65 +561,71 @@
 
     /**
      * ============================================================================
-     * 4. STEP-BY-STEP ALGORITHM GENERATORS (Precomputed States for Smooth Scrubbing)
+     * 4. STEP-BY-STEP ALGORITHM GENERATORS (lowerCamelCase variables)
      * ============================================================================
      */
 
     // 4.1 PREFIX SUM
     function generatePrefixSteps(arr, params) {
       const n = arr.length;
-      const L = Math.max(0, Math.min(n - 1, params.L));
-      const R = Math.max(L, Math.min(n - 1, params.R));
-      const P = new Array(n + 1).fill(null);
-      P[0] = 0;
+      const leftBound = Math.max(0, Math.min(n - 1, params.leftBound));
+      const rightBound = Math.max(leftBound, Math.min(n - 1, params.rightBound));
+      const prefixSum = new Array(n + 1).fill(null);
+      prefixSum[0] = 0;
 
       const steps = [];
       steps.push({
         phase: 'Khởi tạo',
         line: 7,
         arr: [...arr],
-        auxName: 'Mảng P[]',
-        aux: [...P],
+        auxName: 'prefixSum[]',
+        aux: [...prefixSum],
         activeArrIdx: -1,
         activeAuxIdx: 0,
         highlights: { 0: 'aux-amber' },
-        vars: { n, L, R, 'P[0]': 0 },
-        equation: 'int P[105] = {0};  ⇒  P[0] = 0',
-        explanation: `Khởi tạo mảng tĩnh P[105] với toàn bộ phần tử bằng 0, đặt giá trị cơ sở P[0] = 0.`
+        vars: { n, leftBound, rightBound, 'prefixSum[0]': 0 },
+        equation: 'int prefixSum[105] = {0};  ⇒  prefixSum[0] = 0',
+        explanation: `Khởi tạo mảng tĩnh prefixSum[105] với toàn bộ phần tử bằng 0, đặt giá trị cơ sở prefixSum[0] = 0.`
       });
 
       for (let i = 0; i < n; i++) {
-        const prevP = P[i];
-        P[i + 1] = prevP + arr[i];
+        const prevP = prefixSum[i];
+        prefixSum[i + 1] = prevP + arr[i];
         steps.push({
-          phase: 'Xây dựng P[]',
+          phase: 'Xây dựng prefixSum[]',
           line: 9,
           arr: [...arr],
-          auxName: 'Mảng P[]',
-          aux: [...P],
+          auxName: 'prefixSum[]',
+          aux: [...prefixSum],
           activeArrIdx: i,
           activeAuxIdx: i + 1,
           prevAuxIdx: i,
-          vars: { i, 'arr[i]': arr[i], 'P[i]': prevP, 'P[i+1]': P[i + 1] },
-          equation: `P[${i + 1}] = P[${i}] + arr[${i}] = ${prevP} + ${arr[i]} = ${P[i + 1]}`,
-          explanation: `Tại chỉ số i = ${i}: Cộng P[${i}] (${prevP}) với arr[${i}] (${arr[i]}) để được P[${i + 1}] = ${P[i + 1]}.`
+          vars: { i, 'arr[i]': arr[i], 'prefixSum[i]': prevP, 'prefixSum[i+1]': prefixSum[i + 1] },
+          equation: `prefixSum[${i + 1}] = prefixSum[${i}] + arr[${i}] = ${prevP} + ${arr[i]} = ${prefixSum[i + 1]}`,
+          explanation: `Tại chỉ số i = ${i}: Cộng prefixSum[${i}] (${prevP}) với arr[${i}] (${arr[i]}) để được prefixSum[${i + 1}] = ${prefixSum[i + 1]}.`
         });
       }
 
-      const ans = P[R + 1] - P[L];
+      const rangeSum = prefixSum[rightBound + 1] - prefixSum[leftBound];
       steps.push({
         phase: 'Truy vấn O(1)',
         line: 12,
         arr: [...arr],
-        auxName: 'Mảng P[]',
-        aux: [...P],
-        rangeHighlight: [L, R],
-        queryAuxPlus: R + 1,
-        queryAuxMinus: L,
+        auxName: 'prefixSum[]',
+        aux: [...prefixSum],
+        rangeHighlight: [leftBound, rightBound],
+        queryAuxPlus: rightBound + 1,
+        queryAuxMinus: leftBound,
         isDone: true,
-        vars: { L, R, 'P[R+1]': P[R + 1], 'P[L]': P[L], ans },
-        equation: `ans = P[${R + 1}] - P[${L}] = ${P[R + 1]} - ${P[L]} = ${ans}`,
-        explanation: `Hoàn tất! Tổng các phần tử đoạn [${L}, ${R}] được tính tức thì trong O(1): P[${R + 1}] - P[${L}] = ${P[R + 1]} - ${P[L]} = ${ans}.`
+        vars: {
+          leftBound,
+          rightBound,
+          [`prefixSum[${rightBound + 1}]`]: prefixSum[rightBound + 1],
+          [`prefixSum[${leftBound}]`]: prefixSum[leftBound],
+          rangeSum
+        },
+        equation: `rangeSum = prefixSum[${rightBound + 1}] - prefixSum[${leftBound}] = ${prefixSum[rightBound + 1]} - ${prefixSum[leftBound]} = ${rangeSum}`,
+        explanation: `Hoàn tất! Tổng các phần tử đoạn [${leftBound}, ${rightBound}] được tính tức thì trong O(1): prefixSum[${rightBound + 1}] - prefixSum[${leftBound}] = ${rangeSum}.`
       });
 
       return steps;
@@ -624,78 +635,78 @@
     function generateTwoPointerSteps(rawArr, params) {
       const arr = [...rawArr].sort((a, b) => a - b);
       const n = arr.length;
-      const target = params.target;
-      let left = 0;
-      let right = n - 1;
+      const targetSum = params.targetSum;
+      let leftIdx = 0;
+      let rightIdx = n - 1;
 
       const steps = [];
       steps.push({
         phase: 'Khởi tạo',
         line: 8,
         arr: [...arr],
-        left,
-        right,
-        vars: { n, target, left, right, 'arr[left]': arr[left], 'arr[right]': arr[right] },
-        equation: `Mảng arr[] đã sắp xếp tăng dần | Mục tiêu target = ${target}`,
-        explanation: `Đặt hai con trỏ ở hai đầu mảng arr[]: left = 0 (giá trị ${arr[left]}) và right = ${right} (giá trị ${arr[right]}).`
+        leftIdx,
+        rightIdx,
+        vars: { n, targetSum, leftIdx, rightIdx, 'arr[leftIdx]': arr[leftIdx], 'arr[rightIdx]': arr[rightIdx] },
+        equation: `Mảng arr[] đã sắp xếp tăng dần | targetSum = ${targetSum}`,
+        explanation: `Đặt hai con trỏ ở hai đầu mảng arr[]: leftIdx = 0 (giá trị ${arr[leftIdx]}) và rightIdx = ${rightIdx} (giá trị ${arr[rightIdx]}).`
       });
 
       let found = false;
-      while (left < right) {
-        const sum = arr[left] + arr[right];
+      while (leftIdx < rightIdx) {
+        const curSum = arr[leftIdx] + arr[rightIdx];
         steps.push({
           phase: 'Kiểm tra tổng',
           line: 10,
           arr: [...arr],
-          left,
-          right,
-          vars: { target, left, right, sum },
-          equation: `arr[${left}] + arr[${right}] = ${arr[left]} + ${arr[right]} = ${sum} (so với ${target})`,
-          explanation: `Tính tổng hai phần tử tại con trỏ: arr[${left}] + arr[${right}] = ${arr[left]} + ${arr[right]} = ${sum}.`
+          leftIdx,
+          rightIdx,
+          vars: { targetSum, leftIdx, rightIdx, curSum },
+          equation: `curSum = arr[${leftIdx}] + arr[${rightIdx}] = ${arr[leftIdx]} + ${arr[rightIdx]} = ${curSum}`,
+          explanation: `Tính tổng hai phần tử tại con trỏ: curSum = arr[${leftIdx}] + arr[${rightIdx}] = ${curSum} (so sánh với targetSum = ${targetSum}).`
         });
 
-        if (sum === target) {
+        if (curSum === targetSum) {
           found = true;
           steps.push({
             phase: 'Tìm thấy!',
             line: 12,
             arr: [...arr],
-            left,
-            right,
-            matchedPair: [left, right],
+            leftIdx,
+            rightIdx,
+            matchedPair: [leftIdx, rightIdx],
             isDone: true,
-            vars: { target, left, right, sum, 'Kết quả': `(${left}, ${right})` },
-            equation: `Tìm thấy cặp chỉ số (${left}, ${right}): ${arr[left]} + ${arr[right]} = ${target}`,
-            explanation: `Chính xác! Tổng bằng ${target}. Cặp phần tử cần tìm nằm tại vị trí left = ${left} và right = ${right}.`
+            vars: { targetSum, leftIdx, rightIdx, curSum },
+            equation: `Tìm thấy cặp (${leftIdx}, ${rightIdx}): ${arr[leftIdx]} + ${arr[rightIdx]} = ${targetSum}`,
+            explanation: `Chính xác! curSum == targetSum (${targetSum}). Cặp phần tử cần tìm nằm tại vị trí leftIdx = ${leftIdx} và rightIdx = ${rightIdx}.`
           });
           break;
-        } else if (sum < target) {
-          const oldLeft = left;
-          left++;
+        } else if (curSum < targetSum) {
+          const oldLeft = leftIdx;
+          leftIdx++;
           steps.push({
-            phase: 'Tăng left',
+            phase: 'Tăng leftIdx',
             line: 15,
             arr: [...arr],
-            left,
-            right,
+            leftIdx,
+            rightIdx,
             movedPointer: 'left',
-            vars: { target, left, right, sum },
-            equation: `${sum} < ${target}  ⇒  Tăng left từ ${oldLeft} lên ${left}`,
-            explanation: `Vì tổng ${sum} nhỏ hơn ${target}, ta cần giá trị lớn hơn nên dịch con trỏ left sang phải (left = ${left}).`
+            vars: { targetSum, leftIdx, rightIdx, curSum },
+            equation: `${curSum} < ${targetSum}  ⇒  leftIdx++ (từ ${oldLeft} lên ${leftIdx})`,
+            explanation: `Vì curSum (${curSum}) < targetSum (${targetSum}), ta cần giá trị lớn hơn nên tăng leftIdx sang phải (leftIdx = ${leftIdx}).`
           });
         } else {
-          const oldRight = right;
-          right--;
+          const oldRight = rightIdx;
+          rightIdx--;
           steps.push({
-            phase: 'Giảm right',
+            phase: 'Giảm rightIdx',
             line: 17,
             arr: [...arr],
-            left,
-            right,
+            leftIdx,
+            rightIdx,
             movedPointer: 'right',
-            vars: { target, left, right, sum },
-            equation: `${sum} > ${target}  ⇒  Giảm right từ ${oldRight} xuống ${right}`,
-            explanation: `Vì tổng ${sum} lớn hơn ${target}, ta cần giá trị nhỏ hơn nên dịch con trỏ right sang trái (right = ${right}).`
+            vars: { targetSum, leftIdx, rightIdx, curSum },
+            equation: `${curSum} > ${targetSum}  ⇒  rightIdx-- (từ ${oldRight} xuống ${rightIdx})`,
+            explanation: `Vì curSum (${curSum}) > targetSum (${targetSum}), ta cần giá trị nhỏ hơn nên giảm rightIdx sang trái (rightIdx = ${rightIdx}).`
           });
         }
       }
@@ -705,12 +716,12 @@
           phase: 'Kết thúc',
           line: 20,
           arr: [...arr],
-          left,
-          right,
+          leftIdx,
+          rightIdx,
           isDone: true,
-          vars: { target, left, right, 'Kết quả': 'Không tồn tại' },
-          equation: `left (${left}) >= right (${right}) ⇒ Không tìm thấy cặp có tổng ${target}`,
-          explanation: `Hai con trỏ đã gặp nhau (left = ${left}, right = ${right}) mà không tìm thấy cặp số nào có tổng bằng ${target}.`
+          vars: { targetSum, leftIdx, rightIdx },
+          equation: `leftIdx (${leftIdx}) >= rightIdx (${rightIdx}) ⇒ Không tìm thấy cặp có tổng ${targetSum}`,
+          explanation: `Hai con trỏ đã gặp nhau (leftIdx = ${leftIdx}, rightIdx = ${rightIdx}) mà không tìm thấy cặp số nào có tổng bằng ${targetSum}.`
         });
       }
 
@@ -720,55 +731,55 @@
     // 4.3 SLIDING WINDOW
     function generateSlidingSteps(arr, params) {
       const n = arr.length;
-      const k = Math.max(1, Math.min(n, params.k));
+      const winSize = Math.max(1, Math.min(n, params.winSize));
       const steps = [];
 
-      let windowSum = 0;
-      for (let i = 0; i < k; i++) {
-        windowSum += arr[i];
+      let winSum = 0;
+      for (let i = 0; i < winSize; i++) {
+        winSum += arr[i];
       }
-      let maxSum = windowSum;
-      let bestRange = [0, k - 1];
+      let maxSum = winSum;
+      let bestRange = [0, winSize - 1];
 
       steps.push({
         phase: 'Cửa sổ đầu tiên',
         line: 9,
         arr: [...arr],
-        windowRange: [0, k - 1],
+        windowRange: [0, winSize - 1],
         bestRange: [...bestRange],
-        vars: { n, k, win_sum: windowSum, max_sum: maxSum, 'Khung tốt nhất': `[0..${k - 1}]` },
-        equation: `Tổng cửa sổ đầu [0..${k - 1}] = ${windowSum} | max_sum = ${maxSum}`,
-        explanation: `Tính tổng của ${k} phần tử đầu tiên từ chỉ số 0 đến ${k - 1}, thu được win_sum = ${windowSum} và gán max_sum = ${maxSum}.`
+        vars: { n, winSize, winSum, maxSum },
+        equation: `winSum [0..${winSize - 1}] = ${winSum} | maxSum = ${maxSum}`,
+        explanation: `Tính tổng của ${winSize} phần tử đầu tiên từ chỉ số 0 đến ${winSize - 1}, thu được winSum = ${winSum} và gán maxSum = ${maxSum}.`
       });
 
-      for (let i = k; i < n; i++) {
+      for (let i = winSize; i < n; i++) {
         const addVal = arr[i];
-        const remVal = arr[i - k];
-        const prevSum = windowSum;
-        windowSum = windowSum + addVal - remVal;
-        const isNewMax = windowSum > maxSum;
+        const remVal = arr[i - winSize];
+        const prevSum = winSum;
+        winSum = winSum + addVal - remVal;
+        const isNewMax = winSum > maxSum;
         if (isNewMax) {
-          maxSum = windowSum;
-          bestRange = [i - k + 1, i];
+          maxSum = winSum;
+          bestRange = [i - winSize + 1, i];
         }
 
         steps.push({
           phase: 'Trượt cửa sổ',
           line: isNewMax ? 12 : 11,
           arr: [...arr],
-          windowRange: [i - k + 1, i],
+          windowRange: [i - winSize + 1, i],
           bestRange: [...bestRange],
           addIdx: i,
-          remIdx: i - k,
+          remIdx: i - winSize,
           vars: {
             i,
-            'Thêm arr[i]': `+${addVal}`,
-            'Bỏ arr[i-k]': `-${remVal}`,
-            win_sum: windowSum,
-            max_sum: maxSum
+            'arr[i]': `+${addVal}`,
+            'arr[i-winSize]': `-${remVal}`,
+            winSum,
+            maxSum
           },
-          equation: `win_sum = ${prevSum} + arr[${i}](${addVal}) - arr[${i - k}](${remVal}) = ${windowSum}`,
-          explanation: `Trượt cửa sổ sang [${i - k + 1}..${i}]: Cộng phần tử mới arr[${i}] = ${addVal}, trừ phần tử rời khỏi khung arr[${i - k}] = ${remVal}. Tổng mới là ${windowSum}${isNewMax ? ` > max_sum cũ, cập nhật max_sum = ${maxSum}!` : '.'}`
+          equation: `winSum = ${prevSum} + arr[${i}](${addVal}) - arr[${i - winSize}](${remVal}) = ${winSum}`,
+          explanation: `Trượt cửa sổ sang [${i - winSize + 1}..${i}]: Cộng arr[${i}] = ${addVal}, trừ arr[${i - winSize}] = ${remVal}. winSum = ${winSum}${isNewMax ? ` > maxSum cũ, cập nhật maxSum = ${maxSum}!` : '.'}`
         });
       }
 
@@ -779,9 +790,9 @@
         windowRange: [...bestRange],
         bestRange: [...bestRange],
         isDone: true,
-        vars: { k, max_sum: maxSum, 'Đoạn tối ưu': `[${bestRange[0]}..${bestRange[1]}]` },
-        equation: `Kết quả: Đoạn [${bestRange[0]}..${bestRange[1]}] có tổng lớn nhất = ${maxSum}`,
-        explanation: `Đã duyệt hết mảng arr[]! Cửa sổ kích thước k = ${k} có tổng lớn nhất là ${maxSum} tại đoạn [${bestRange[0]}..${bestRange[1]}].`
+        vars: { winSize, maxSum, bestRange: `[${bestRange[0]}..${bestRange[1]}]` },
+        equation: `Kết quả: Đoạn [${bestRange[0]}..${bestRange[1]}] có maxSum = ${maxSum}`,
+        explanation: `Đã duyệt hết mảng arr[]! Cửa sổ kích thước winSize = ${winSize} có tổng lớn nhất là maxSum = ${maxSum} tại đoạn [${bestRange[0]}..${bestRange[1]}].`
       });
 
       return steps;
@@ -792,7 +803,7 @@
       const n = arr.length;
       const steps = [];
 
-      let currentSum = arr[0];
+      let curSum = arr[0];
       let maxSum = arr[0];
       let curStart = 0;
       let bestRange = [0, 0];
@@ -804,24 +815,24 @@
         activeIdx: 0,
         curRange: [0, 0],
         bestRange: [0, 0],
-        vars: { i: 0, cur_sum: currentSum, max_sum: maxSum, 'Đoạn tốt nhất': '[0..0]' },
-        equation: `cur_sum = arr[0] = ${arr[0]} | max_sum = ${arr[0]}`,
-        explanation: `Khởi tạo tại phần tử đầu tiên i = 0: cur_sum = arr[0] = ${arr[0]} và max_sum = ${arr[0]}.`
+        vars: { i: 0, curSum, maxSum, bestRange: '[0..0]' },
+        equation: `curSum = arr[0] = ${arr[0]} | maxSum = ${arr[0]}`,
+        explanation: `Khởi tạo tại phần tử đầu tiên i = 0: curSum = arr[0] = ${arr[0]} và maxSum = ${arr[0]}.`
       });
 
       for (let i = 1; i < n; i++) {
-        const extendSum = currentSum + arr[i];
+        const extendSum = curSum + arr[i];
         const restart = arr[i] > extendSum;
         if (restart) {
-          currentSum = arr[i];
+          curSum = arr[i];
           curStart = i;
         } else {
-          currentSum = extendSum;
+          curSum = extendSum;
         }
 
-        const isNewBest = currentSum > maxSum;
+        const isNewBest = curSum > maxSum;
         if (isNewBest) {
-          maxSum = currentSum;
+          maxSum = curSum;
           bestRange = [curStart, i];
         }
 
@@ -836,14 +847,14 @@
           vars: {
             i,
             'arr[i]': arr[i],
-            cur_sum: currentSum,
-            max_sum: maxSum,
-            'Đoạn tốt nhất': `[${bestRange[0]}..${bestRange[1]}]`
+            curSum,
+            maxSum,
+            bestRange: `[${bestRange[0]}..${bestRange[1]}]`
           },
-          equation: `max(arr[${i}]=${arr[i]}, ${extendSum}) = ${currentSum} | max_sum = ${maxSum}`,
+          equation: `curSum = max(arr[${i}]=${arr[i]}, ${extendSum}) = ${curSum} | maxSum = ${maxSum}`,
           explanation: restart
-            ? `Tại i = ${i} (arr[${i}] = ${arr[i]}): Nếu nối tiếp sẽ được ${extendSum} < ${arr[i]}, nên ta bỏ đoạn cũ và bắt đầu mảng con mới từ chỉ số ${i} (cur_sum = ${currentSum}).${isNewBest ? ` Kỷ lục mới: max_sum = ${maxSum}!` : ''}`
-            : `Tại i = ${i} (arr[${i}] = ${arr[i]}): Nối tiếp vào đoạn hiện tại cho tổng ${extendSum} >= ${arr[i]}, cập nhật cur_sum = ${currentSum}.${isNewBest ? ` Kỷ lục mới: max_sum = ${maxSum}!` : ''}`
+            ? `Tại i = ${i} (arr[${i}] = ${arr[i]}): Nối tiếp sẽ được ${extendSum} < ${arr[i]}, nên bắt đầu mảng con mới từ chỉ số ${i} (curSum = ${curSum}).${isNewBest ? ` Kỷ lục mới: maxSum = ${maxSum}!` : ''}`
+            : `Tại i = ${i} (arr[${i}] = ${arr[i]}): Nối tiếp vào đoạn hiện tại cho tổng ${extendSum} >= ${arr[i]}, cập nhật curSum = ${curSum}.${isNewBest ? ` Kỷ lục mới: maxSum = ${maxSum}!` : ''}`
         });
       }
 
@@ -854,9 +865,9 @@
         curRange: [...bestRange],
         bestRange: [...bestRange],
         isDone: true,
-        vars: { max_sum: maxSum, 'Đoạn tối ưu': `[${bestRange[0]}..${bestRange[1]}]` },
-        equation: `Tổng mảng con liên tiếp lớn nhất = ${maxSum} tại [${bestRange[0]}..${bestRange[1]}]`,
-        explanation: `Thuật toán Kadane hoàn tất! Mảng con liên tiếp có tổng lớn nhất là ${maxSum} (từ chỉ số ${bestRange[0]} đến ${bestRange[1]}).`
+        vars: { maxSum, bestRange: `[${bestRange[0]}..${bestRange[1]}]` },
+        equation: `maxSum = ${maxSum} tại đoạn [${bestRange[0]}..${bestRange[1]}]`,
+        explanation: `Thuật toán Kadane hoàn tất! Mảng con liên tiếp có tổng lớn nhất là maxSum = ${maxSum} (từ chỉ số ${bestRange[0]} đến ${bestRange[1]}).`
       });
 
       return steps;
@@ -866,83 +877,85 @@
     function generateDiffSteps(arr, params) {
       const n = arr.length;
       const steps = [];
-      const D = new Array(n + 1).fill(0);
+      const diffArr = new Array(n + 1).fill(0);
 
-      // Build initial D
-      D[0] = arr[0];
+      // Build initial diffArr
+      diffArr[0] = arr[0];
       for (let i = 1; i < n; i++) {
-        D[i] = arr[i] - arr[i - 1];
+        diffArr[i] = arr[i] - arr[i - 1];
       }
 
       steps.push({
-        phase: 'Xây dựng mảng hiệu D[]',
+        phase: 'Xây dựng diffArr[]',
         line: 9,
         arr: [...arr],
-        auxName: 'Mảng hiệu D[]',
-        aux: [...D],
-        vars: { n, 'D[0]': D[0], 'Số truy vấn': params.queries.length },
-        equation: `D[0] = arr[0] = ${D[0]}, D[i] = arr[i] - arr[i-1]`,
-        explanation: `Khởi tạo mảng tĩnh D[105] từ mảng gốc arr[] sao cho tổng tiền tố của D[] chính là arr[].`
+        auxName: 'diffArr[]',
+        aux: [...diffArr],
+        vars: { n, 'diffArr[0]': diffArr[0], queryCount: params.queries.length },
+        equation: `diffArr[0] = arr[0] = ${diffArr[0]}, diffArr[i] = arr[i] - arr[i-1]`,
+        explanation: `Khởi tạo mảng hiệu tĩnh diffArr[105] từ mảng gốc arr[] sao cho tổng tiền tố của diffArr[] chính là arr[].`
       });
 
       // Apply range queries
       params.queries.forEach((q, qIdx) => {
-        const L = Math.max(0, Math.min(n - 1, q.L));
-        const R = Math.max(L, Math.min(n - 1, q.R));
-        const val = q.val;
+        const leftBound = Math.max(0, Math.min(n - 1, q.leftBound));
+        const rightBound = Math.max(leftBound, Math.min(n - 1, q.rightBound));
+        const deltaVal = q.deltaVal;
 
-        D[L] += val;
-        D[R + 1] -= val;
+        diffArr[leftBound] += deltaVal;
+        diffArr[rightBound + 1] -= deltaVal;
 
         steps.push({
           phase: `Cập nhật truy vấn #${qIdx + 1}`,
           line: 11,
           arr: [...arr],
-          auxName: 'Mảng hiệu D[]',
-          aux: [...D],
-          rangeHighlight: [L, R],
-          diffPlusIdx: L,
-          diffMinusIdx: R + 1,
+          auxName: 'diffArr[]',
+          aux: [...diffArr],
+          rangeHighlight: [leftBound, rightBound],
+          diffPlusIdx: leftBound,
+          diffMinusIdx: rightBound + 1,
           vars: {
-            'Truy vấn': `[${L}, ${R}] +(${val})`,
-            [`D[${L}]`]: D[L],
-            [`D[${R + 1}]`]: D[R + 1]
+            leftBound,
+            rightBound,
+            deltaVal,
+            [`diffArr[${leftBound}]`]: diffArr[leftBound],
+            [`diffArr[${rightBound + 1}]`]: diffArr[rightBound + 1]
           },
-          equation: `Tăng [${L}..${R}] thêm ${val}  ⇒  D[${L}] += ${val}, D[${R + 1}] -= ${val}`,
-          explanation: `Cập nhật đoạn [${L}, ${R}] thêm ${val} chỉ trong O(1): Cộng ${val} vào D[${L}] (thành ${D[L]}) và trừ ${val} tại D[${R + 1}] (thành ${D[R + 1]}).`
+          equation: `diffArr[${leftBound}] += ${deltaVal}, diffArr[${rightBound + 1}] -= ${deltaVal}`,
+          explanation: `Cập nhật đoạn [${leftBound}, ${rightBound}] thêm deltaVal = ${deltaVal} trong O(1): Cộng ${deltaVal} vào diffArr[${leftBound}] (${diffArr[leftBound]}) và trừ ${deltaVal} tại diffArr[${rightBound + 1}] (${diffArr[rightBound + 1]}).`
         });
       });
 
       // Reconstruct arr via prefix sum
       const resA = [...arr];
-      resA[0] = D[0];
+      resA[0] = diffArr[0];
       steps.push({
         phase: 'Khôi phục mảng arr[]',
         line: 13,
         arr: [...resA],
-        auxName: 'Mảng hiệu D[]',
-        aux: [...D],
+        auxName: 'diffArr[]',
+        aux: [...diffArr],
         activeArrIdx: 0,
         activeAuxIdx: 0,
         vars: { i: 0, 'arr[0]': resA[0] },
-        equation: `arr[0] = D[0] = ${resA[0]}`,
-        explanation: `Bắt đầu khôi phục mảng kết quả arr[] bằng tổng cộng dồn trên mảng hiệu D[]: arr[0] = D[0] = ${resA[0]}.`
+        equation: `arr[0] = diffArr[0] = ${resA[0]}`,
+        explanation: `Bắt đầu khôi phục mảng kết quả arr[] bằng tổng cộng dồn trên diffArr[]: arr[0] = diffArr[0] = ${resA[0]}.`
       });
 
       for (let i = 1; i < n; i++) {
         const prevA = resA[i - 1];
-        resA[i] = prevA + D[i];
+        resA[i] = prevA + diffArr[i];
         steps.push({
           phase: 'Khôi phục mảng arr[]',
           line: 14,
           arr: [...resA],
-          auxName: 'Mảng hiệu D[]',
-          aux: [...D],
+          auxName: 'diffArr[]',
+          aux: [...diffArr],
           activeArrIdx: i,
           activeAuxIdx: i,
-          vars: { i, 'arr[i-1]': prevA, 'D[i]': D[i], 'arr[i]': resA[i] },
-          equation: `arr[${i}] = arr[${i - 1}] + D[${i}] = ${prevA} + (${D[i]}) = ${resA[i]}`,
-          explanation: `Khôi phục tại i = ${i}: arr[${i}] = arr[${i - 1}] + D[${i}] = ${prevA} + (${D[i]}) = ${resA[i]}.`
+          vars: { i, 'arr[i-1]': prevA, 'diffArr[i]': diffArr[i], 'arr[i]': resA[i] },
+          equation: `arr[${i}] = arr[${i - 1}] + diffArr[${i}] = ${prevA} + (${diffArr[i]}) = ${resA[i]}`,
+          explanation: `Khôi phục tại i = ${i}: arr[${i}] = arr[${i - 1}] + diffArr[${i}] = ${prevA} + (${diffArr[i]}) = ${resA[i]}.`
         });
       }
 
@@ -950,10 +963,10 @@
         phase: 'Hoàn tất',
         line: 15,
         arr: [...resA],
-        auxName: 'Mảng hiệu D[]',
-        aux: [...D],
+        auxName: 'diffArr[]',
+        aux: [...diffArr],
         isDone: true,
-        vars: { 'Mảng mới': `{${resA.join(', ')}}` },
+        vars: { arr: `{${resA.join(', ')}}` },
         equation: `Mảng arr[] sau cập nhật: {${resA.join(', ')}}`,
         explanation: `Hoàn tất! Mảng tĩnh arr[] đã được cập nhật tất cả các đoạn trong tổng thời gian O(N + Q).`
       });
@@ -970,14 +983,14 @@
       algo: 'prefix',
       array: [3, 1, 4, 2, 5, 2, 6],
       params: {
-        prefix: { L: 1, R: 4 },
-        twopointer: { target: 11 },
-        sliding: { k: 3 },
+        prefix: { leftBound: 1, rightBound: 4 },
+        twopointer: { targetSum: 11 },
+        sliding: { winSize: 3 },
         kadane: {},
         diff: {
           queries: [
-            { L: 1, R: 3, val: 5 },
-            { L: 2, R: 5, val: -2 }
+            { leftBound: 1, rightBound: 3, deltaVal: 5 },
+            { leftBound: 2, rightBound: 5, deltaVal: -2 }
           ]
         }
       },
@@ -986,22 +999,21 @@
       isPlaying: false,
       speed: 1.0,
       playTimer: null,
-      // Smooth visual interpolation state
       animProgress: 1
     };
 
     const DEFAULT_DATASETS = {
       prefix: {
         array: [3, 1, 4, 2, 5, 2, 6],
-        params: { L: 1, R: 4 }
+        params: { leftBound: 1, rightBound: 4 }
       },
       twopointer: {
         array: [1, 2, 4, 5, 7, 9, 11],
-        params: { target: 11 }
+        params: { targetSum: 11 }
       },
       sliding: {
         array: [2, 5, 1, 8, 2, 9, 1],
-        params: { k: 3 }
+        params: { winSize: 3 }
       },
       kadane: {
         array: [-2, 1, -3, 4, -1, 2, 1, -5, 4],
@@ -1011,8 +1023,8 @@
         array: [10, 10, 10, 10, 10, 10],
         params: {
           queries: [
-            { L: 1, R: 3, val: 5 },
-            { L: 2, R: 5, val: -2 }
+            { leftBound: 1, rightBound: 3, deltaVal: 5 },
+            { leftBound: 2, rightBound: 5, deltaVal: -2 }
           ]
         }
       }
@@ -1028,41 +1040,41 @@
       container.innerHTML = '';
 
       if (state.algo === 'prefix') {
-        const { L, R } = state.params.prefix;
+        const { leftBound, rightBound } = state.params.prefix;
         container.innerHTML = `
-          <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 shadow-sm">
-            <label class="text-xs font-mono font-semibold text-slate-500">L:</label>
-            <input id="param-L" type="number" value="${L}" min="0" max="${state.array.length - 1}" class="bg-transparent text-xs sm:text-sm font-mono font-semibold text-blue-600 w-10 focus:outline-none" />
+          <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-xl px-2.5 py-1 shadow-2xs">
+            <label class="text-xs sm:text-sm font-code font-bold text-slate-600">leftBound:</label>
+            <input id="param-L" type="number" value="${leftBound}" min="0" max="${state.array.length - 1}" class="bg-transparent text-xs sm:text-sm font-code font-bold text-blue-600 w-10 focus:outline-none" />
           </div>
-          <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 shadow-sm">
-            <label class="text-xs font-mono font-semibold text-slate-500">R:</label>
-            <input id="param-R" type="number" value="${R}" min="0" max="${state.array.length - 1}" class="bg-transparent text-xs sm:text-sm font-mono font-semibold text-blue-600 w-10 focus:outline-none" />
+          <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-xl px-2.5 py-1 shadow-2xs">
+            <label class="text-xs sm:text-sm font-code font-bold text-slate-600">rightBound:</label>
+            <input id="param-R" type="number" value="${rightBound}" min="0" max="${state.array.length - 1}" class="bg-transparent text-xs sm:text-sm font-code font-bold text-blue-600 w-10 focus:outline-none" />
           </div>
         `;
       } else if (state.algo === 'twopointer') {
-        const { target } = state.params.twopointer;
+        const { targetSum } = state.params.twopointer;
         container.innerHTML = `
-          <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 shadow-sm">
-            <label class="text-xs font-mono font-semibold text-slate-500">Target:</label>
-            <input id="param-target" type="number" value="${target}" class="bg-transparent text-xs sm:text-sm font-mono font-semibold text-emerald-700 w-14 focus:outline-none" />
+          <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-xl px-2.5 py-1 shadow-2xs">
+            <label class="text-xs sm:text-sm font-code font-bold text-slate-600">targetSum:</label>
+            <input id="param-target" type="number" value="${targetSum}" class="bg-transparent text-xs sm:text-sm font-code font-bold text-emerald-700 w-14 focus:outline-none" />
           </div>
         `;
       } else if (state.algo === 'sliding') {
-        const { k } = state.params.sliding;
+        const { winSize } = state.params.sliding;
         container.innerHTML = `
-          <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 shadow-sm">
-            <label class="text-xs font-mono font-semibold text-slate-500">Khung k:</label>
-            <input id="param-k" type="number" value="${k}" min="1" max="${state.array.length}" class="bg-transparent text-xs sm:text-sm font-mono font-semibold text-amber-700 w-12 focus:outline-none" />
+          <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-xl px-2.5 py-1 shadow-2xs">
+            <label class="text-xs sm:text-sm font-code font-bold text-slate-600">winSize:</label>
+            <input id="param-k" type="number" value="${winSize}" min="1" max="${state.array.length}" class="bg-transparent text-xs sm:text-sm font-code font-bold text-amber-700 w-12 focus:outline-none" />
           </div>
         `;
       } else if (state.algo === 'diff') {
         const qStr = state.params.diff.queries
-          .map(q => `${q.L}:${q.R}:${q.val >= 0 ? '+' + q.val : q.val}`)
+          .map(q => `${q.leftBound}:${q.rightBound}:${q.deltaVal >= 0 ? '+' + q.deltaVal : q.deltaVal}`)
           .join(', ');
         container.innerHTML = `
-          <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 shadow-sm" title="Định dạng L:R:val, cách nhau dấu phẩy">
-            <label class="text-xs font-mono font-semibold text-slate-500">Truy vấn:</label>
-            <input id="param-queries" type="text" value="${qStr}" class="bg-transparent text-xs sm:text-sm font-mono font-semibold text-amber-700 w-36 sm:w-44 focus:outline-none" placeholder="1:3:+5, 2:5:-2" />
+          <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-xl px-2.5 py-1 shadow-2xs" title="Định dạng leftBound:rightBound:deltaVal">
+            <label class="text-xs sm:text-sm font-code font-bold text-slate-600">queries:</label>
+            <input id="param-queries" type="text" value="${qStr}" class="bg-transparent text-xs sm:text-sm font-code font-bold text-amber-700 w-36 sm:w-44 focus:outline-none" placeholder="1:3:+5, 2:5:-2" />
           </div>
         `;
       }
@@ -1080,9 +1092,9 @@
         .map((line, idx) => {
           const lineNum = idx + 1;
           return `
-            <div id="code-line-${lineNum}" class="code-line px-3 py-0.5 flex items-start gap-3 border-l-[3px] border-transparent">
+            <div id="code-line-${lineNum}" class="code-line px-3 py-0.5 flex items-start gap-3 border-l-[4px] border-transparent">
               <span class="text-slate-400 select-none w-5 text-right shrink-0">${lineNum}</span>
-              <pre class="whitespace-pre font-mono text-slate-800 overflow-x-visible">${highlightCppLine(line) || ' '}</pre>
+              <pre class="whitespace-pre font-code text-slate-900 overflow-x-visible">${highlightCppLine(line) || ' '}</pre>
             </div>
           `;
         })
@@ -1112,9 +1124,9 @@
       const watchContainer = document.getElementById('variable-watch');
       watchContainer.innerHTML = Object.entries(step.vars || {})
         .map(([k, v]) => `
-          <div class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 font-mono text-xs flex items-center gap-1.5">
-            <span class="text-slate-500">${k}:</span>
-            <span class="text-blue-700 font-semibold">${v}</span>
+          <div class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 font-code text-xs sm:text-sm flex items-center gap-1.5">
+            <span class="text-slate-600 font-medium">${k}:</span>
+            <span class="text-blue-700 font-bold">${v}</span>
           </div>
         `)
         .join('');
@@ -1189,7 +1201,7 @@
       ctx.save();
       ctx.fillStyle = color;
       ctx.strokeStyle = color;
-      ctx.font = '600 12px "JetBrains Mono", monospace';
+      ctx.font = '700 13px "Courier New", Courier, monospace';
       ctx.textAlign = 'center';
 
       if (!pointUp) {
@@ -1265,17 +1277,17 @@
       const horizontalPadding = Math.max(24, width * 0.06);
       const availW = width - horizontalPadding * 2;
       const gap = Math.max(6, Math.min(12, availW / (maxCols * 7)));
-      const cellW = Math.max(34, Math.min(68, (availW - gap * (maxCols - 1)) / maxCols));
-      const cellH = Math.max(40, Math.min(58, cellW * 0.88));
+      const cellW = Math.max(36, Math.min(72, (availW - gap * (maxCols - 1)) / maxCols));
+      const cellH = Math.max(42, Math.min(62, cellW * 0.88));
 
       // Top Equation Banner inside Canvas
       if (step.equation) {
-        const bannerW = Math.min(width - 32, 680);
+        const bannerW = Math.min(width - 28, 720);
         const bannerX = (width - bannerW) / 2;
-        const bannerY = 18;
+        const bannerY = 14;
         drawRoundRect(bannerX, bannerY, bannerW, 38, 10, '#ffffff', '#bfdbfe', 1.5);
         ctx.fillStyle = '#1e40af';
-        ctx.font = `600 ${width < 520 ? 11 : 13}px "JetBrains Mono", monospace`;
+        ctx.font = `700 ${width < 540 ? 12 : 14}px "Courier New", Courier, monospace`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(step.equation, width / 2, bannerY + 19);
@@ -1284,7 +1296,7 @@
       // Compute primary array position
       const totalArrW = n * cellW + (n - 1) * gap;
       const startX = (width - totalArrW) / 2;
-      const primaryY = hasAux ? height * 0.33 : height * 0.45;
+      const primaryY = hasAux ? height * 0.34 : height * 0.46;
 
       // Draw Highlight Bracket for Window / Subarray Range
       const bracketRange = step.windowRange || step.curRange || step.rangeHighlight;
@@ -1315,16 +1327,16 @@
         ctx.stroke();
 
         ctx.fillStyle = '#047857';
-        ctx.font = '600 11px "JetBrains Mono", monospace';
+        ctx.font = '700 12px "Courier New", Courier, monospace';
         ctx.textAlign = 'center';
-        ctx.fillText(`Tốt nhất [${bl}..${br}]`, bx + bw / 2, lineY + 14);
+        ctx.fillText(`bestRange [${bl}..${br}]`, bx + bw / 2, lineY + 15);
       }
 
       // Label for Array arr[]
-      ctx.fillStyle = '#475569';
-      ctx.font = '600 12px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#334155';
+      ctx.font = '700 13px "Courier New", Courier, monospace';
       ctx.textAlign = 'left';
-      ctx.fillText('Mảng arr[]:', startX, primaryY - 34);
+      ctx.fillText('arr[]:', startX, primaryY - 34);
 
       // Draw Array arr[] Cells
       for (let i = 0; i < n; i++) {
@@ -1360,7 +1372,7 @@
           bg = '#dbeafe';
           border = '#2563eb';
           textCol = '#1e3a8a';
-        } else if (state.algo === 'twopointer' && (i === step.left || i === step.right)) {
+        } else if (state.algo === 'twopointer' && (i === step.leftIdx || i === step.rightIdx)) {
           bg = '#fef3c7';
           border = '#d97706';
           textCol = '#92400e';
@@ -1370,27 +1382,27 @@
 
         // Cell value
         ctx.fillStyle = textCol;
-        ctx.font = `700 ${cellW < 42 ? 13 : 16}px "JetBrains Mono", monospace`;
+        ctx.font = `700 ${cellW < 42 ? 15 : 18}px "Courier New", Courier, monospace`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(String(arr[i]), cx + cellW / 2, cy + cellH / 2);
 
         // Index label below cell
         ctx.fillStyle = '#64748b';
-        ctx.font = '500 11px "JetBrains Mono", monospace';
-        ctx.fillText(String(i), cx + cellW / 2, cy + cellH + 13);
+        ctx.font = '700 12px "Courier New", Courier, monospace';
+        ctx.fillText(String(i), cx + cellW / 2, cy + cellH + 14);
       }
 
       // Pointers for Two Pointers
       if (state.algo === 'twopointer') {
-        if (step.left === step.right) {
-          const px = startX + step.left * (cellW + gap) + cellW / 2;
-          drawPointerArrow(px, primaryY, 'L=R', '#d97706', false);
+        if (step.leftIdx === step.rightIdx) {
+          const px = startX + step.leftIdx * (cellW + gap) + cellW / 2;
+          drawPointerArrow(px, primaryY, 'leftIdx=rightIdx', '#d97706', false);
         } else {
-          const lx = startX + step.left * (cellW + gap) + cellW / 2;
-          const rx = startX + step.right * (cellW + gap) + cellW / 2;
-          drawPointerArrow(lx, primaryY, 'left', '#2563eb', false);
-          drawPointerArrow(rx, primaryY, 'right', '#d97706', false);
+          const lx = startX + step.leftIdx * (cellW + gap) + cellW / 2;
+          const rx = startX + step.rightIdx * (cellW + gap) + cellW / 2;
+          drawPointerArrow(lx, primaryY, 'leftIdx', '#2563eb', false);
+          drawPointerArrow(rx, primaryY, 'rightIdx', '#d97706', false);
         }
       }
 
@@ -1404,18 +1416,18 @@
         drawPointerArrow(ax, primaryY, `i=${step.activeArrIdx}`, '#2563eb', false);
       }
 
-      // Draw Secondary Array (Prefix Sum P or Difference Array D)
+      // Draw Secondary Array (prefixSum[] or diffArr[])
       if (hasAux) {
         const aux = step.aux;
         const m = aux.length;
         const totalAuxW = m * cellW + (m - 1) * gap;
         const auxStartX = (width - totalAuxW) / 2;
-        const auxY = height * 0.67;
+        const auxY = height * 0.68;
 
-        ctx.fillStyle = '#475569';
-        ctx.font = '600 12px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#334155';
+        ctx.font = '700 13px "Courier New", Courier, monospace';
         ctx.textAlign = 'left';
-        ctx.fillText(`${step.auxName}:`, auxStartX, auxY - 14);
+        ctx.fillText(`${step.auxName}:`, auxStartX, auxY - 12);
 
         for (let j = 0; j < m; j++) {
           const cx = auxStartX + j * (cellW + gap);
@@ -1443,14 +1455,14 @@
           drawRoundRect(cx, cy, cellW, cellH, 10, bg, border, 2);
 
           ctx.fillStyle = textCol;
-          ctx.font = `700 ${cellW < 42 ? 13 : 16}px "JetBrains Mono", monospace`;
+          ctx.font = `700 ${cellW < 42 ? 15 : 18}px "Courier New", Courier, monospace`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(val === null ? '?' : String(val), cx + cellW / 2, cy + cellH / 2);
 
           ctx.fillStyle = '#64748b';
-          ctx.font = '500 11px "JetBrains Mono", monospace';
-          ctx.fillText(String(j), cx + cellW / 2, cy + cellH + 13);
+          ctx.font = '700 12px "Courier New", Courier, monospace';
+          ctx.fillText(String(j), cx + cellW / 2, cy + cellH + 14);
         }
 
         // Visual connecting line for Prefix Sum step
@@ -1565,42 +1577,42 @@
       state.array = parsed;
 
       if (state.algo === 'prefix') {
-        const L = parseInt(document.getElementById('param-L').value, 10) || 0;
-        const R = parseInt(document.getElementById('param-R').value, 10) || 0;
-        if (L < 0 || R >= parsed.length || L > R) {
-          showToast(`Chỉ số L, R phải thỏa mãn 0 <= L <= R <= ${parsed.length - 1}`, 'error');
+        const leftBound = parseInt(document.getElementById('param-L').value, 10) || 0;
+        const rightBound = parseInt(document.getElementById('param-R').value, 10) || 0;
+        if (leftBound < 0 || rightBound >= parsed.length || leftBound > rightBound) {
+          showToast(`Chỉ số leftBound, rightBound phải thỏa mãn 0 <= leftBound <= rightBound <= ${parsed.length - 1}`, 'error');
           return;
         }
-        state.params.prefix = { L, R };
+        state.params.prefix = { leftBound, rightBound };
       } else if (state.algo === 'twopointer') {
-        const target = parseInt(document.getElementById('param-target').value, 10);
-        if (isNaN(target)) {
-          showToast('Giá trị Target không hợp lệ!', 'error');
+        const targetSum = parseInt(document.getElementById('param-target').value, 10);
+        if (isNaN(targetSum)) {
+          showToast('Giá trị targetSum không hợp lệ!', 'error');
           return;
         }
-        state.params.twopointer = { target };
-        showToast('Mảng đã được tự động sắp xếp tăng dần cho Two Pointers.', 'info');
+        state.params.twopointer = { targetSum };
+        showToast('Mảng arr[] đã được tự động sắp xếp tăng dần cho Two Pointers.', 'info');
       } else if (state.algo === 'sliding') {
-        const k = parseInt(document.getElementById('param-k').value, 10);
-        if (isNaN(k) || k < 1 || k > parsed.length) {
-          showToast(`Kích thước khung k phải từ 1 đến ${parsed.length}`, 'error');
+        const winSize = parseInt(document.getElementById('param-k').value, 10);
+        if (isNaN(winSize) || winSize < 1 || winSize > parsed.length) {
+          showToast(`Kích thước khung winSize phải từ 1 đến ${parsed.length}`, 'error');
           return;
         }
-        state.params.sliding = { k };
+        state.params.sliding = { winSize };
       } else if (state.algo === 'diff') {
         const qRaw = document.getElementById('param-queries').value;
         const parts = qRaw.split(',').map(s => s.trim()).filter(Boolean);
         const queries = [];
         for (const p of parts) {
           const [lStr, rStr, vStr] = p.split(':');
-          const L = parseInt(lStr, 10);
-          const R = parseInt(rStr, 10);
-          const val = parseInt(vStr, 10);
-          if (isNaN(L) || isNaN(R) || isNaN(val) || L < 0 || R >= parsed.length || L > R) {
-            showToast(`Truy vấn "${p}" không hợp lệ! Định dạng: L:R:val (0 <= L <= R < ${parsed.length})`, 'error');
+          const leftBound = parseInt(lStr, 10);
+          const rightBound = parseInt(rStr, 10);
+          const deltaVal = parseInt(vStr, 10);
+          if (isNaN(leftBound) || isNaN(rightBound) || isNaN(deltaVal) || leftBound < 0 || rightBound >= parsed.length || leftBound > rightBound) {
+            showToast(`Truy vấn "${p}" không hợp lệ! Định dạng: leftBound:rightBound:deltaVal`, 'error');
             return;
           }
-          queries.push({ L, R, val });
+          queries.push({ leftBound, rightBound, deltaVal });
         }
         if (queries.length === 0) {
           showToast('Cần ít nhất 1 truy vấn cập nhật đoạn!', 'error');
@@ -1628,26 +1640,26 @@
         newArr.sort((a, b) => a - b);
         const idx1 = Math.floor(Math.random() * (len - 1));
         const idx2 = idx1 + 1 + Math.floor(Math.random() * (len - idx1 - 1));
-        state.params.twopointer.target = newArr[idx1] + newArr[idx2];
+        state.params.twopointer.targetSum = newArr[idx1] + newArr[idx2];
       } else if (state.algo === 'diff') {
         const base = Math.floor(Math.random() * 8) + 5;
         newArr = new Array(len).fill(base);
         const l1 = 1, r1 = Math.min(len - 1, 3);
         const l2 = 2, r2 = Math.min(len - 1, len - 2);
         state.params.diff.queries = [
-          { L: l1, R: r1, val: Math.floor(Math.random() * 6) + 2 },
-          { L: l2, R: r2, val: -(Math.floor(Math.random() * 4) + 1) }
+          { leftBound: l1, rightBound: r1, deltaVal: Math.floor(Math.random() * 6) + 2 },
+          { leftBound: l2, rightBound: r2, deltaVal: -(Math.floor(Math.random() * 4) + 1) }
         ];
       } else {
         for (let i = 0; i < len; i++) {
           newArr.push(Math.floor(Math.random() * 12) + 1);
         }
         if (state.algo === 'prefix') {
-          const L = Math.floor(Math.random() * Math.floor(len / 2));
-          const R = L + Math.floor(Math.random() * (len - L));
-          state.params.prefix = { L, R };
+          const leftBound = Math.floor(Math.random() * Math.floor(len / 2));
+          const rightBound = leftBound + Math.floor(Math.random() * (len - leftBound));
+          state.params.prefix = { leftBound, rightBound };
         } else if (state.algo === 'sliding') {
-          state.params.sliding = { k: Math.min(len - 1, Math.floor(Math.random() * 2) + 3) };
+          state.params.sliding = { winSize: Math.min(len - 1, Math.floor(Math.random() * 2) + 3) };
         }
       }
 
@@ -1682,6 +1694,10 @@
       rebuildSteps(true);
       sfx.click();
     }
+
+    // Re-fit canvas smoothly on layout changes
+    const resizeObserver = new ResizeObserver(() => resizeCanvas());
+    resizeObserver.observe(canvasWrapper);
 
     // Bind UI Listeners
     document.querySelectorAll('.algo-tab').forEach(btn => {
