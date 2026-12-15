@@ -33,7 +33,6 @@
     .font-code {
       font-family: "Courier New", Courier, monospace;
     }
-    /* Custom scrollbar for code & explanation panels */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -55,7 +54,6 @@
       background-color: rgba(37, 99, 235, 0.14);
       border-left: 4px solid #2563eb;
     }
-    /* Custom range slider */
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
@@ -86,7 +84,7 @@
 </head>
 <body class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col bg-[#f8fafc] text-slate-900 selection:bg-blue-500/20 selection:text-blue-900">
 
-  <!-- Toast Notification (Replaces alert) -->
+  <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300 bg-white/95 border border-slate-200 text-slate-800 px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-sm font-medium backdrop-blur-md">
     <span id="toast-icon" class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
     <span id="toast-msg">Thông báo</span>
@@ -317,7 +315,7 @@
   <script>
     /**
      * ============================================================================
-     * 1. WEB AUDIO API SOUND SYNTHESIZER (Subtle feedback without external assets)
+     * 1. WEB AUDIO API SOUND SYNTHESIZER
      * ============================================================================
      */
     class SoundFX {
@@ -352,7 +350,7 @@
           osc.start();
           osc.stop(this.ctx.currentTime + duration);
         } catch (e) {
-          // Ignore audio context restrictions if not yet interacted
+          // Ignore audio context restrictions before user interaction
         }
       }
 
@@ -374,7 +372,7 @@
 
     /**
      * ============================================================================
-     * 2. TOAST NOTIFICATION HELPER (Never use alert())
+     * 2. TOAST NOTIFICATION HELPER (Replaces alert())
      * ============================================================================
      */
     let toastTimer = null;
@@ -401,27 +399,80 @@
 
     /**
      * ============================================================================
-     * 3. C++ CODE TEMPLATES & SYNTAX HIGHLIGHTER (Strict lowerCamelCase variables)
+     * 3. DEFAULT DATASETS & APPLICATION STATE
      * ============================================================================
      */
-    const CPP_SOURCES = {
+    const DEFAULT_DATASETS = {
+      prefix: {
+        array: [3, 1, 4, 2, 5, 2, 6],
+        params: { leftBound: 1, rightBound: 4 }
+      },
+      twopointer: {
+        array: [1, 2, 4, 5, 7, 9, 11],
+        params: { targetSum: 11 }
+      },
+      sliding: {
+        array: [2, 5, 1, 8, 2, 9, 1],
+        params: { winSize: 3 }
+      },
+      kadane: {
+        array: [-2, 1, -3, 4, -1, 2, 1, -5, 4],
+        params: {}
+      },
+      diff: {
+        array: [10, 10, 10, 10, 10, 10],
+        params: {
+          queries: [
+            { leftBound: 1, rightBound: 3, deltaVal: 5 },
+            { leftBound: 2, rightBound: 5, deltaVal: -2 }
+          ]
+        }
+      }
+    };
+
+    const state = {
+      algo: 'prefix',
+      array: [...DEFAULT_DATASETS.prefix.array],
+      params: {
+        prefix: { ...DEFAULT_DATASETS.prefix.params },
+        twopointer: { ...DEFAULT_DATASETS.twopointer.params },
+        sliding: { ...DEFAULT_DATASETS.sliding.params },
+        kadane: {},
+        diff: {
+          queries: DEFAULT_DATASETS.diff.params.queries.map(q => ({ ...q }))
+        }
+      },
+      steps: [],
+      stepIndex: 0,
+      isPlaying: false,
+      playTimer: null,
+      speed: 1.0,
+      animProgress: 1
+    };
+
+    /**
+     * ============================================================================
+     * 4. C++ CODE TEMPLATES & SYNTAX HIGHLIGHTER (Static arrays & lowerCamelCase)
+     * ============================================================================
+     */
+    const CPP_META = {
       prefix: {
         filename: 'prefixSum.cpp',
         title: 'Mô phỏng: Prefix Sum (Mảng cộng dồn)',
         time: 'Time: O(N) / Query O(1)',
         space: 'Space: O(N)',
-        code: [
+        buildCode: (arr, params) => [
           '#include <iostream>',
           'using namespace std;',
           '',
           'int main() {',
-          '    int arr[] = {3, 1, 4, 2, 5, 2, 6};',
+          `    int arr[] = {${arr.join(', ')}};`,
           '    int n = sizeof(arr) / sizeof(arr[0]);',
           '    int prefixSum[105] = {0};',
           '    for (int i = 0; i < n; i++) {',
           '        prefixSum[i + 1] = prefixSum[i] + arr[i];',
           '    }',
-          '    int leftBound = 1, rightBound = 4;',
+          `    int leftBound = ${params.prefix.leftBound}, rightBound = ${params.prefix.rightBound};`,
           '    int rangeSum = prefixSum[rightBound + 1] - prefixSum[leftBound];',
           '    cout << "Tong [" << leftBound << ".." << rightBound << "] = " << rangeSum;',
           '    return 0;',
@@ -433,26 +484,27 @@
         title: 'Mô phỏng: Two Pointers (Hai con trỏ đối xứng)',
         time: 'Time: O(N)',
         space: 'Space: O(1)',
-        code: [
+        buildCode: (arr, params) => [
           '#include <iostream>',
           'using namespace std;',
           '',
           'int main() {',
-          '    int arr[] = {1, 2, 4, 5, 7, 9, 11};',
+          `    int arr[] = {${arr.join(', ')}};`,
           '    int n = sizeof(arr) / sizeof(arr[0]);',
-          '    int targetSum = 11;',
+          `    int targetSum = ${params.twopointer.targetSum};`,
           '    int leftIdx = 0, rightIdx = n - 1;',
           '    while (leftIdx < rightIdx) {',
           '        int curSum = arr[leftIdx] + arr[rightIdx];',
           '        if (curSum == targetSum) {',
           '            cout << "Tim thay: " << leftIdx << ", " << rightIdx;',
-          '            break;',
+          '            return 0;',
           '        } else if (curSum < targetSum) {',
           '            leftIdx++;',
           '        } else {',
           '            rightIdx--;',
           '        }',
           '    }',
+          '    cout << "Khong tim thay cap phu hop";',
           '    return 0;',
           '}'
         ]
@@ -462,14 +514,14 @@
         title: 'Mô phỏng: Sliding Window (Cửa sổ trượt cố định)',
         time: 'Time: O(N)',
         space: 'Space: O(1)',
-        code: [
+        buildCode: (arr, params) => [
           '#include <iostream>',
           'using namespace std;',
           '',
           'int main() {',
-          '    int arr[] = {2, 5, 1, 8, 2, 9, 1};',
+          `    int arr[] = {${arr.join(', ')}};`,
           '    int n = sizeof(arr) / sizeof(arr[0]);',
-          '    int winSize = 3, winSum = 0;',
+          `    int winSize = ${params.sliding.winSize}, winSum = 0;`,
           '    for (int i = 0; i < winSize; i++) winSum += arr[i];',
           '    int maxSum = winSum;',
           '    for (int i = winSize; i < n; i++) {',
@@ -486,13 +538,13 @@
         title: 'Mô phỏng: Kadane\'s Algorithm (Mảng con tổng lớn nhất)',
         time: 'Time: O(N)',
         space: 'Space: O(1)',
-        code: [
+        buildCode: (arr) => [
           '#include <iostream>',
           '#include <algorithm>',
           'using namespace std;',
           '',
           'int main() {',
-          '    int arr[] = {-2, 1, -3, 4, -1, 2, 1, -5, 4};',
+          `    int arr[] = {${arr.join(', ')}};`,
           '    int n = sizeof(arr) / sizeof(arr[0]);',
           '    int curSum = arr[0], maxSum = arr[0];',
           '    for (int i = 1; i < n; i++) {',
@@ -509,24 +561,31 @@
         title: 'Mô phỏng: Difference Array (Mảng hiệu cập nhật đoạn)',
         time: 'Time: O(N + Q)',
         space: 'Space: O(N)',
-        code: [
-          '#include <iostream>',
-          'using namespace std;',
-          '',
-          'int main() {',
-          '    int arr[] = {10, 10, 10, 10, 10, 10};',
-          '    int n = sizeof(arr) / sizeof(arr[0]);',
-          '    int diffArr[105] = {0};',
-          '    diffArr[0] = arr[0];',
-          '    for (int i = 1; i < n; i++) diffArr[i] = arr[i] - arr[i - 1];',
-          '    // Cap nhat doan [leftBound, rightBound] them deltaVal:',
-          '    diffArr[leftBound] += deltaVal; diffArr[rightBound + 1] -= deltaVal;',
-          '    // Khoi phuc mang arr:',
-          '    arr[0] = diffArr[0];',
-          '    for (int i = 1; i < n; i++) arr[i] = arr[i - 1] + diffArr[i];',
-          '    return 0;',
-          '}'
-        ]
+        buildCode: (arr, params) => {
+          const queries = params.diff.queries;
+          const qStr = queries.map(q => `{${q.leftBound}, ${q.rightBound}, ${q.deltaVal}}`).join(', ');
+          return [
+            '#include <iostream>',
+            'using namespace std;',
+            '',
+            'int main() {',
+            `    int arr[] = {${arr.join(', ')}};`,
+            '    int n = sizeof(arr) / sizeof(arr[0]);',
+            '    int diffArr[105] = {0};',
+            '    diffArr[0] = arr[0];',
+            '    for (int i = 1; i < n; i++) diffArr[i] = arr[i] - arr[i - 1];',
+            `    int queries[][3] = {${qStr}};`,
+            `    for (int q = 0; q < ${queries.length}; q++) {`,
+            '        int leftBound = queries[q][0], rightBound = queries[q][1], deltaVal = queries[q][2];',
+            '        diffArr[leftBound] += deltaVal; diffArr[rightBound + 1] -= deltaVal;',
+            '    }',
+            '    arr[0] = diffArr[0];',
+            '    for (int i = 1; i < n; i++) arr[i] = arr[i - 1] + diffArr[i];',
+            '    for (int i = 0; i < n; i++) cout << arr[i] << " ";',
+            '    return 0;',
+            '}'
+          ];
+        }
       }
     };
 
@@ -536,24 +595,18 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;');
 
-      // Comments
       if (escaped.trim().startsWith('//')) {
         return `<span class="text-slate-400 italic">${escaped}</span>`;
       }
-
-      // Preprocessor directives (#include)
       if (escaped.trim().startsWith('#')) {
         return `<span class="text-purple-600 font-medium">${escaped}</span>`;
       }
 
-      // Strings
       escaped = escaped.replace(/(&quot;|")(.*?)(&quot;|")/g, '<span class="text-amber-700">$1$2$3</span>');
 
-      // Keywords
       const keywords = /\b(int|using|namespace|std|return|for|while|if|else|break|void|sizeof)\b/g;
       escaped = escaped.replace(keywords, '<span class="text-blue-700 font-semibold">$1</span>');
 
-      // Functions
       escaped = escaped.replace(/\b(main|max|min|cout)\b/g, '<span class="text-emerald-700 font-semibold">$1</span>');
 
       return escaped;
@@ -561,11 +614,11 @@
 
     /**
      * ============================================================================
-     * 4. STEP-BY-STEP ALGORITHM GENERATORS (lowerCamelCase variables)
+     * 5. STEP-BY-STEP ALGORITHM GENERATORS
      * ============================================================================
      */
 
-    // 4.1 PREFIX SUM
+    // 5.1 PREFIX SUM
     function generatePrefixSteps(arr, params) {
       const n = arr.length;
       const leftBound = Math.max(0, Math.min(n - 1, params.leftBound));
@@ -582,10 +635,9 @@
         aux: [...prefixSum],
         activeArrIdx: -1,
         activeAuxIdx: 0,
-        highlights: { 0: 'aux-amber' },
         vars: { n, leftBound, rightBound, 'prefixSum[0]': 0 },
         equation: 'int prefixSum[105] = {0};  ⇒  prefixSum[0] = 0',
-        explanation: `Khởi tạo mảng tĩnh prefixSum[105] với toàn bộ phần tử bằng 0, đặt giá trị cơ sở prefixSum[0] = 0.`
+        explanation: 'Khởi tạo mảng tĩnh prefixSum[105] với toàn bộ phần tử bằng 0, đặt giá trị cơ sở prefixSum[0] = 0.'
       });
 
       for (let i = 0; i < n; i++) {
@@ -631,7 +683,7 @@
       return steps;
     }
 
-    // 4.2 TWO POINTERS
+    // 5.2 TWO POINTERS
     function generateTwoPointerSteps(rawArr, params) {
       const arr = [...rawArr].sort((a, b) => a - b);
       const n = arr.length;
@@ -728,7 +780,7 @@
       return steps;
     }
 
-    // 4.3 SLIDING WINDOW
+    // 5.3 SLIDING WINDOW
     function generateSlidingSteps(arr, params) {
       const n = arr.length;
       const winSize = Math.max(1, Math.min(n, params.winSize));
@@ -798,7 +850,7 @@
       return steps;
     }
 
-    // 4.4 KADANE'S ALGORITHM
+    // 5.4 KADANE'S ALGORITHM
     function generateKadaneSteps(arr) {
       const n = arr.length;
       const steps = [];
@@ -873,13 +925,12 @@
       return steps;
     }
 
-    // 4.5 DIFFERENCE ARRAY
+    // 5.5 DIFFERENCE ARRAY
     function generateDiffSteps(arr, params) {
       const n = arr.length;
       const steps = [];
       const diffArr = new Array(n + 1).fill(0);
 
-      // Build initial diffArr
       diffArr[0] = arr[0];
       for (let i = 1; i < n; i++) {
         diffArr[i] = arr[i] - arr[i - 1];
@@ -893,10 +944,9 @@
         aux: [...diffArr],
         vars: { n, 'diffArr[0]': diffArr[0], queryCount: params.queries.length },
         equation: `diffArr[0] = arr[0] = ${diffArr[0]}, diffArr[i] = arr[i] - arr[i-1]`,
-        explanation: `Khởi tạo mảng hiệu tĩnh diffArr[105] từ mảng gốc arr[] sao cho tổng tiền tố của diffArr[] chính là arr[].`
+        explanation: 'Khởi tạo mảng hiệu tĩnh diffArr[105] từ mảng gốc arr[] sao cho tổng tiền tố của diffArr[] chính là arr[].'
       });
 
-      // Apply range queries
       params.queries.forEach((q, qIdx) => {
         const leftBound = Math.max(0, Math.min(n - 1, q.leftBound));
         const rightBound = Math.max(leftBound, Math.min(n - 1, q.rightBound));
@@ -907,7 +957,7 @@
 
         steps.push({
           phase: `Cập nhật truy vấn #${qIdx + 1}`,
-          line: 11,
+          line: 13,
           arr: [...arr],
           auxName: 'diffArr[]',
           aux: [...diffArr],
@@ -926,12 +976,11 @@
         });
       });
 
-      // Reconstruct arr via prefix sum
       const resA = [...arr];
       resA[0] = diffArr[0];
       steps.push({
         phase: 'Khôi phục mảng arr[]',
-        line: 13,
+        line: 15,
         arr: [...resA],
         auxName: 'diffArr[]',
         aux: [...diffArr],
@@ -947,7 +996,7 @@
         resA[i] = prevA + diffArr[i];
         steps.push({
           phase: 'Khôi phục mảng arr[]',
-          line: 14,
+          line: 16,
           arr: [...resA],
           auxName: 'diffArr[]',
           aux: [...diffArr],
@@ -961,74 +1010,18 @@
 
       steps.push({
         phase: 'Hoàn tất',
-        line: 15,
+        line: 17,
         arr: [...resA],
         auxName: 'diffArr[]',
         aux: [...diffArr],
         isDone: true,
         vars: { arr: `{${resA.join(', ')}}` },
         equation: `Mảng arr[] sau cập nhật: {${resA.join(', ')}}`,
-        explanation: `Hoàn tất! Mảng tĩnh arr[] đã được cập nhật tất cả các đoạn trong tổng thời gian O(N + Q).`
+        explanation: 'Hoàn tất! Mảng tĩnh arr[] đã được cập nhật tất cả các đoạn trong tổng thời gian O(N + Q).'
       });
 
       return steps;
     }
-
-    /**
-     * ============================================================================
-     * 5. APPLICATION STATE & CONTROLLER
-     * ============================================================================
-     */
-    const state = {
-      algo: 'prefix',
-      array: [3, 1, 4, 2, 5, 2, 6],
-      params: {
-        prefix: { leftBound: 1, rightBound: 4 },
-        twopointer: { targetSum: 11 },
-        sliding: { winSize: 3 },
-        kadane: {},
-        diff: {
-          queries: [
-            { leftBound: 1, rightBound: 3, deltaVal: 5 },
-            { leftBound: 2, rightBound: 5, deltaVal: -2 }
-          ]
-        }
-      },
-      steps: [],
-      stepIndex: 0,
-      isPlaying: false,
-      speed: 1.0,
-      playTimer: null,
-      animProgress: 1
-    };
-
-    const DEFAULT_DATASETS = {
-      prefix: {
-        array: [3, 1, 4, 2, 5, 2, 6],
-        params: { leftBound: 1, rightBound: 4 }
-      },
-      twopointer: {
-        array: [1, 2, 4, 5, 7, 9, 11],
-        params: { targetSum: 11 }
-      },
-      sliding: {
-        array: [2, 5, 1, 8, 2, 9, 1],
-        params: { winSize: 3 }
-      },
-      kadane: {
-        array: [-2, 1, -3, 4, -1, 2, 1, -5, 4],
-        params: {}
-      },
-      diff: {
-        array: [10, 10, 10, 10, 10, 10],
-        params: {
-          queries: [
-            { leftBound: 1, rightBound: 3, deltaVal: 5 },
-            { leftBound: 2, rightBound: 5, deltaVal: -2 }
-          ]
-        }
-      }
-    };
 
     /**
      * ============================================================================
@@ -1081,14 +1074,15 @@
     }
 
     function renderCppCode() {
-      const meta = CPP_SOURCES[state.algo];
+      const meta = CPP_META[state.algo];
+      const codeLines = meta.buildCode(state.array, state.params);
       document.getElementById('cpp-filename').textContent = meta.filename;
       document.getElementById('canvas-title').textContent = meta.title;
       document.getElementById('badge-time').textContent = meta.time;
       document.getElementById('badge-space').textContent = meta.space;
 
       const container = document.getElementById('cpp-code-container');
-      container.innerHTML = meta.code
+      container.innerHTML = codeLines
         .map((line, idx) => {
           const lineNum = idx + 1;
           return `
@@ -1105,22 +1099,21 @@
       const step = state.steps[state.stepIndex];
       if (!step) return;
 
-      // Step counters
       document.getElementById('step-current').textContent = state.stepIndex + 1;
       document.getElementById('step-total').textContent = state.steps.length;
 
-      // Phase & Explanation
       const phaseBadge = document.getElementById('step-phase-badge');
       phaseBadge.textContent = step.phase;
       phaseBadge.className = step.isDone
-        ? 'text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200'
-        : 'text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200';
+        ? 'text-xs font-code font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200'
+        : 'text-xs font-code font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200';
 
       document.getElementById('step-explanation').textContent = step.explanation;
       document.getElementById('status-badge').textContent = step.isDone ? 'Hoàn thành' : 'Đang mô phỏng';
-      document.getElementById('status-badge').className = step.isDone ? 'font-mono text-emerald-600 font-semibold' : 'font-mono text-blue-600 font-medium';
+      document.getElementById('status-badge').className = step.isDone
+        ? 'font-code text-emerald-600 font-bold'
+        : 'font-code text-blue-600 font-bold';
 
-      // Variable Watch
       const watchContainer = document.getElementById('variable-watch');
       watchContainer.innerHTML = Object.entries(step.vars || {})
         .map(([k, v]) => `
@@ -1131,7 +1124,6 @@
         `)
         .join('');
 
-      // Highlight active C++ line
       document.querySelectorAll('.code-line').forEach(el => el.classList.remove('code-line-active'));
       if (step.line) {
         const activeEl = document.getElementById(`code-line-${step.line}`);
@@ -1161,12 +1153,13 @@
 
       if (resetIndex) state.stepIndex = 0;
       state.animProgress = 0;
+      renderCppCode();
       updateRightPanel();
     }
 
     /**
      * ============================================================================
-     * 7. HIGH-DPI HTML5 CANVAS RENDERER (Smooth Animations & Rich Visual Cues)
+     * 7. HIGH-DPI HTML5 CANVAS RENDERER
      * ============================================================================
      */
     const canvas = document.getElementById('algo-canvas');
@@ -1177,7 +1170,7 @@
       const rect = canvasWrapper.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
       canvas.width = Math.max(300, Math.floor(rect.width * dpr));
-      canvas.height = Math.max(300, Math.floor(rect.height * dpr));
+      canvas.height = Math.max(260, Math.floor(rect.height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
@@ -1205,7 +1198,6 @@
       ctx.textAlign = 'center';
 
       if (!pointUp) {
-        // Arrow pointing down to cell top
         ctx.fillText(label, x, y - 24);
         ctx.beginPath();
         ctx.moveTo(x, y - 18);
@@ -1220,7 +1212,6 @@
         ctx.closePath();
         ctx.fill();
       } else {
-        // Arrow pointing up to cell bottom
         ctx.fillText(label, x, y + 34);
         ctx.beginPath();
         ctx.moveTo(x, y + 20);
@@ -1261,9 +1252,11 @@
       }
 
       const step = state.steps[state.stepIndex];
-      if (!step) return;
+      if (!step) {
+        requestAnimationFrame(renderCanvasFrame);
+        return;
+      }
 
-      // Smooth transition factor
       if (state.animProgress < 1) {
         state.animProgress = Math.min(1, state.animProgress + 0.08);
       }
@@ -1273,14 +1266,13 @@
       const hasAux = Array.isArray(step.aux);
       const maxCols = hasAux ? Math.max(n, step.aux.length) : n;
 
-      // Responsive cell sizing
       const horizontalPadding = Math.max(24, width * 0.06);
       const availW = width - horizontalPadding * 2;
       const gap = Math.max(6, Math.min(12, availW / (maxCols * 7)));
       const cellW = Math.max(36, Math.min(72, (availW - gap * (maxCols - 1)) / maxCols));
       const cellH = Math.max(42, Math.min(62, cellW * 0.88));
 
-      // Top Equation Banner inside Canvas
+      // Top Equation Banner
       if (step.equation) {
         const bannerW = Math.min(width - 28, 720);
         const bannerX = (width - bannerW) / 2;
@@ -1293,12 +1285,11 @@
         ctx.fillText(step.equation, width / 2, bannerY + 19);
       }
 
-      // Compute primary array position
       const totalArrW = n * cellW + (n - 1) * gap;
       const startX = (width - totalArrW) / 2;
       const primaryY = hasAux ? height * 0.34 : height * 0.46;
 
-      // Draw Highlight Bracket for Window / Subarray Range
+      // Highlight Bracket
       const bracketRange = step.windowRange || step.curRange || step.rangeHighlight;
       if (bracketRange) {
         const [rl, rr] = bracketRange;
@@ -1311,7 +1302,7 @@
         drawRoundRect(bx, by, bw, bh, 12, fillColor, strokeColor, 2);
       }
 
-      // Draw Best Range Bracket below for Kadane / Sliding Window
+      // Best Range Bracket
       if (step.bestRange && !step.isDone) {
         const [bl, br] = step.bestRange;
         const bx = startX + bl * (cellW + gap);
@@ -1347,7 +1338,6 @@
         let border = '#cbd5e1';
         let textCol = '#0f172a';
 
-        // Semantic coloring
         if (step.matchedPair && (i === step.matchedPair[0] || i === step.matchedPair[1])) {
           bg = '#d1fae5';
           border = '#059669';
@@ -1380,14 +1370,12 @@
 
         drawRoundRect(cx, cy, cellW, cellH, 10, bg, border, 2);
 
-        // Cell value
         ctx.fillStyle = textCol;
         ctx.font = `700 ${cellW < 42 ? 15 : 18}px "Courier New", Courier, monospace`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(String(arr[i]), cx + cellW / 2, cy + cellH / 2);
 
-        // Index label below cell
         ctx.fillStyle = '#64748b';
         ctx.font = '700 12px "Courier New", Courier, monospace';
         ctx.fillText(String(i), cx + cellW / 2, cy + cellH + 14);
@@ -1406,7 +1394,7 @@
         }
       }
 
-      // Active index pointer for Kadane / Sliding Window / Prefix
+      // Active index pointer
       if (typeof step.activeIdx === 'number' && step.activeIdx >= 0) {
         const ax = startX + step.activeIdx * (cellW + gap) + cellW / 2;
         drawPointerArrow(ax, primaryY, `i=${step.activeIdx}`, '#2563eb', false);
@@ -1416,7 +1404,7 @@
         drawPointerArrow(ax, primaryY, `i=${step.activeArrIdx}`, '#2563eb', false);
       }
 
-      // Draw Secondary Array (prefixSum[] or diffArr[])
+      // Secondary Array (prefixSum[] or diffArr[])
       if (hasAux) {
         const aux = step.aux;
         const m = aux.length;
@@ -1465,7 +1453,6 @@
           ctx.fillText(String(j), cx + cellW / 2, cy + cellH + 14);
         }
 
-        // Visual connecting line for Prefix Sum step
         if (state.algo === 'prefix' && typeof step.activeAuxIdx === 'number' && step.activeAuxIdx > 0) {
           const targetX = auxStartX + step.activeAuxIdx * (cellW + gap) + cellW / 2;
           const sourceArrX = startX + (step.activeAuxIdx - 1) * (cellW + gap) + cellW / 2;
@@ -1486,64 +1473,70 @@
 
     /**
      * ============================================================================
-     * 8. PLAYBACK & USER EVENT HANDLERS
+     * 8. PLAYBACK & INTERACTION HANDLERS
      * ============================================================================
      */
-    function startPlayback() {
-      if (state.stepIndex >= state.steps.length - 1) {
-        state.stepIndex = 0;
+    function updatePlayButtonUI() {
+      const iconPlay = document.getElementById('icon-play');
+      const iconPause = document.getElementById('icon-pause');
+      const label = document.getElementById('play-label');
+      if (state.isPlaying) {
+        iconPlay.classList.add('hidden');
+        iconPause.classList.remove('hidden');
+        label.textContent = 'Tạm dừng';
+      } else {
+        iconPlay.classList.remove('hidden');
+        iconPause.classList.add('hidden');
+        label.textContent = 'Chạy';
       }
-      state.isPlaying = true;
-      document.getElementById('icon-play').classList.add('hidden');
-      document.getElementById('icon-pause').classList.remove('hidden');
-      document.getElementById('play-label').textContent = 'Tạm dừng';
-
-      scheduleNextTick();
     }
 
     function pausePlayback() {
       state.isPlaying = false;
-      clearTimeout(state.playTimer);
-      document.getElementById('icon-play').classList.remove('hidden');
-      document.getElementById('icon-pause').classList.add('hidden');
-      document.getElementById('play-label').textContent = 'Chạy';
+      clearInterval(state.playTimer);
+      state.playTimer = null;
+      updatePlayButtonUI();
     }
 
-    function scheduleNextTick() {
-      clearTimeout(state.playTimer);
-      if (!state.isPlaying) return;
-      const delay = Math.round(1150 / state.speed);
-      state.playTimer = setTimeout(() => {
-        if (!state.isPlaying) return;
+    function startPlayback() {
+      if (state.stepIndex >= state.steps.length - 1) {
+        state.stepIndex = 0;
+        updateRightPanel();
+      }
+      state.isPlaying = true;
+      updatePlayButtonUI();
+      clearInterval(state.playTimer);
+
+      const intervalMs = Math.max(250, Math.round(1050 / state.speed));
+      state.playTimer = setInterval(() => {
         if (state.stepIndex < state.steps.length - 1) {
           state.stepIndex++;
           state.animProgress = 0;
           updateRightPanel();
-          if (state.steps[state.stepIndex].isDone) {
+          if (state.steps[state.stepIndex]?.isDone) {
             sfx.success();
             pausePlayback();
           } else {
             sfx.step();
-            scheduleNextTick();
           }
         } else {
           pausePlayback();
         }
-      }, delay);
+      }, intervalMs);
     }
 
-    function stepForward() {
+    function nextStep() {
       pausePlayback();
       if (state.stepIndex < state.steps.length - 1) {
         state.stepIndex++;
         state.animProgress = 0;
         updateRightPanel();
-        if (state.steps[state.stepIndex].isDone) sfx.success();
+        if (state.steps[state.stepIndex]?.isDone) sfx.success();
         else sfx.step();
       }
     }
 
-    function stepBackward() {
+    function prevStep() {
       pausePlayback();
       if (state.stepIndex > 0) {
         state.stepIndex--;
@@ -1562,102 +1555,104 @@
     }
 
     function parseAndApplyInputs() {
-      const rawArrStr = document.getElementById('input-array').value;
-      const parsed = rawArrStr
+      const rawStr = document.getElementById('input-array').value;
+      const parsed = rawStr
         .split(/[\s,]+/)
         .map(s => s.trim())
-        .filter(s => s !== '')
+        .filter(s => s.length > 0)
         .map(Number);
 
-      if (parsed.length < 2 || parsed.length > 14 || parsed.some(isNaN)) {
+      if (parsed.length < 2 || parsed.length > 14 || parsed.some(num => Number.isNaN(num))) {
         showToast('Vui lòng nhập từ 2 đến 14 số nguyên hợp lệ!', 'error');
         return;
       }
 
       state.array = parsed;
+      const n = parsed.length;
 
       if (state.algo === 'prefix') {
-        const leftBound = parseInt(document.getElementById('param-L').value, 10) || 0;
-        const rightBound = parseInt(document.getElementById('param-R').value, 10) || 0;
-        if (leftBound < 0 || rightBound >= parsed.length || leftBound > rightBound) {
-          showToast(`Chỉ số leftBound, rightBound phải thỏa mãn 0 <= leftBound <= rightBound <= ${parsed.length - 1}`, 'error');
-          return;
-        }
-        state.params.prefix = { leftBound, rightBound };
+        let L = parseInt(document.getElementById('param-L')?.value ?? '1', 10);
+        let R = parseInt(document.getElementById('param-R')?.value ?? String(n - 1), 10);
+        if (Number.isNaN(L)) L = 0;
+        if (Number.isNaN(R)) R = n - 1;
+        L = Math.max(0, Math.min(n - 1, L));
+        R = Math.max(L, Math.min(n - 1, R));
+        state.params.prefix = { leftBound: L, rightBound: R };
       } else if (state.algo === 'twopointer') {
-        const targetSum = parseInt(document.getElementById('param-target').value, 10);
-        if (isNaN(targetSum)) {
-          showToast('Giá trị targetSum không hợp lệ!', 'error');
-          return;
-        }
-        state.params.twopointer = { targetSum };
-        showToast('Mảng arr[] đã được tự động sắp xếp tăng dần cho Two Pointers.', 'info');
+        let t = parseInt(document.getElementById('param-target')?.value ?? '11', 10);
+        if (Number.isNaN(t)) t = 11;
+        state.params.twopointer = { targetSum: t };
       } else if (state.algo === 'sliding') {
-        const winSize = parseInt(document.getElementById('param-k').value, 10);
-        if (isNaN(winSize) || winSize < 1 || winSize > parsed.length) {
-          showToast(`Kích thước khung winSize phải từ 1 đến ${parsed.length}`, 'error');
-          return;
-        }
-        state.params.sliding = { winSize };
+        let k = parseInt(document.getElementById('param-k')?.value ?? '3', 10);
+        if (Number.isNaN(k)) k = 3;
+        k = Math.max(1, Math.min(n, k));
+        state.params.sliding = { winSize: k };
       } else if (state.algo === 'diff') {
-        const qRaw = document.getElementById('param-queries').value;
-        const parts = qRaw.split(',').map(s => s.trim()).filter(Boolean);
-        const queries = [];
-        for (const p of parts) {
-          const [lStr, rStr, vStr] = p.split(':');
-          const leftBound = parseInt(lStr, 10);
-          const rightBound = parseInt(rStr, 10);
-          const deltaVal = parseInt(vStr, 10);
-          if (isNaN(leftBound) || isNaN(rightBound) || isNaN(deltaVal) || leftBound < 0 || rightBound >= parsed.length || leftBound > rightBound) {
-            showToast(`Truy vấn "${p}" không hợp lệ! Định dạng: leftBound:rightBound:deltaVal`, 'error');
-            return;
-          }
-          queries.push({ leftBound, rightBound, deltaVal });
-        }
-        if (queries.length === 0) {
-          showToast('Cần ít nhất 1 truy vấn cập nhật đoạn!', 'error');
+        const qInput = document.getElementById('param-queries')?.value || '';
+        const qList = qInput
+          .split(',')
+          .map(part => part.trim())
+          .filter(Boolean)
+          .map(part => {
+            const [lStr, rStr, dStr] = part.split(':');
+            const l = Math.max(0, Math.min(n - 1, parseInt(lStr, 10) || 0));
+            const r = Math.max(l, Math.min(n - 1, parseInt(rStr, 10) || l));
+            const d = parseInt(dStr, 10) || 0;
+            return { leftBound: l, rightBound: r, deltaVal: d };
+          });
+
+        if (qList.length === 0) {
+          showToast('Định dạng queries hợp lệ: leftBound:rightBound:deltaVal (VD: 1:3:+5)', 'error');
           return;
         }
-        state.params.diff = { queries };
+        state.params.diff.queries = qList;
       }
 
+      renderDynamicParams();
       rebuildSteps(true);
       sfx.click();
-      showToast('Đã cập nhật dữ liệu mô phỏng!', 'success');
+      showToast('Đã cập nhật dữ liệu và đồng bộ code C++!', 'success');
     }
 
-    function randomizeData() {
+    function generateRandomData() {
       const len = Math.floor(Math.random() * 4) + 6; // 6 to 9 elements
       let newArr = [];
+
       if (state.algo === 'kadane') {
         for (let i = 0; i < len; i++) {
           newArr.push(Math.floor(Math.random() * 17) - 7); // -7 to 9
         }
+        if (newArr.every(v => v < 0)) newArr[Math.floor(len / 2)] = 5;
       } else if (state.algo === 'twopointer') {
+        let cur = Math.floor(Math.random() * 3) + 1;
         for (let i = 0; i < len; i++) {
-          newArr.push(Math.floor(Math.random() * 18) + 1);
+          newArr.push(cur);
+          cur += Math.floor(Math.random() * 4) + 1;
         }
-        newArr.sort((a, b) => a - b);
-        const idx1 = Math.floor(Math.random() * (len - 1));
-        const idx2 = idx1 + 1 + Math.floor(Math.random() * (len - idx1 - 1));
-        state.params.twopointer.targetSum = newArr[idx1] + newArr[idx2];
+        const i1 = Math.floor(Math.random() * (len - 1));
+        const i2 = i1 + 1 + Math.floor(Math.random() * (len - 1 - i1));
+        state.params.twopointer.targetSum = newArr[i1] + newArr[i2];
       } else if (state.algo === 'diff') {
-        const base = Math.floor(Math.random() * 8) + 5;
+        const base = Math.floor(Math.random() * 10) + 5;
         newArr = new Array(len).fill(base);
-        const l1 = 1, r1 = Math.min(len - 1, 3);
-        const l2 = 2, r2 = Math.min(len - 1, len - 2);
+        const l1 = Math.floor(Math.random() * Math.max(1, len - 2));
+        const r1 = Math.min(len - 1, l1 + 2);
+        const d1 = Math.floor(Math.random() * 7) + 2;
+        const l2 = Math.floor(Math.random() * Math.max(1, len - 2));
+        const r2 = Math.min(len - 1, l2 + 2);
+        const d2 = -(Math.floor(Math.random() * 5) + 1);
         state.params.diff.queries = [
-          { leftBound: l1, rightBound: r1, deltaVal: Math.floor(Math.random() * 6) + 2 },
-          { leftBound: l2, rightBound: r2, deltaVal: -(Math.floor(Math.random() * 4) + 1) }
+          { leftBound: l1, rightBound: r1, deltaVal: d1 },
+          { leftBound: l2, rightBound: r2, deltaVal: d2 }
         ];
       } else {
         for (let i = 0; i < len; i++) {
           newArr.push(Math.floor(Math.random() * 12) + 1);
         }
         if (state.algo === 'prefix') {
-          const leftBound = Math.floor(Math.random() * Math.floor(len / 2));
-          const rightBound = leftBound + Math.floor(Math.random() * (len - leftBound));
-          state.params.prefix = { leftBound, rightBound };
+          const l = Math.floor(Math.random() * (len - 2));
+          const r = l + 1 + Math.floor(Math.random() * (len - 1 - l));
+          state.params.prefix = { leftBound: l, rightBound: r };
         } else if (state.algo === 'sliding') {
           state.params.sliding = { winSize: Math.min(len - 1, Math.floor(Math.random() * 2) + 3) };
         }
@@ -1668,55 +1663,84 @@
       renderDynamicParams();
       rebuildSteps(true);
       sfx.click();
+      showToast('Đã tạo bộ dữ liệu ngẫu nhiên mới!', 'info');
     }
 
     function switchAlgorithm(algoKey) {
-      if (state.algo === algoKey) return;
+      if (!DEFAULT_DATASETS[algoKey]) return;
+      pausePlayback();
       state.algo = algoKey;
 
-      // Update Tab Active Styles
+      const def = DEFAULT_DATASETS[algoKey];
+      state.array = [...def.array];
+      if (algoKey === 'diff') {
+        state.params.diff.queries = def.params.queries.map(q => ({ ...q }));
+      } else {
+        state.params[algoKey] = { ...def.params };
+      }
+
+      document.getElementById('input-array').value = state.array.join(', ');
+
+      // Update Tab Active Styling
       document.querySelectorAll('.algo-tab').forEach(btn => {
         if (btn.dataset.algo === algoKey) {
-          btn.className = 'algo-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap bg-blue-600 text-white font-semibold shadow-sm';
+          btn.className = 'algo-tab px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap bg-blue-600 text-white font-semibold shadow-sm';
         } else {
-          btn.className = 'algo-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-white/80';
+          btn.className = 'algo-tab px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-white/80';
         }
       });
 
-      // Load clean default dataset for the selected algorithm
-      const def = DEFAULT_DATASETS[algoKey];
-      state.array = [...def.array];
-      state.params[algoKey] = JSON.parse(JSON.stringify(def.params));
-      document.getElementById('input-array').value = state.array.join(', ');
-
       renderDynamicParams();
-      renderCppCode();
       rebuildSteps(true);
       sfx.click();
     }
 
-    // Re-fit canvas smoothly on layout changes
-    const resizeObserver = new ResizeObserver(() => resizeCanvas());
-    resizeObserver.observe(canvasWrapper);
+    function copyCppToClipboard() {
+      const codeLines = CPP_META[state.algo].buildCode(state.array, state.params);
+      const text = codeLines.join('\n');
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        const label = document.getElementById('copy-label');
+        label.textContent = 'Đã chép!';
+        showToast('Đã sao chép code C++ vào bộ nhớ tạm!', 'success');
+        sfx.success();
+        setTimeout(() => {
+          label.textContent = 'Copy C++';
+        }, 1800);
+      } catch (err) {
+        showToast('Không thể sao chép tự động, vui lòng bôi đen code.', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
 
-    // Bind UI Listeners
+    // Bind Event Listeners
     document.querySelectorAll('.algo-tab').forEach(btn => {
       btn.addEventListener('click', () => switchAlgorithm(btn.dataset.algo));
     });
 
     document.getElementById('btn-apply').addEventListener('click', parseAndApplyInputs);
-    document.getElementById('btn-random').addEventListener('click', randomizeData);
-    document.getElementById('btn-reset').addEventListener('click', resetSteps);
-    document.getElementById('btn-prev').addEventListener('click', stepBackward);
-    document.getElementById('btn-next').addEventListener('click', stepForward);
+    document.getElementById('btn-random').addEventListener('click', generateRandomData);
     document.getElementById('btn-play').addEventListener('click', () => {
       if (state.isPlaying) pausePlayback();
       else startPlayback();
     });
+    document.getElementById('btn-next').addEventListener('click', nextStep);
+    document.getElementById('btn-prev').addEventListener('click', prevStep);
+    document.getElementById('btn-reset').addEventListener('click', resetSteps);
+    document.getElementById('btn-copy-code').addEventListener('click', copyCppToClipboard);
 
     document.getElementById('speed-slider').addEventListener('input', e => {
       state.speed = parseFloat(e.target.value);
-      document.getElementById('speed-label').textContent = `${state.speed.toFixed(1)}x`;
+      document.getElementById('speed-label').textContent = state.speed.toFixed(2).replace(/\.00$/, '.0') + 'x';
+      if (state.isPlaying) {
+        startPlayback();
+      }
     });
 
     document.getElementById('btn-sound').addEventListener('click', () => {
@@ -1726,49 +1750,27 @@
       if (sfx.enabled) sfx.click();
     });
 
-    // Clipboard copy using document.execCommand('copy') for iFrame compatibility
-    document.getElementById('btn-copy-code').addEventListener('click', () => {
-      const rawCode = CPP_SOURCES[state.algo].code.join('\n');
-      const textarea = document.createElement('textarea');
-      textarea.value = rawCode;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      try {
-        document.execCommand('copy');
-        document.getElementById('copy-label').textContent = 'Đã chép!';
-        showToast('Đã sao chép code C++ vào bộ nhớ tạm!', 'success');
-        setTimeout(() => {
-          document.getElementById('copy-label').textContent = 'Copy C++';
-        }, 1800);
-      } catch (err) {
-        showToast('Không thể sao chép tự động.', 'error');
+    document.addEventListener('keydown', e => {
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+        if (e.key === 'Enter') parseAndApplyInputs();
+        return;
       }
-      document.body.removeChild(textarea);
-    });
-
-    // Keyboard shortcuts (Space, Left Arrow, Right Arrow)
-    window.addEventListener('keydown', e => {
-      if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
       if (e.code === 'Space') {
         e.preventDefault();
         if (state.isPlaying) pausePlayback();
         else startPlayback();
-      } else if (e.code === 'ArrowRight') {
+      } else if (e.key === 'ArrowRight') {
         e.preventDefault();
-        stepForward();
-      } else if (e.code === 'ArrowLeft') {
+        nextStep();
+      } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
-        stepBackward();
+        prevStep();
       }
     });
 
-    // Initialize on Window Load
     window.onload = function () {
       resizeCanvas();
       renderDynamicParams();
-      renderCppCode();
       rebuildSteps(true);
       requestAnimationFrame(renderCanvasFrame);
     };
