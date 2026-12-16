@@ -1179,12 +1179,19 @@
       if (label) {
         const mx = (x1 + x2) / 2;
         const my = (y1 + y2) / 2;
-        drawRoundBox(mx - 68, my - 12, 136, 24, 6, '#ffffff', color, 1.5);
-        ctx.fillStyle = color;
         ctx.font = '700 11px "Courier New", Courier, monospace';
+        const textW = ctx.measureText(label).width;
+        const pillW = textW + 14;
+        const pillH = 22;
+        // Place pill cleanly above horizontal arrows so it never overlaps frame boxes
+        const isHorizontal = Math.abs(y2 - y1) < 10;
+        const pillY = isHorizontal ? my - 26 : my - pillH / 2;
+
+        drawRoundBox(mx - pillW / 2, pillY, pillW, pillH, 6, '#ffffff', color, 1.5);
+        ctx.fillStyle = color;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(label, mx, my);
+        ctx.fillText(label, mx, pillY + pillH / 2);
       }
       ctx.restore();
     }
@@ -1283,9 +1290,12 @@
       }
 
       // STANDARD CALL STACK & MEMORY FRAMES VIEW
-      const frameW = Math.min(width * 0.43, 310);
-      const leftFrameX = width * 0.05;
-      const rightFrameX = width - frameW - width * 0.05;
+      const sideMargin = Math.max(14, width * 0.03);
+      const centerGap = Math.max(96, Math.min(148, width * 0.22));
+      const frameW = Math.min(310, (width - sideMargin * 2 - centerGap) / 2);
+      const totalSpan = frameW * 2 + centerGap;
+      const leftFrameX = (width - totalSpan) / 2;
+      const rightFrameX = leftFrameX + frameW + centerGap;
       const frameTopY = 66;
       const frameH = height - frameTopY - 18;
 
@@ -1350,7 +1360,7 @@
       }
 
       // Draw Connecting Arrow between Left and Right Frames
-      const midY = frameTopY + 70;
+      const midY = frameTopY + 76;
       if (vis.linkType === 'copy') {
         drawArrowBetween(
           leftFrameX + frameW + 4,
@@ -1374,9 +1384,9 @@
       } else if (vis.linkType === 'return') {
         drawArrowBetween(
           rightFrameX - 4,
-          midY + 65,
+          midY + 68,
           leftFrameX + frameW + 4,
-          midY + 65,
+          midY + 68,
           `return ${vis.returnVal}`,
           '#059669',
           false
