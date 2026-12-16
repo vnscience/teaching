@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trực Quan Hóa Cấu Trúc Điều Khiển C++</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['"Courier New"', 'Courier', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    .font-code {
+      font-family: "Courier New", Courier, monospace;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .code-line {
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .code-line-active {
+      background-color: rgba(37, 99, 235, 0.14);
+      border-left: 4px solid #2563eb;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #2563eb;
+      margin-top: -6px;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+  </style>
+</head>
+<body class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col bg-[#f8fafc] text-slate-900 selection:bg-blue-500/20 selection:text-blue-900">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300 bg-white/95 border border-slate-200 text-slate-800 px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-sm font-medium backdrop-blur-md">
+    <span id="toast-icon" class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+    <span id="toast-msg">Thông báo</span>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="border-b border-slate-200 bg-white/95 backdrop-blur-md shrink-0 z-30 shadow-2xs">
+    <div class="max-w-[1920px] mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-sm font-code font-bold text-white text-sm">
+          if()
+        </div>
+        <div class="flex items-baseline gap-2">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">
+            C++ Control Flow Visualizer
+          </h1>
+          <span class="text-xs text-slate-500 hidden xl:inline">Mô phỏng sơ đồ khối &amp; luồng thực thi C++</span>
+        </div>
+      </div>
+
+      <!-- Structure Tabs -->
+      <nav id="struct-tabs" class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/80 overflow-x-auto max-w-full">
+        <button data-struct="ifelse" class="struct-tab px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap bg-blue-600 text-white font-semibold shadow-sm">
+          1. if - else
+        </button>
+        <button data-struct="switchcase" class="struct-tab px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-white/80">
+          2. switch - case
+        </button>
+        <button data-struct="whileloop" class="struct-tab px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-white/80">
+          3. while
+        </button>
+        <button data-struct="dowhile" class="struct-tab px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-white/80">
+          4. do - while
+        </button>
+        <button data-struct="forloop" class="struct-tab px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-white/80">
+          5. for
+        </button>
+      </nav>
+
+      <!-- Type Badge & Sound Toggle -->
+      <div class="flex items-center gap-2">
+        <span id="badge-category" class="hidden xl:inline-block px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-code font-bold">
+          Cấu trúc rẽ nhánh
+        </span>
+        <button id="btn-sound" title="Bật/Tắt âm thanh hiệu ứng" class="p-1.5 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-slate-700 hover:text-slate-900 transition-colors flex items-center gap-1.5 text-xs font-medium">
+          <svg id="icon-sound-on" class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+          </svg>
+          <svg id="icon-sound-off" class="w-4 h-4 text-slate-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
+          </svg>
+          <span class="hidden sm:inline">Âm thanh</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Control & Input Bar -->
+  <section class="border-b border-slate-200 bg-slate-50/90 shrink-0">
+    <div class="max-w-[1920px] mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+      <!-- Left: Custom Inputs -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div id="dynamic-params" class="flex flex-wrap items-center gap-2"></div>
+
+        <button id="btn-apply" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-semibold text-xs sm:text-sm transition-all shadow-2xs">
+          Áp dụng
+        </button>
+        <button id="btn-random" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 active:scale-95 border border-slate-300 text-slate-700 font-medium text-xs sm:text-sm transition-all flex items-center gap-1.5 shadow-2xs">
+          <svg class="w-3.5 h-3.5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          Ngẫu nhiên
+        </button>
+      </div>
+
+      <!-- Right: Playback Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-1 bg-white p-0.5 rounded-xl border border-slate-200 shadow-2xs">
+          <button id="btn-reset" title="Về bước đầu" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
+            </svg>
+          </button>
+          <button id="btn-prev" title="Bước trước (Mũi tên Trái)" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <button id="btn-play" title="Chạy / Tạm dừng (Phím Space)" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm flex items-center gap-1.5 transition-all shadow-2xs">
+            <svg id="icon-play" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+            <svg id="icon-pause" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+            </svg>
+            <span id="play-label">Chạy</span>
+          </button>
+          <button id="btn-next" title="Bước tiếp (Mũi tên Phải)" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Speed Control -->
+        <div class="hidden md:flex items-center gap-2 bg-white px-2.5 py-1 rounded-xl border border-slate-200 shadow-2xs">
+          <span class="text-xs text-slate-500 font-medium">Tốc độ:</span>
+          <input id="speed-slider" type="range" min="0.5" max="3" step="0.25" value="1" class="w-16" />
+          <span id="speed-label" class="text-xs font-code font-bold text-blue-600 w-8">1.0x</span>
+        </div>
+
+        <!-- Step Counter -->
+        <div class="px-2.5 py-1 rounded-xl bg-white border border-slate-200 shadow-2xs text-xs sm:text-sm font-code text-slate-600">
+          Bước <span id="step-current" class="text-blue-600 font-bold">0</span>/<span id="step-total" class="text-slate-500">0</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main 2-Column Workspace (Fits 16:9 single screen) -->
+  <main class="flex-1 min-h-0 max-w-[1920px] w-full mx-auto px-4 py-3 grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+    
+    <!-- Left Column: Flowchart HTML5 Canvas (6 cols) -->
+    <div class="lg:col-span-6 flex flex-col min-h-[340px] lg:min-h-0">
+      <div class="relative flex-1 min-h-0 bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm flex flex-col">
+        <!-- Canvas Top Header -->
+        <div class="px-3.5 py-2 border-b border-slate-200 bg-slate-50/90 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span id="canvas-title" class="ml-1.5 text-sm font-bold text-slate-800">
+              Sơ đồ khối: if - else
+            </span>
+          </div>
+          <!-- Legend -->
+          <div class="flex flex-wrap items-center gap-2.5 text-xs font-medium text-slate-600">
+            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-blue-600 inline-block"></i> Đang chạy</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-emerald-600 inline-block"></i> Đúng (True)</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></i> Sai (False)</span>
+          </div>
+        </div>
+
+        <!-- Canvas Container -->
+        <div id="canvas-wrapper" class="relative flex-1 w-full h-full min-h-[260px] bg-[#f8fafc]">
+          <canvas id="flow-canvas" class="block w-full h-full"></canvas>
+        </div>
+
+        <!-- Bottom Shortcut Hint -->
+        <div class="px-3.5 py-1.5 border-t border-slate-200 bg-slate-50/90 flex items-center justify-between text-xs text-slate-500 shrink-0">
+          <span>Phím tắt: <kbd class="px-1.5 py-0.5 bg-white text-slate-700 rounded border border-slate-300 font-code font-bold">Space</kbd> Chạy/Dừng, <kbd class="px-1.5 py-0.5 bg-white text-slate-700 rounded border border-slate-300 font-code font-bold">←</kbd> <kbd class="px-1.5 py-0.5 bg-white text-slate-700 rounded border border-slate-300 font-code font-bold">→</kbd> Chuyển bước</span>
+          <span id="status-badge" class="font-code font-bold text-blue-600">Sẵn sàng</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Explanation, Variable Watch, Console Output, C++ Code (6 cols) -->
+    <div class="lg:col-span-6 flex flex-col gap-2.5 min-h-0">
+      
+      <!-- 1. Step Explanation Card -->
+      <div class="bg-white border border-slate-200 rounded-2xl px-4 py-2.5 shadow-sm shrink-0">
+        <div class="flex items-center justify-between mb-1">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-blue-600 flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Giải thích luồng điều khiển
+          </h2>
+          <span id="step-phase-badge" class="text-xs font-code font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
+            Khởi tạo
+          </span>
+        </div>
+        <p id="step-explanation" class="text-sm sm:text-[15px] text-slate-800 leading-snug">
+          Nhấn "Chạy" hoặc "Bước tiếp" để theo dõi đường đi của chương trình trên sơ đồ khối.
+        </p>
+      </div>
+
+      <!-- 2. Variable Watch & Console Output Row -->
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 shrink-0">
+        <!-- Variable Watch -->
+        <div class="sm:col-span-7 bg-white border border-slate-200 rounded-2xl px-3.5 py-2 shadow-sm">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-amber-600 mb-1.5">
+            Biến theo dõi (lowerCamelCase)
+          </div>
+          <div id="variable-watch" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <!-- Console Output -->
+        <div class="sm:col-span-5 bg-white border border-slate-200 rounded-2xl px-3.5 py-2 shadow-sm flex flex-col justify-between">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-1">
+            Màn hình kết quả (cout)
+          </div>
+          <div id="console-output" class="font-code text-xs sm:text-sm font-bold text-slate-800 bg-slate-100/90 border border-slate-200 rounded-lg px-2.5 py-1 min-h-[28px] overflow-x-auto whitespace-nowrap">
+            (chưa in ra gì)
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. C++ Demo Code Panel -->
+      <div class="flex-1 min-h-[210px] bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm flex flex-col">
+        <div class="px-4 py-2 border-b border-slate-200 bg-slate-50 flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 font-code text-xs font-bold">C++17</span>
+            <span id="cpp-filename" class="text-sm font-code font-bold text-slate-700">ifElseDemo.cpp</span>
+          </div>
+          <button id="btn-copy-code" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs text-slate-700 hover:text-slate-900 font-semibold transition-colors flex items-center gap-1.5 shadow-2xs">
+            <svg class="w-3.5 h-3.5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span id="copy-label">Copy C++</span>
+          </button>
+        </div>
+        <div id="cpp-code-container" class="flex-1 overflow-auto py-1.5 font-code text-[15px] sm:text-[16px] leading-[1.45] select-text bg-[#f8fafc]/70">
+          <!-- Code lines injected dynamically -->
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. WEB AUDIO API SOUND FX
+     * ============================================================================
+     */
+    class SoundFX {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq = 440, type = 'sine', duration = 0.07, gainVal = 0.05) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          gain.gain.setValueAtTime(gainVal, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + duration);
+        } catch (e) {}
+      }
+
+      step() {
+        this.playTone(520, 'sine', 0.055, 0.035);
+      }
+
+      success() {
+        this.playTone(587.33, 'triangle', 0.09, 0.05);
+        setTimeout(() => this.playTone(880, 'triangle', 0.14, 0.05), 75);
+      }
+
+      click() {
+        this.playTone(380, 'sine', 0.04, 0.03);
+      }
+    }
+
+    const sfx = new SoundFX();
+
+    /**
+     * ============================================================================
+     * 2. TOAST HELPER
+     * ============================================================================
+     */
+    let toastTimer = null;
+    function showToast(message, type = 'info') {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-msg');
+      const iconEl = document.getElementById('toast-icon');
+      msgEl.textContent = message;
+
+      iconEl.className = 'w-2.5 h-2.5 rounded-full ';
+      if (type === 'error') iconEl.className += 'bg-rose-500';
+      else if (type === 'success') iconEl.className += 'bg-emerald-500';
+      else iconEl.className += 'bg-blue-600';
+
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-3');
+      }, 2600);
+    }
+
+    /**
+     * ============================================================================
+     * 3. APPLICATION STATE & DEFAULT PARAMETERS
+     * ============================================================================
+     */
+    const state = {
+      struct: 'ifelse',
+      params: {
+        ifelse: { userScore: 7 },
+        switchcase: { dayNum: 3 },
+        whileloop: { limitVal: 4 },
+        dowhile: { startVal: 6, limitVal: 4 },
+        forloop: { maxCount: 4 }
+      },
+      steps: [],
+      stepIndex: 0,
+      isPlaying: false,
+      playTimer: null,
+      speed: 1.0
+    };
+
+    /**
+     * ============================================================================
+     * 4. C++ CODE TEMPLATES (lowerCamelCase) & SYNTAX HIGHLIGHTER
+     * ============================================================================
+     */
+    const CPP_META = {
+      ifelse: {
+        filename: 'ifElseDemo.cpp',
+        title: 'Sơ đồ khối: Cấu trúc rẽ nhánh if - else if - else',
+        category: 'Rẽ nhánh có điều kiện',
+        buildCode: (p) => [
+          '#include <iostream>',
+          'using namespace std;',
+          '',
+          'int main() {',
+          `    int userScore = ${p.ifelse.userScore};`,
+          '    if (userScore >= 8) {',
+          '        cout << "Xep loai: Gioi";',
+          '    } else if (userScore >= 5) {',
+          '        cout << "Xep loai: Dat";',
+          '    } else {',
+          '        cout << "Xep loai: Chua dat";',
+          '    }',
+          '    return 0;',
+          '}'
+        ]
+      },
+      switchcase: {
+        filename: 'switchCaseDemo.cpp',
+        title: 'Sơ đồ khối: Cấu trúc lựa chọn switch - case',
+        category: 'Rẽ nhánh theo giá trị',
+        buildCode: (p) => [
+          '#include <iostream>',
+          'using namespace std;',
+          '',
+          'int main() {',
+          `    int dayNum = ${p.switchcase.dayNum};`,
+          '    switch (dayNum) {',
+          '        case 2:',
+          '            cout << "Thu Hai"; break;',
+          '        case 3:',
+          '            cout << "Thu Ba"; break;',
+          '        case 4:',
+          '            cout << "Thu Tu"; break;',
+          '        default:',
+          '            cout << "Ngay khac"; break;',
+          '    }',
+          '    return 0;',
+          '}'
+        ]
+      },
+      whileloop: {
+        filename: 'whileLoopDemo.cpp',
+        title: 'Sơ đồ khối: Vòng lặp while (Kiểm tra điều kiện trước)',
+        category: 'Vòng lặp tiền kiểm',
+        buildCode: (p) => [
+          '#include <iostream>',
+          'using namespace std;',
+          '',
+          'int main() {',
+          `    int idx = 1, limitVal = ${p.whileloop.limitVal}, totalSum = 0;`,
+          '    while (idx <= limitVal) {',
+          '        totalSum += idx;',
+          '        idx++;',
+          '    }',
+          '    cout << "Tong = " << totalSum;',
+          '    return 0;',
+          '}'
+        ]
+      },
+      dowhile: {
+        filename: 'doWhileDemo.cpp',
+        title: 'Sơ đồ khối: Vòng lặp do - while (Thực hiện ít nhất 1 lần)',
+        category: 'Vòng lặp hậu kiểm',
+        buildCode: (p) => [
+          '#include <iostream>',
+          'using namespace std;',
+          '',
+          'int main() {',
+          `    int curNum = ${p.dowhile.startVal}, limitVal = ${p.dowhile.limitVal};`,
+          '    do {',
+          '        cout << curNum << " ";',
+          '        curNum++;',
+          '    } while (curNum <= limitVal);',
+          '    cout << "Ket thuc";',
+          '    return 0;',
+          '}'
+        ]
+      },
+      forloop: {
+        filename: 'forLoopDemo.cpp',
+        title: 'Sơ đồ khối: Vòng lặp for (Khởi tạo -> Điều kiện -> Cập nhật)',
+        category: 'Vòng lặp xác định',
+        buildCode: (p) => [
+          '#include <iostream>',
+          'using namespace std;',
+          '',
+          'int main() {',
+          `    int maxCount = ${p.forloop.maxCount}, sumEven = 0;`,
+          '    for (int i = 1; i <= maxCount; i++) {',
+          '        sumEven += i * 2;',
+          '    }',
+          '    cout << "Tong chan = " << sumEven;',
+          '    return 0;',
+          '}'
+        ]
+      }
+    };
+
+    function highlightCppLine(line) {
+      let escaped = line
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      if (escaped.trim().startsWith('//')) {
+        return `<span class="text-slate-400 italic">${escaped}</span>`;
+      }
+      if (escaped.trim().startsWith('#')) {
+        return `<span class="text-purple-600 font-medium">${escaped}</span>`;
+      }
+
+      escaped = escaped.replace(/(&quot;|")(.*?)(&quot;|")/g, '<span class="text-amber-700">$1$2$3</span>');
+
+      const keywords = /\b(int|using|namespace|std|return|for|while|do|if|else|switch|case|default|break)\b/g;
+      escaped = escaped.replace(keywords, '<span class="text-blue-700 font-semibold">$1</span>');
+
+      escaped = escaped.replace(/\b(main|cout)\b/g, '<span class="text-emerald-700 font-semibold">$1</span>');
+
+      return escaped;
+    }
+
+    /**
+     * ============================================================================
+     * 5. STEP GENERATORS FOR EACH CONTROL STRUCTURE
+     * ============================================================================
+     */
+
+    // 5.1 IF - ELSE
+    function generateIfElseSteps(p) {
+      const userScore = p.userScore;
+      const steps = [];
+
+      steps.push({
+        phase: 'Khởi tạo biến',
+        line: 5,
+        activeNode: 'start',
+        activeEdge: 'start_cond1',
+        vars: { userScore },
+        output: '',
+        explanation: `Khởi tạo biến userScore = ${userScore}. Bắt đầu đi vào cấu trúc rẽ nhánh if - else if - else.`
+      });
+
+      const cond1 = userScore >= 8;
+      steps.push({
+        phase: 'Kiểm tra if',
+        line: 6,
+        activeNode: 'cond1',
+        branchResult: cond1,
+        activeEdge: cond1 ? 'cond1_true' : 'cond1_false',
+        vars: { userScore, 'userScore >= 8': cond1 ? 'true' : 'false' },
+        output: '',
+        explanation: cond1
+          ? `Điều kiện (userScore >= 8) là ĐÚNG (${userScore} >= 8). Chương trình rẽ vào nhánh if đầu tiên.`
+          : `Điều kiện (userScore >= 8) là SAI (${userScore} < 8). Chương trình bỏ qua nhánh if và chuyển sang kiểm tra else if.`
+      });
+
+      if (cond1) {
+        steps.push({
+          phase: 'Thực thi nhánh if',
+          line: 7,
+          activeNode: 'act1',
+          activeEdge: 'act1_end',
+          vars: { userScore },
+          output: 'Xep loai: Gioi',
+          explanation: 'Thực thi câu lệnh trong khối if: in ra màn hình "Xep loai: Gioi", sau đó thoát khỏi toàn bộ khối if-else.'
+        });
+      } else {
+        const cond2 = userScore >= 5;
+        steps.push({
+          phase: 'Kiểm tra else if',
+          line: 8,
+          activeNode: 'cond2',
+          branchResult: cond2,
+          activeEdge: cond2 ? 'cond2_true' : 'cond2_false',
+          vars: { userScore, 'userScore >= 5': cond2 ? 'true' : 'false' },
+          output: '',
+          explanation: cond2
+            ? `Điều kiện (userScore >= 5) là ĐÚNG (${userScore} >= 5). Chương trình rẽ vào nhánh else if.`
+            : `Điều kiện (userScore >= 5) là SAI (${userScore} < 5). Chương trình đi tiếp xuống nhánh else cuối cùng.`
+        });
+
+        if (cond2) {
+          steps.push({
+            phase: 'Thực thi else if',
+            line: 9,
+            activeNode: 'act2',
+            activeEdge: 'act2_end',
+            vars: { userScore },
+            output: 'Xep loai: Dat',
+            explanation: 'Thực thi câu lệnh trong khối else if: in ra màn hình "Xep loai: Dat", sau đó thoát khỏi khối if-else.'
+          });
+        } else {
+          steps.push({
+            phase: 'Thực thi else',
+            line: 11,
+            activeNode: 'act3',
+            activeEdge: 'act3_end',
+            vars: { userScore },
+            output: 'Xep loai: Chua dat',
+            explanation: 'Tất cả điều kiện trên đều sai nên chương trình thực thi khối else: in ra "Xep loai: Chua dat".'
+          });
+        }
+      }
+
+      steps.push({
+        phase: 'Kết thúc',
+        line: 13,
+        activeNode: 'end',
+        isDone: true,
+        vars: { userScore },
+        output: steps[steps.length - 1].output,
+        explanation: 'Hoàn tất cấu trúc rẽ nhánh if - else if - else và kết thúc hàm main().'
+      });
+
+      return steps;
+    }
+
+    // 5.2 SWITCH - CASE
+    function generateSwitchSteps(p) {
+      const dayNum = p.dayNum;
+      const steps = [];
+
+      steps.push({
+        phase: 'Khởi tạo biến',
+        line: 5,
+        activeNode: 'start',
+        activeEdge: 'start_sw',
+        vars: { dayNum },
+        output: '',
+        explanation: `Khởi tạo biến dayNum = ${dayNum}. Chuẩn bị đưa giá trị dayNum vào biểu thức switch(dayNum).`
+      });
+
+      steps.push({
+        phase: 'Đánh giá switch',
+        line: 6,
+        activeNode: 'sw',
+        activeEdge: dayNum === 2 ? 'sw_c2' : dayNum === 3 ? 'sw_c3' : dayNum === 4 ? 'sw_c4' : 'sw_def',
+        vars: { dayNum },
+        output: '',
+        explanation: `So khớp giá trị dayNum = ${dayNum} với các nhãn case (2, 3, 4) hoặc default.`
+      });
+
+      if (dayNum === 2) {
+        steps.push({
+          phase: 'Khớp case 2',
+          line: 8,
+          activeNode: 'c2',
+          branchResult: true,
+          activeEdge: 'c2_end',
+          vars: { dayNum, matchedCase: 'case 2' },
+          output: 'Thu Hai',
+          explanation: 'Khớp nhãn case 2: In ra "Thu Hai" và gặp lệnh break; để thoát ngay khỏi khối switch.'
+        });
+      } else if (dayNum === 3) {
+        steps.push({
+          phase: 'Khớp case 3',
+          line: 10,
+          activeNode: 'c3',
+          branchResult: true,
+          activeEdge: 'c3_end',
+          vars: { dayNum, matchedCase: 'case 3' },
+          output: 'Thu Ba',
+          explanation: 'Khớp nhãn case 3: In ra "Thu Ba" và gặp lệnh break; để thoát ngay khỏi khối switch.'
+        });
+      } else if (dayNum === 4) {
+        steps.push({
+          phase: 'Khớp case 4',
+          line: 12,
+          activeNode: 'c4',
+          branchResult: true,
+          activeEdge: 'c4_end',
+          vars: { dayNum, matchedCase: 'case 4' },
+          output: 'Thu Tu',
+          explanation: 'Khớp nhãn case 4: In ra "Thu Tu" và gặp lệnh break; để thoát ngay khỏi khối switch.'
+        });
+      } else {
+        steps.push({
+          phase: 'Nhánh default',
+          line: 14,
+          activeNode: 'def',
+          branchResult: true,
+          activeEdge: 'def_end',
+          vars: { dayNum, matchedCase: 'default' },
+          output: 'Ngay khac',
+          explanation: `Giá trị dayNum = ${dayNum} không khớp case nào nên đi vào nhánh default: In ra "Ngay khac" và thoát.`
+        });
+      }
+
+      steps.push({
+        phase: 'Kết thúc',
+        line: 16,
+        activeNode: 'end',
+        isDone: true,
+        vars: { dayNum },
+        output: steps[steps.length - 1].output,
+        explanation: 'Thoát khỏi cấu trúc switch - case và kết thúc chương trình.'
+      });
+
+      return steps;
+    }
+
+    // 5.3 WHILE LOOP
+    function generateWhileSteps(p) {
+      const limitVal = p.limitVal;
+      let idx = 1;
+      let totalSum = 0;
+      const steps = [];
+
+      steps.push({
+        phase: 'Khởi tạo',
+        line: 5,
+        activeNode: 'init',
+        activeEdge: 'init_cond',
+        vars: { idx, limitVal, totalSum },
+        output: '',
+        explanation: `Khởi tạo biến đếm idx = 1, giới hạn limitVal = ${limitVal} và tổng tích lũy totalSum = 0.`
+      });
+
+      let guard = 0;
+      while (idx <= limitVal && guard < 25) {
+        guard++;
+        steps.push({
+          phase: `Kiểm tra lặp #${guard}`,
+          line: 6,
+          activeNode: 'cond',
+          branchResult: true,
+          activeEdge: 'cond_true',
+          vars: { idx, limitVal, totalSum, 'idx <= limitVal': 'true' },
+          output: '',
+          explanation: `Kiểm tra điều kiện trước khi lặp: (idx <= limitVal) tức (${idx} <= ${limitVal}) là ĐÚNG. Đi vào thân vòng lặp.`
+        });
+
+        totalSum += idx;
+        steps.push({
+          phase: 'Cộng tích lũy',
+          line: 7,
+          activeNode: 'body',
+          activeEdge: 'body_inc',
+          vars: { idx, limitVal, totalSum },
+          output: '',
+          explanation: `Thực hiện thân vòng lặp: totalSum += idx ⇒ totalSum = ${totalSum}.`
+        });
+
+        idx++;
+        steps.push({
+          phase: 'Tăng biến đếm',
+          line: 8,
+          activeNode: 'inc',
+          activeEdge: 'inc_cond',
+          vars: { idx, limitVal, totalSum },
+          output: '',
+          explanation: `Tăng biến đếm idx++ lên ${idx}, sau đó quay ngược lại đỉnh điều kiện while để kiểm tra tiếp.`
+        });
+      }
+
+      steps.push({
+        phase: 'Điều kiện Sai',
+        line: 6,
+        activeNode: 'cond',
+        branchResult: false,
+        activeEdge: 'cond_false',
+        vars: { idx, limitVal, totalSum, 'idx <= limitVal': 'false' },
+        output: '',
+        explanation: `Kiểm tra điều kiện: (${idx} <= ${limitVal}) là SAI. Vòng lặp while dừng lại và thoát ra ngoài.`
+      });
+
+      steps.push({
+        phase: 'Kết thúc',
+        line: 10,
+        activeNode: 'end',
+        isDone: true,
+        vars: { idx, limitVal, totalSum },
+        output: `Tong = ${totalSum}`,
+        explanation: `In kết quả cuối cùng: "Tong = ${totalSum}" và kết thúc chương trình.`
+      });
+
+      return steps;
+    }
+
+    // 5.4 DO - WHILE LOOP
+    function generateDoWhileSteps(p) {
+      let curNum = p.startVal;
+      const limitVal = p.limitVal;
+      let printed = [];
+      const steps = [];
+
+      steps.push({
+        phase: 'Khởi tạo',
+        line: 5,
+        activeNode: 'init',
+        activeEdge: 'init_body',
+        vars: { curNum, limitVal },
+        output: '',
+        explanation: `Khởi tạo curNum = ${curNum}, limitVal = ${limitVal}. Đặc điểm của do-while là chạy thân vòng lặp TRƯỚC rồi mới kiểm tra điều kiện.`
+      });
+
+      let guard = 0;
+      do {
+        guard++;
+        printed.push(curNum);
+        steps.push({
+          phase: `Thực thi lần #${guard}`,
+          line: 7,
+          activeNode: 'body',
+          activeEdge: 'body_inc',
+          vars: { curNum, limitVal },
+          output: printed.join(' '),
+          explanation: `Thực thi khối lệnh bên trong do { ... }: In ra curNum = ${curNum} (không cần kiểm tra điều kiện trước).`
+        });
+
+        curNum++;
+        steps.push({
+          phase: 'Tăng curNum',
+          line: 8,
+          activeNode: 'inc',
+          activeEdge: 'inc_cond',
+          vars: { curNum, limitVal },
+          output: printed.join(' '),
+          explanation: `Tăng curNum++ lên ${curNum}, chuẩn bị đi xuống cuối vòng lặp để kiểm tra điều kiện while.`
+        });
+
+        const cond = curNum <= limitVal;
+        steps.push({
+          phase: 'Kiểm tra cuối lặp',
+          line: 9,
+          activeNode: 'cond',
+          branchResult: cond,
+          activeEdge: cond ? 'cond_true' : 'cond_false',
+          vars: { curNum, limitVal, 'curNum <= limitVal': cond ? 'true' : 'false' },
+          output: printed.join(' '),
+          explanation: cond
+            ? `Kiểm tra while (${curNum} <= ${limitVal}) là ĐÚNG ⇒ Quay lại đầu khối do để lặp tiếp!`
+            : `Kiểm tra while (${curNum} <= ${limitVal}) là SAI ⇒ Thoát khỏi vòng lặp do-while.`
+        });
+      } while (curNum <= limitVal && guard < 20);
+
+      steps.push({
+        phase: 'Kết thúc',
+        line: 10,
+        activeNode: 'end',
+        isDone: true,
+        vars: { curNum, limitVal },
+        output: `${printed.join(' ')} Ket thuc`,
+        explanation: `Vòng lặp do-while đã chạy tổng cộng ${guard} lần (luôn tối thiểu 1 lần kể cả khi ban đầu curNum > limitVal).`
+      });
+
+      return steps;
+    }
+
+    // 5.5 FOR LOOP
+    function generateForSteps(p) {
+      const maxCount = p.maxCount;
+      let sumEven = 0;
+      const steps = [];
+
+      steps.push({
+        phase: 'Khởi tạo ngoài',
+        line: 5,
+        activeNode: 'start',
+        activeEdge: 'start_init',
+        vars: { maxCount, sumEven },
+        output: '',
+        explanation: `Khởi tạo maxCount = ${maxCount} và sumEven = 0 trước khi bước vào vòng lặp for.`
+      });
+
+      let i = 1;
+      steps.push({
+        phase: '1. Khởi tạo for',
+        line: 6,
+        activeNode: 'init',
+        activeEdge: 'init_cond',
+        vars: { i, maxCount, sumEven },
+        output: '',
+        explanation: 'Bước 1 của vòng lặp for (chỉ chạy 1 lần duy nhất): Khởi tạo biến lặp int i = 1.'
+      });
+
+      let guard = 0;
+      while (i <= maxCount && guard < 25) {
+        guard++;
+        steps.push({
+          phase: '2. Kiểm tra điều kiện',
+          line: 6,
+          activeNode: 'cond',
+          branchResult: true,
+          activeEdge: 'cond_true',
+          vars: { i, maxCount, sumEven, 'i <= maxCount': 'true' },
+          output: '',
+          explanation: `Bước 2 của for: Kiểm tra điều kiện (i <= maxCount) tức (${i} <= ${maxCount}) là ĐÚNG ⇒ Vào thân vòng lặp.`
+        });
+
+        sumEven += i * 2;
+        steps.push({
+          phase: '3. Thân vòng lặp',
+          line: 7,
+          activeNode: 'body',
+          activeEdge: 'body_upd',
+          vars: { i, 'i * 2': i * 2, sumEven },
+          output: '',
+          explanation: `Bước 3 của for: Thực thi thân vòng lặp sumEven += ${i} * 2 ⇒ sumEven = ${sumEven}.`
+        });
+
+        i++;
+        steps.push({
+          phase: '4. Cập nhật biến lặp',
+          line: 6,
+          activeNode: 'upd',
+          activeEdge: 'upd_cond',
+          vars: { i, maxCount, sumEven },
+          output: '',
+          explanation: `Bước 4 của for: Thực hiện biểu thức cập nhật i++ (i tăng lên ${i}), sau đó quay lại Bước 2 kiểm tra điều kiện.`
+        });
+      }
+
+      steps.push({
+        phase: '2. Điều kiện Sai',
+        line: 6,
+        activeNode: 'cond',
+        branchResult: false,
+        activeEdge: 'cond_false',
+        vars: { i, maxCount, sumEven, 'i <= maxCount': 'false' },
+        output: '',
+        explanation: `Kiểm tra điều kiện (${i} <= ${maxCount}) là SAI ⇒ Kết thúc vòng lặp for và chuyển xuống lệnh bên dưới.`
+      });
+
+      steps.push({
+        phase: 'Kết thúc',
+        line: 9,
+        activeNode: 'end',
+        isDone: true,
+        vars: { i, maxCount, sumEven },
+        output: `Tong chan = ${sumEven}`,
+        explanation: `In kết quả cuối cùng: "Tong chan = ${sumEven}" và kết thúc chương trình.`
+      });
+
+      return steps;
+    }
+
+    /**
+     * ============================================================================
+     * 6. DYNAMIC PARAMETERS & UI RENDERING
+     * ============================================================================
+     */
+    function renderDynamicParams() {
+      const container = document.getElementById('dynamic-params');
+      container.innerHTML = '';
+
+      if (state.struct === 'ifelse') {
+        container.innerHTML = `
+          <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-xl px-2.5 py-1 shadow-2xs">
+            <label class="text-xs sm:text-sm font-code font-bold text-slate-600">userScore (0..10):</label>
+            <input id="inp-score" type="number" min="0" max="10" value="${state.params.ifelse.userScore}" class="bg-transparent text-xs sm:text-sm font-code font-bold text-blue-600 w-12 focus:outline-none" />
+          </div>
+        `;
+      } else if (state.struct === 'switchcase') {
+        container.innerHTML = `
+          <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-xl px-2.5 py-1 shadow-2xs">
+            <label class="text-xs sm:text-sm font-code font-bold text-slate-600">dayNum (2..8):</label>
+            <input id="inp-day" type="number" min="1" max="8" value="${state.params.switchcase.dayNum}" class="bg-transparent text-xs sm:text-sm font-code font-bold text-blue-600 w-12 focus:outline-none" />
+          </div>
+        `;
+      } else if (state.struct === 'whileloop') {
+        container.innerHTML = `
+          <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-xl px-2.5 py-1 shadow-2xs">
+            <label class="text-xs sm:text-sm font-code font-bold text-slate-600">limitVal (0..8):</label>
+            <input id="inp-limit" type="number" min="0" max="8" value="${state.params.whileloop.limitVal}" class="bg-transparent text-xs sm:text-sm font-code font-bold text-blue-600 w-12 focus:outline-none" />
+          </div>
+        `;
+      } else if (state.struct === 'dowhile') {
+        container.innerHTML = `
+          <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-xl px-2.5 py-1 shadow-2xs">
+            <label class="text-xs sm:text-sm font-code font-bold text-slate-600">startVal:</label>
+            <input id="inp-start" type="number" min="1" max="10" value="${state.params.dowhile.startVal}" class="bg-transparent text-xs sm:text-sm font-code font-bold text-blue-600 w-12 focus:outline-none" />
+          </div>
+          <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-xl px-2.5 py-1 shadow-2xs">
+            <label class="text-xs sm:text-sm font-code font-bold text-slate-600">limitVal:</label>
+            <input id="inp-dwlimit" type="number" min="1" max="10" value="${state.params.dowhile.limitVal}" class="bg-transparent text-xs sm:text-sm font-code font-bold text-amber-700 w-12 focus:outline-none" />
+          </div>
+        `;
+      } else if (state.struct === 'forloop') {
+        container.innerHTML = `
+          <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-xl px-2.5 py-1 shadow-2xs">
+            <label class="text-xs sm:text-sm font-code font-bold text-slate-600">maxCount (0..8):</label>
+            <input id="inp-max" type="number" min="0" max="8" value="${state.params.forloop.maxCount}" class="bg-transparent text-xs sm:text-sm font-code font-bold text-blue-600 w-12 focus:outline-none" />
+          </div>
+        `;
+      }
+    }
+
+    function renderCppCode() {
+      const meta = CPP_META[state.struct];
+      const codeLines = meta.buildCode(state.params);
+      document.getElementById('cpp-filename').textContent = meta.filename;
+      document.getElementById('canvas-title').textContent = meta.title;
+      document.getElementById('badge-category').textContent = meta.category;
+
+      const container = document.getElementById('cpp-code-container');
+      container.innerHTML = codeLines
+        .map((line, idx) => {
+          const lineNum = idx + 1;
+          return `
+            <div id="code-line-${lineNum}" class="code-line px-3 py-0.5 flex items-start gap-3 border-l-[4px] border-transparent">
+              <span class="text-slate-400 select-none w-5 text-right shrink-0">${lineNum}</span>
+              <pre class="whitespace-pre font-code text-slate-900 overflow-x-visible">${highlightCppLine(line) || ' '}</pre>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function updateRightPanel() {
+      const step = state.steps[state.stepIndex];
+      if (!step) return;
+
+      document.getElementById('step-current').textContent = state.stepIndex + 1;
+      document.getElementById('step-total').textContent = state.steps.length;
+
+      const phaseBadge = document.getElementById('step-phase-badge');
+      phaseBadge.textContent = step.phase;
+      phaseBadge.className = step.isDone
+        ? 'text-xs font-code font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200'
+        : 'text-xs font-code font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200';
+
+      document.getElementById('step-explanation').textContent = step.explanation;
+      document.getElementById('status-badge').textContent = step.isDone ? 'Hoàn thành' : 'Đang chạy';
+      document.getElementById('status-badge').className = step.isDone
+        ? 'font-code text-emerald-600 font-bold'
+        : 'font-code text-blue-600 font-bold';
+
+      const outEl = document.getElementById('console-output');
+      outEl.textContent = step.output ? step.output : '(chưa in ra gì)';
+      outEl.className = step.output
+        ? 'font-code text-xs sm:text-sm font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1 min-h-[28px] overflow-x-auto whitespace-nowrap'
+        : 'font-code text-xs sm:text-sm font-bold text-slate-400 bg-slate-100/90 border border-slate-200 rounded-lg px-2.5 py-1 min-h-[28px] overflow-x-auto whitespace-nowrap';
+
+      const watchContainer = document.getElementById('variable-watch');
+      watchContainer.innerHTML = Object.entries(step.vars || {})
+        .map(([k, v]) => {
+          const valColor = v === 'true' ? 'text-emerald-700' : v === 'false' ? 'text-rose-600' : 'text-blue-700';
+          return `
+            <div class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 font-code text-xs sm:text-sm flex items-center gap-1.5">
+              <span class="text-slate-600 font-medium">${k}:</span>
+              <span class="${valColor} font-bold">${v}</span>
+            </div>
+          `;
+        })
+        .join('');
+
+      document.querySelectorAll('.code-line').forEach(el => el.classList.remove('code-line-active'));
+      if (step.line) {
+        const activeEl = document.getElementById(`code-line-${step.line}`);
+        if (activeEl) {
+          activeEl.classList.add('code-line-active');
+          activeEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+      }
+    }
+
+    function rebuildSteps(resetIndex = true) {
+      pausePlayback();
+      if (state.struct === 'ifelse') {
+        state.steps = generateIfElseSteps(state.params.ifelse);
+      } else if (state.struct === 'switchcase') {
+        state.steps = generateSwitchSteps(state.params.switchcase);
+      } else if (state.struct === 'whileloop') {
+        state.steps = generateWhileSteps(state.params.whileloop);
+      } else if (state.struct === 'dowhile') {
+        state.steps = generateDoWhileSteps(state.params.dowhile);
+      } else if (state.struct === 'forloop') {
+        state.steps = generateForSteps(state.params.forloop);
+      }
+
+      if (resetIndex) state.stepIndex = 0;
+      renderCppCode();
+      updateRightPanel();
+    }
+
+    /**
+     * ============================================================================
+     * 7. HIGH-DPI FLOWCHART HTML5 CANVAS RENDERER
+     * ============================================================================
+     */
+    const canvas = document.getElementById('flow-canvas');
+    const ctx = canvas.getContext('2d');
+    const canvasWrapper = document.getElementById('canvas-wrapper');
+
+    function resizeCanvas() {
+      const rect = canvasWrapper.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(260, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    // Flowchart Shape Primitives
+    function getBoxStyle(status) {
+      let bg = '#ffffff';
+      let border = '#94a3b8';
+      let textCol = '#0f172a';
+      let lw = 2;
+
+      if (status === 'active') {
+        bg = '#dbeafe';
+        border = '#2563eb';
+        textCol = '#1e3a8a';
+        lw = 3;
+      } else if (status === 'done') {
+        bg = '#d1fae5';
+        border = '#059669';
+        textCol = '#065f46';
+        lw = 3;
+      }
+      return { bg, border, textCol, lw };
+    }
+
+    // 1. Khối Bắt đầu / Kết thúc: Hình ovan nhỏ
+    function drawOvalBox(cx, cy, w, h, text, status = 'idle') {
+      const { bg, border, textCol, lw } = getBoxStyle(status);
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, w / 2, h / 2, 0, 0, Math.PI * 2);
+      ctx.fillStyle = bg;
+      ctx.fill();
+      ctx.lineWidth = lw;
+      ctx.strokeStyle = border;
+      ctx.stroke();
+
+      ctx.fillStyle = textCol;
+      ctx.font = '700 12px "Courier New", Courier, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, cx, cy);
+      ctx.restore();
+    }
+
+    // 2. Khối Gán / Tính toán: Hình chữ nhật
+    function drawProcessBox(cx, cy, w, h, text, status = 'idle') {
+      const { bg, border, textCol, lw } = getBoxStyle(status);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(cx - w / 2, cy - h / 2, w, h);
+      ctx.fillStyle = bg;
+      ctx.fill();
+      ctx.lineWidth = lw;
+      ctx.strokeStyle = border;
+      ctx.stroke();
+
+      ctx.fillStyle = textCol;
+      ctx.font = '700 13px "Courier New", Courier, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, cx, cy);
+      ctx.restore();
+    }
+
+    // 3. Khối Nhập / Xuất (cout / cin): Hình bình hành
+    function drawParallelogramBox(cx, cy, w, h, text, status = 'idle') {
+      const { bg, border, textCol, lw } = getBoxStyle(status);
+      const skew = 14;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cx - w / 2 + skew, cy - h / 2);
+      ctx.lineTo(cx + w / 2 + skew, cy - h / 2);
+      ctx.lineTo(cx + w / 2 - skew, cy + h / 2);
+      ctx.lineTo(cx - w / 2 - skew, cy + h / 2);
+      ctx.closePath();
+
+      ctx.fillStyle = bg;
+      ctx.fill();
+      ctx.lineWidth = lw;
+      ctx.strokeStyle = border;
+      ctx.stroke();
+
+      ctx.fillStyle = textCol;
+      ctx.font = '700 12px "Courier New", Courier, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const lines = String(text).split('\n');
+      if (lines.length === 1) {
+        ctx.fillText(text, cx, cy);
+      } else {
+        ctx.fillText(lines[0], cx + 2, cy - 8);
+        ctx.fillText(lines[1], cx - 2, cy + 8);
+      }
+      ctx.restore();
+    }
+
+    // 4. Khối Điều kiện: Hình thoi
+    function drawDiamondBox(cx, cy, w, h, text, status = 'idle') {
+      let bg = '#ffffff';
+      let border = '#d97706';
+      let textCol = '#78350f';
+      let lw = 2;
+
+      if (status === 'active') {
+        bg = '#fef3c7';
+        border = '#2563eb';
+        textCol = '#1e3a8a';
+        lw = 3;
+      } else if (status === 'true') {
+        bg = '#d1fae5';
+        border = '#059669';
+        textCol = '#065f46';
+        lw = 3;
+      } else if (status === 'false') {
+        bg = '#ffe4e6';
+        border = '#e11d48';
+        textCol = '#9f1239';
+        lw = 3;
+      }
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - h / 2);
+      ctx.lineTo(cx + w / 2, cy);
+      ctx.lineTo(cx, cy + h / 2);
+      ctx.lineTo(cx - w / 2, cy);
+      ctx.closePath();
+
+      ctx.fillStyle = bg;
+      ctx.fill();
+      ctx.lineWidth = lw;
+      ctx.strokeStyle = border;
+      ctx.stroke();
+
+      ctx.fillStyle = textCol;
+      ctx.font = '700 13px "Courier New", Courier, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, cx, cy);
+      ctx.restore();
+    }
+
+    function drawConnector(points, active = false, label = '', labelOffset = { x: 0, y: -8 }, colorOverride = null) {
+      const strokeCol = colorOverride || (active ? '#2563eb' : '#94a3b8');
+      ctx.save();
+      ctx.strokeStyle = strokeCol;
+      ctx.fillStyle = strokeCol;
+      ctx.lineWidth = active ? 3 : 1.75;
+
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, points[0].y);
+      for (let i = 1; i < points.length; i++) {
+        ctx.lineTo(points[i].x, points[i].y);
+      }
+      ctx.stroke();
+
+      // Arrowhead at final segment
+      const p1 = points[points.length - 2];
+      const p2 = points[points.length - 1];
+      const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+      const headLen = active ? 9 : 7;
+      ctx.beginPath();
+      ctx.moveTo(p2.x, p2.y);
+      ctx.lineTo(p2.x - headLen * Math.cos(angle - Math.PI / 6), p2.y - headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(p2.x - headLen * Math.cos(angle + Math.PI / 6), p2.y - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+
+      if (label) {
+        const midX = (points[0].x + points[1].x) / 2 + labelOffset.x;
+        const midY = (points[0].y + points[1].y) / 2 + labelOffset.y;
+        ctx.font = '700 12px "Courier New", Courier, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, midX, midY);
+      }
+      ctx.restore();
+    }
+
+    function getNodeStatus(step, nodeId) {
+      if (step.activeNode !== nodeId) return 'idle';
+      if (step.isDone) return 'done';
+      if (step.branchResult === true) return 'true';
+      if (step.branchResult === false) return 'false';
+      return 'active';
+    }
+
+    function renderFlowchart(width, height, step) {
+      const s = state.struct;
+
+      if (s === 'ifelse') {
+        const x1 = width * 0.30;
+        const x2 = width * 0.72;
+        const yOvalStart = height * 0.07;
+        const yAssign = height * 0.19;
+        const yC1 = height * 0.37;
+        const yC2 = height * 0.60;
+        const yA3 = height * 0.80;
+        const yEnd = height * 0.93;
+
+        // Connectors
+        drawConnector([{ x: x1, y: yOvalStart + 13 }, { x: x1, y: yAssign - 16 }], step.activeEdge === 'start_cond1');
+        drawConnector([{ x: x1, y: yAssign + 16 }, { x: x1, y: yC1 - 28 }], step.activeEdge === 'start_cond1');
+        drawConnector([{ x: x1 + 85, y: yC1 }, { x: x2 - 84, y: yC1 }], step.activeEdge === 'cond1_true', 'True', { x: 0, y: -11 }, step.activeEdge === 'cond1_true' ? '#059669' : null);
+        drawConnector([{ x: x1, y: yC1 + 28 }, { x: x1, y: yC2 - 28 }], step.activeEdge === 'cond1_false', 'False', { x: -24, y: 0 }, step.activeEdge === 'cond1_false' ? '#e11d48' : null);
+
+        drawConnector([{ x: x1 + 85, y: yC2 }, { x: x2 - 84, y: yC2 }], step.activeEdge === 'cond2_true', 'True', { x: 0, y: -11 }, step.activeEdge === 'cond2_true' ? '#059669' : null);
+        drawConnector([{ x: x1, y: yC2 + 28 }, { x: x1, y: yA3 - 18 }], step.activeEdge === 'cond2_false', 'False', { x: -24, y: 0 }, step.activeEdge === 'cond2_false' ? '#e11d48' : null);
+
+        // To End
+        drawConnector([{ x: x2, y: yC1 + 18 }, { x: x2, y: yEnd }, { x: x1 + 52, y: yEnd }], step.activeEdge === 'act1_end');
+        drawConnector([{ x: x2 - 20, y: yC2 + 18 }, { x: x2 - 20, y: yEnd - 5 }, { x: x1 + 52, y: yEnd - 5 }], step.activeEdge === 'act2_end');
+        drawConnector([{ x: x1, y: yA3 + 18 }, { x: x1, y: yEnd - 13 }], step.activeEdge === 'act3_end');
+
+        // Nodes
+        drawOvalBox(x1, yOvalStart, 96, 26, 'Bắt đầu', step.activeNode === 'start' ? 'active' : 'idle');
+        drawProcessBox(x1, yAssign, 155, 32, `userScore = ${state.params.ifelse.userScore}`, getNodeStatus(step, 'start'));
+        drawDiamondBox(x1, yC1, 170, 56, 'userScore >= 8?', getNodeStatus(step, 'cond1'));
+        drawParallelogramBox(x2, yC1, 154, 36, 'cout << "Gioi"', getNodeStatus(step, 'act1'));
+
+        drawDiamondBox(x1, yC2, 170, 56, 'userScore >= 5?', getNodeStatus(step, 'cond2'));
+        drawParallelogramBox(x2, yC2, 154, 36, 'cout << "Dat"', getNodeStatus(step, 'act2'));
+
+        drawParallelogramBox(x1, yA3, 172, 36, 'cout << "Chua dat"', getNodeStatus(step, 'act3'));
+        drawOvalBox(x1, yEnd, 102, 26, 'Kết thúc', getNodeStatus(step, 'end'));
+
+      } else if (s === 'switchcase') {
+        const cx = width * 0.50;
+        const yOvalStart = height * 0.07;
+        const yAssign = height * 0.19;
+        const ySw = height * 0.37;
+        const yCases = height * 0.64;
+        const yEnd = height * 0.90;
+        const cols = [width * 0.15, width * 0.38, width * 0.62, width * 0.85];
+
+        drawConnector([{ x: cx, y: yOvalStart + 13 }, { x: cx, y: yAssign - 16 }], step.activeEdge === 'start_sw');
+        drawConnector([{ x: cx, y: yAssign + 16 }, { x: cx, y: ySw - 26 }], step.activeEdge === 'start_sw');
+
+        const edges = ['sw_c2', 'sw_c3', 'sw_c4', 'sw_def'];
+        const endEdges = ['c2_end', 'c3_end', 'c4_end', 'def_end'];
+        const labels = ['== 2', '== 3', '== 4', 'khác'];
+
+        cols.forEach((colX, idx) => {
+          const isAct = step.activeEdge === edges[idx];
+          drawConnector(
+            [{ x: cx, y: ySw + 26 }, { x: colX, y: yCases - 22 }],
+            isAct,
+            labels[idx],
+            { x: idx < 2 ? -18 : 18, y: -4 },
+            isAct ? '#059669' : null
+          );
+          drawConnector(
+            [{ x: colX, y: yCases + 22 }, { x: cx, y: yEnd - 14 }],
+            step.activeEdge === endEdges[idx],
+            'break;',
+            { x: idx < 2 ? -22 : 22, y: 0 }
+          );
+        });
+
+        drawOvalBox(cx, yOvalStart, 96, 26, 'Bắt đầu', step.activeNode === 'start' ? 'active' : 'idle');
+        drawProcessBox(cx, yAssign, 145, 32, `dayNum = ${state.params.switchcase.dayNum}`, getNodeStatus(step, 'start'));
+        drawDiamondBox(cx, ySw, 175, 52, 'switch(dayNum)', getNodeStatus(step, 'sw'));
+
+        drawParallelogramBox(cols[0], yCases, 114, 44, 'case 2:\n"Thu Hai"', getNodeStatus(step, 'c2'));
+        drawParallelogramBox(cols[1], yCases, 114, 44, 'case 3:\n"Thu Ba"', getNodeStatus(step, 'c3'));
+        drawParallelogramBox(cols[2], yCases, 114, 44, 'case 4:\n"Thu Tu"', getNodeStatus(step, 'c4'));
+        drawParallelogramBox(cols[3], yCases, 118, 44, 'default:\n"Ngay khac"', getNodeStatus(step, 'def'));
+
+        drawOvalBox(cx, yEnd, 102, 26, 'Kết thúc', getNodeStatus(step, 'end'));
+
+      } else if (s === 'whileloop') {
+        const cx = width * 0.42;
+        const loopX = width * 0.78;
+        const yOvalStart = height * 0.06;
+        const yInit = height * 0.18;
+        const yCond = height * 0.37;
+        const yBody = height * 0.57;
+        const yInc = height * 0.72;
+        const yOut = height * 0.85;
+        const yEnd = height * 0.95;
+
+        drawConnector([{ x: cx, y: yOvalStart + 12 }, { x: cx, y: yInit - 16 }], step.activeEdge === 'init_cond');
+        drawConnector([{ x: cx, y: yInit + 16 }, { x: cx, y: yCond - 27 }], step.activeEdge === 'init_cond');
+        drawConnector([{ x: cx, y: yCond + 27 }, { x: cx, y: yBody - 18 }], step.activeEdge === 'cond_true', 'True', { x: -24, y: 0 }, step.activeEdge === 'cond_true' ? '#059669' : null);
+        drawConnector([{ x: cx, y: yBody + 18 }, { x: cx, y: yInc - 16 }], step.activeEdge === 'body_inc');
+        drawConnector([{ x: cx, y: yOut + 16 }, { x: cx, y: yEnd - 12 }], step.isDone);
+
+        // Loop back arrow
+        drawConnector(
+          [{ x: cx + 70, y: yInc }, { x: loopX, y: yInc }, { x: loopX, y: yCond }, { x: cx + 92, y: yCond }],
+          step.activeEdge === 'inc_cond',
+          'Lặp lại',
+          { x: 0, y: -11 }
+        );
+
+        // False exit arrow on left
+        drawConnector(
+          [{ x: cx - 92, y: yCond }, { x: width * 0.11, y: yCond }, { x: width * 0.11, y: yOut }, { x: cx - 88, y: yOut }],
+          step.activeEdge === 'cond_false',
+          'False',
+          { x: 0, y: -11 },
+          step.activeEdge === 'cond_false' ? '#e11d48' : null
+        );
+
+        drawOvalBox(cx, yOvalStart, 92, 24, 'Bắt đầu', step.activeNode === 'init' ? 'active' : 'idle');
+        drawProcessBox(cx, yInit, 224, 32, `idx=1, limitVal=${state.params.whileloop.limitVal}, totalSum=0`, getNodeStatus(step, 'init'));
+        drawDiamondBox(cx, yCond, 184, 54, 'idx <= limitVal?', getNodeStatus(step, 'cond'));
+        drawProcessBox(cx, yBody, 165, 36, 'totalSum += idx;', getNodeStatus(step, 'body'));
+        drawProcessBox(cx, yInc, 140, 32, 'idx++;', getNodeStatus(step, 'inc'));
+        drawParallelogramBox(cx, yOut, 162, 32, 'cout << totalSum;', getNodeStatus(step, 'end'));
+        drawOvalBox(cx, yEnd, 96, 24, 'Kết thúc', getNodeStatus(step, 'end'));
+
+      } else if (s === 'dowhile') {
+        const cx = width * 0.42;
+        const loopX = width * 0.78;
+        const yOvalStart = height * 0.06;
+        const yInit = height * 0.17;
+        const yBody = height * 0.34;
+        const yInc = height * 0.50;
+        const yCond = height * 0.68;
+        const yOut = height * 0.84;
+        const yEnd = height * 0.94;
+
+        drawConnector([{ x: cx, y: yOvalStart + 12 }, { x: cx, y: yInit - 16 }], step.activeEdge === 'init_body');
+        drawConnector([{ x: cx, y: yInit + 16 }, { x: cx, y: yBody - 18 }], step.activeEdge === 'init_body');
+        drawConnector([{ x: cx, y: yBody + 18 }, { x: cx, y: yInc - 16 }], step.activeEdge === 'body_inc');
+        drawConnector([{ x: cx, y: yInc + 16 }, { x: cx, y: yCond - 27 }], step.activeEdge === 'inc_cond');
+        drawConnector([{ x: cx, y: yOut + 16 }, { x: cx, y: yEnd - 12 }], step.isDone);
+
+        // Loop back up to Body on True
+        drawConnector(
+          [{ x: cx + 92, y: yCond }, { x: loopX, y: yCond }, { x: loopX, y: yBody }, { x: cx + 86, y: yBody }],
+          step.activeEdge === 'cond_true',
+          'True (Lặp)',
+          { x: 2, y: -11 },
+          step.activeEdge === 'cond_true' ? '#059669' : null
+        );
+
+        // False exit downward
+        drawConnector(
+          [{ x: cx, y: yCond + 27 }, { x: cx, y: yOut - 16 }],
+          step.activeEdge === 'cond_false',
+          'False',
+          { x: -24, y: 0 },
+          step.activeEdge === 'cond_false' ? '#e11d48' : null
+        );
+
+        drawOvalBox(cx, yOvalStart, 92, 24, 'Bắt đầu', step.activeNode === 'init' ? 'active' : 'idle');
+        drawProcessBox(cx, yInit, 215, 32, `curNum=${state.params.dowhile.startVal}, limitVal=${state.params.dowhile.limitVal}`, getNodeStatus(step, 'init'));
+        drawParallelogramBox(cx, yBody, 162, 36, 'cout << curNum;', getNodeStatus(step, 'body'));
+        drawProcessBox(cx, yInc, 140, 32, 'curNum++;', getNodeStatus(step, 'inc'));
+        drawDiamondBox(cx, yCond, 184, 54, 'curNum <= limitVal?', getNodeStatus(step, 'cond'));
+        drawParallelogramBox(cx, yOut, 168, 32, 'cout << "Ket thuc";', getNodeStatus(step, 'end'));
+        drawOvalBox(cx, yEnd, 96, 24, 'Kết thúc', getNodeStatus(step, 'end'));
+
+      } else if (s === 'forloop') {
+        const cx = width * 0.42;
+        const loopX = width * 0.78;
+        const yOvalStart = height * 0.055;
+        const yStart = height * 0.16;
+        const yInit = height * 0.29;
+        const yCond = height * 0.47;
+        const yBody = height * 0.67;
+        const yUpd = height * 0.57;
+        const yOut = height * 0.83;
+        const yEnd = height * 0.94;
+
+        drawConnector([{ x: cx, y: yOvalStart + 11 }, { x: cx, y: yStart - 15 }], step.activeEdge === 'start_init');
+        drawConnector([{ x: cx, y: yStart + 15 }, { x: cx, y: yInit - 16 }], step.activeEdge === 'start_init');
+        drawConnector([{ x: cx, y: yInit + 16 }, { x: cx, y: yCond - 26 }], step.activeEdge === 'init_cond');
+        drawConnector([{ x: cx, y: yCond + 26 }, { x: cx, y: yBody - 18 }], step.activeEdge === 'cond_true', 'True', { x: -24, y: 0 }, step.activeEdge === 'cond_true' ? '#059669' : null);
+        drawConnector([{ x: cx, y: yOut + 16 }, { x: cx, y: yEnd - 11 }], step.isDone);
+
+        // Body -> Update -> Cond
+        drawConnector(
+          [{ x: cx + 88, y: yBody }, { x: loopX, y: yBody }, { x: loopX, y: yUpd + 17 }],
+          step.activeEdge === 'body_upd'
+        );
+        drawConnector(
+          [{ x: loopX, y: yUpd - 17 }, { x: loopX, y: yCond }, { x: cx + 92, y: yCond }],
+          step.activeEdge === 'upd_cond'
+        );
+
+        // False exit on left
+        drawConnector(
+          [{ x: cx - 92, y: yCond }, { x: width * 0.11, y: yCond }, { x: width * 0.11, y: yOut }, { x: cx - 88, y: yOut }],
+          step.activeEdge === 'cond_false',
+          'False',
+          { x: 0, y: -11 },
+          step.activeEdge === 'cond_false' ? '#e11d48' : null
+        );
+
+        drawOvalBox(cx, yOvalStart, 90, 22, 'Bắt đầu', step.activeNode === 'start' ? 'active' : 'idle');
+        drawProcessBox(cx, yStart, 210, 30, `maxCount=${state.params.forloop.maxCount}, sumEven=0`, getNodeStatus(step, 'start'));
+        drawProcessBox(cx, yInit, 165, 32, '1. int i = 1;', getNodeStatus(step, 'init'));
+        drawDiamondBox(cx, yCond, 184, 52, '2. i <= maxCount?', getNodeStatus(step, 'cond'));
+        drawProcessBox(cx, yBody, 176, 36, '3. sumEven += i * 2;', getNodeStatus(step, 'body'));
+        drawProcessBox(loopX, yUpd, 110, 34, '4. i++;', getNodeStatus(step, 'upd'));
+        drawParallelogramBox(cx, yOut, 162, 32, 'cout << sumEven;', getNodeStatus(step, 'end'));
+        drawOvalBox(cx, yEnd, 94, 22, 'Kết thúc', getNodeStatus(step, 'end'));
+      }
+    }
+
+    function renderCanvasFrame() {
+      const width = canvasWrapper.clientWidth;
+      const height = canvasWrapper.clientHeight;
+      ctx.clearRect(0, 0, width, height);
+
+      // Subtle light grid
+      ctx.strokeStyle = 'rgba(203, 213, 225, 0.45)';
+      ctx.lineWidth = 1;
+      const gridSize = 28;
+      for (let gx = 0; gx < width; gx += gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, height);
+        ctx.stroke();
+      }
+      for (let gy = 0; gy < height; gy += gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(width, gy);
+        ctx.stroke();
+      }
+
+      const step = state.steps[state.stepIndex];
+      if (step) {
+        renderFlowchart(width, height, step);
+      }
+
+      requestAnimationFrame(renderCanvasFrame);
+    }
+
+    /**
+     * ============================================================================
+     * 8. PLAYBACK & INTERACTION CONTROLS
+     * ============================================================================
+     */
+    function updatePlayButtonUI() {
+      const iconPlay = document.getElementById('icon-play');
+      const iconPause = document.getElementById('icon-pause');
+      const label = document.getElementById('play-label');
+      if (state.isPlaying) {
+        iconPlay.classList.add('hidden');
+        iconPause.classList.remove('hidden');
+        label.textContent = 'Tạm dừng';
+      } else {
+        iconPlay.classList.remove('hidden');
+        iconPause.classList.add('hidden');
+        label.textContent = 'Chạy';
+      }
+    }
+
+    function pausePlayback() {
+      state.isPlaying = false;
+      clearInterval(state.playTimer);
+      state.playTimer = null;
+      updatePlayButtonUI();
+    }
+
+    function startPlayback() {
+      if (state.stepIndex >= state.steps.length - 1) {
+        state.stepIndex = 0;
+        updateRightPanel();
+      }
+      state.isPlaying = true;
+      updatePlayButtonUI();
+      clearInterval(state.playTimer);
+
+      const intervalMs = Math.max(250, Math.round(1050 / state.speed));
+      state.playTimer = setInterval(() => {
+        if (state.stepIndex < state.steps.length - 1) {
+          state.stepIndex++;
+          updateRightPanel();
+          if (state.steps[state.stepIndex]?.isDone) {
+            sfx.success();
+            pausePlayback();
+          } else {
+            sfx.step();
+          }
+        } else {
+          pausePlayback();
+        }
+      }, intervalMs);
+    }
+
+    function nextStep() {
+      pausePlayback();
+      if (state.stepIndex < state.steps.length - 1) {
+        state.stepIndex++;
+        updateRightPanel();
+        if (state.steps[state.stepIndex]?.isDone) sfx.success();
+        else sfx.step();
+      }
+    }
+
+    function prevStep() {
+      pausePlayback();
+      if (state.stepIndex > 0) {
+        state.stepIndex--;
+        updateRightPanel();
+        sfx.step();
+      }
+    }
+
+    function resetSteps() {
+      pausePlayback();
+      state.stepIndex = 0;
+      updateRightPanel();
+      sfx.click();
+    }
+
+    function parseAndApplyInputs() {
+      if (state.struct === 'ifelse') {
+        let v = parseInt(document.getElementById('inp-score')?.value ?? '7', 10);
+        if (Number.isNaN(v)) v = 7;
+        state.params.ifelse.userScore = Math.max(0, Math.min(10, v));
+      } else if (state.struct === 'switchcase') {
+        let v = parseInt(document.getElementById('inp-day')?.value ?? '3', 10);
+        if (Number.isNaN(v)) v = 3;
+        state.params.switchcase.dayNum = Math.max(1, Math.min(8, v));
+      } else if (state.struct === 'whileloop') {
+        let v = parseInt(document.getElementById('inp-limit')?.value ?? '4', 10);
+        if (Number.isNaN(v)) v = 4;
+        state.params.whileloop.limitVal = Math.max(0, Math.min(8, v));
+      } else if (state.struct === 'dowhile') {
+        let sVal = parseInt(document.getElementById('inp-start')?.value ?? '6', 10);
+        let lVal = parseInt(document.getElementById('inp-dwlimit')?.value ?? '4', 10);
+        if (Number.isNaN(sVal)) sVal = 6;
+        if (Number.isNaN(lVal)) lVal = 4;
+        state.params.dowhile.startVal = Math.max(1, Math.min(10, sVal));
+        state.params.dowhile.limitVal = Math.max(1, Math.min(10, lVal));
+      } else if (state.struct === 'forloop') {
+        let v = parseInt(document.getElementById('inp-max')?.value ?? '4', 10);
+        if (Number.isNaN(v)) v = 4;
+        state.params.forloop.maxCount = Math.max(0, Math.min(8, v));
+      }
+
+      renderDynamicParams();
+      rebuildSteps(true);
+      sfx.click();
+      showToast('Đã cập nhật tham số và đồng bộ code C++!', 'success');
+    }
+
+    function generateRandomData() {
+      if (state.struct === 'ifelse') {
+        state.params.ifelse.userScore = Math.floor(Math.random() * 11);
+      } else if (state.struct === 'switchcase') {
+        state.params.switchcase.dayNum = Math.floor(Math.random() * 6) + 2; // 2..7
+      } else if (state.struct === 'whileloop') {
+        state.params.whileloop.limitVal = Math.floor(Math.random() * 6) + 1; // 1..6
+      } else if (state.struct === 'dowhile') {
+        const sVal = Math.floor(Math.random() * 6) + 1;
+        const lVal = Math.random() < 0.4 ? sVal - 1 : sVal + Math.floor(Math.random() * 3) + 1;
+        state.params.dowhile.startVal = sVal;
+        state.params.dowhile.limitVal = Math.max(1, lVal);
+      } else if (state.struct === 'forloop') {
+        state.params.forloop.maxCount = Math.floor(Math.random() * 5) + 2; // 2..6
+      }
+
+      renderDynamicParams();
+      rebuildSteps(true);
+      sfx.click();
+      showToast('Đã tạo giá trị ngẫu nhiên mới!', 'info');
+    }
+
+    function switchStructure(structKey) {
+      if (!CPP_META[structKey]) return;
+      pausePlayback();
+      state.struct = structKey;
+
+      document.querySelectorAll('.struct-tab').forEach(btn => {
+        if (btn.dataset.struct === structKey) {
+          btn.className = 'struct-tab px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap bg-blue-600 text-white font-semibold shadow-sm';
+        } else {
+          btn.className = 'struct-tab px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-white/80';
+        }
+      });
+
+      renderDynamicParams();
+      rebuildSteps(true);
+      sfx.click();
+    }
+
+    function copyCppToClipboard() {
+      const codeLines = CPP_META[state.struct].buildCode(state.params);
+      const text = codeLines.join('\n');
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        const label = document.getElementById('copy-label');
+        label.textContent = 'Đã chép!';
+        showToast('Đã sao chép code C++ vào bộ nhớ tạm!', 'success');
+        sfx.success();
+        setTimeout(() => {
+          label.textContent = 'Copy C++';
+        }, 1800);
+      } catch (err) {
+        showToast('Không thể sao chép tự động, vui lòng bôi đen code.', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // Bind Event Listeners
+    document.querySelectorAll('.struct-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchStructure(btn.dataset.struct));
+    });
+
+    document.getElementById('btn-apply').addEventListener('click', parseAndApplyInputs);
+    document.getElementById('btn-random').addEventListener('click', generateRandomData);
+    document.getElementById('btn-play').addEventListener('click', () => {
+      if (state.isPlaying) pausePlayback();
+      else startPlayback();
+    });
+    document.getElementById('btn-next').addEventListener('click', nextStep);
+    document.getElementById('btn-prev').addEventListener('click', prevStep);
+    document.getElementById('btn-reset').addEventListener('click', resetSteps);
+    document.getElementById('btn-copy-code').addEventListener('click', copyCppToClipboard);
+
+    document.getElementById('speed-slider').addEventListener('input', e => {
+      state.speed = parseFloat(e.target.value);
+      document.getElementById('speed-label').textContent = state.speed.toFixed(2).replace(/\.00$/, '.0') + 'x';
+      if (state.isPlaying) {
+        startPlayback();
+      }
+    });
+
+    document.getElementById('btn-sound').addEventListener('click', () => {
+      sfx.enabled = !sfx.enabled;
+      document.getElementById('icon-sound-on').classList.toggle('hidden', !sfx.enabled);
+      document.getElementById('icon-sound-off').classList.toggle('hidden', sfx.enabled);
+      if (sfx.enabled) sfx.click();
+    });
+
+    document.addEventListener('keydown', e => {
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+        if (e.key === 'Enter') parseAndApplyInputs();
+        return;
+      }
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (state.isPlaying) pausePlayback();
+        else startPlayback();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        nextStep();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        prevStep();
+      }
+    });
+
+    window.onload = function () {
+      resizeCanvas();
+      renderDynamicParams();
+      rebuildSteps(true);
+      requestAnimationFrame(renderCanvasFrame);
+    };
+  </script>
+</body>
+</html>
