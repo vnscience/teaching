@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trực Quan Hóa Hàm (Function) Trong C++</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['"Courier New"', 'Courier', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    .font-code {
+      font-family: "Courier New", Courier, monospace;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .code-line {
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .code-line-active {
+      background-color: rgba(37, 99, 235, 0.14);
+      border-left: 4px solid #2563eb;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #2563eb;
+      margin-top: -6px;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+  </style>
+</head>
+<body class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col bg-[#f8fafc] text-slate-900 selection:bg-blue-500/20 selection:text-blue-900">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300 bg-white/95 border border-slate-200 text-slate-800 px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-sm font-medium backdrop-blur-md">
+    <span id="toast-icon" class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+    <span id="toast-msg">Thông báo</span>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="border-b border-slate-200 bg-white/95 backdrop-blur-md shrink-0 z-30 shadow-2xs">
+    <div class="max-w-[1920px] mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-sm font-code font-bold text-white text-sm">
+          fn()
+        </div>
+        <div class="flex items-baseline gap-2">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">
+            C++ Function Visualizer
+          </h1>
+          <span class="text-xs text-slate-500 hidden xl:inline">Mô phỏng Call Stack &amp; cơ chế truyền tham số</span>
+        </div>
+      </div>
+
+      <!-- Concept Tabs -->
+      <nav id="concept-tabs" class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/80 overflow-x-auto max-w-full">
+        <button data-concept="prototype" class="concept-tab px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap bg-blue-600 text-white font-semibold shadow-sm">
+          1. Nguyên mẫu hàm
+        </button>
+        <button data-concept="passByValue" class="concept-tab px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-white/80">
+          2. Truyền tham trị
+        </button>
+        <button data-concept="passByRef" class="concept-tab px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-white/80">
+          3. Truyền tham chiếu
+        </button>
+        <button data-concept="defaultParam" class="concept-tab px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-white/80">
+          4. Tham số mặc định
+        </button>
+        <button data-concept="overloading" class="concept-tab px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-white/80">
+          5. Nạp chồng hàm
+        </button>
+      </nav>
+
+      <!-- Badge & Sound Toggle -->
+      <div class="flex items-center gap-2">
+        <span id="badge-category" class="hidden xl:inline-block px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-code font-bold">
+          Khai báo &amp; Định nghĩa
+        </span>
+        <button id="btn-sound" title="Bật/Tắt âm thanh hiệu ứng" class="p-1.5 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-slate-700 hover:text-slate-900 transition-colors flex items-center gap-1.5 text-xs font-medium">
+          <svg id="icon-sound-on" class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+          </svg>
+          <svg id="icon-sound-off" class="w-4 h-4 text-slate-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
+          </svg>
+          <span class="hidden sm:inline">Âm thanh</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Control & Input Bar -->
+  <section class="border-b border-slate-200 bg-slate-50/90 shrink-0">
+    <div class="max-w-[1920px] mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+      <!-- Left: Custom Inputs -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div id="dynamic-params" class="flex flex-wrap items-center gap-2"></div>
+
+        <button id="btn-apply" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-semibold text-xs sm:text-sm transition-all shadow-2xs">
+          Áp dụng
+        </button>
+        <button id="btn-random" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 active:scale-95 border border-slate-300 text-slate-700 font-medium text-xs sm:text-sm transition-all flex items-center gap-1.5 shadow-2xs">
+          <svg class="w-3.5 h-3.5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          Ngẫu nhiên
+        </button>
+      </div>
+
+      <!-- Right: Playback Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-1 bg-white p-0.5 rounded-xl border border-slate-200 shadow-2xs">
+          <button id="btn-reset" title="Về bước đầu" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
+            </svg>
+          </button>
+          <button id="btn-prev" title="Bước trước (Mũi tên Trái)" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <button id="btn-play" title="Chạy / Tạm dừng (Phím Space)" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm flex items-center gap-1.5 transition-all shadow-2xs">
+            <svg id="icon-play" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+            <svg id="icon-pause" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+            </svg>
+            <span id="play-label">Chạy</span>
+          </button>
+          <button id="btn-next" title="Bước tiếp (Mũi tên Phải)" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Speed Control -->
+        <div class="hidden md:flex items-center gap-2 bg-white px-2.5 py-1 rounded-xl border border-slate-200 shadow-2xs">
+          <span class="text-xs text-slate-500 font-medium">Tốc độ:</span>
+          <input id="speed-slider" type="range" min="0.5" max="3" step="0.25" value="1" class="w-16" />
+          <span id="speed-label" class="text-xs font-code font-bold text-blue-600 w-8">1.0x</span>
+        </div>
+
+        <!-- Step Counter -->
+        <div class="px-2.5 py-1 rounded-xl bg-white border border-slate-200 shadow-2xs text-xs sm:text-sm font-code text-slate-600">
+          Bước <span id="step-current" class="text-blue-600 font-bold">0</span>/<span id="step-total" class="text-slate-500">0</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main 2-Column Workspace (Fits 16:9 single screen) -->
+  <main class="flex-1 min-h-0 max-w-[1920px] w-full mx-auto px-4 py-3 grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+    
+    <!-- Left Column: Visual Memory & Call Stack Canvas (6 cols) -->
+    <div class="lg:col-span-6 flex flex-col min-h-[340px] lg:min-h-0">
+      <div class="relative flex-1 min-h-0 bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm flex flex-col">
+        <!-- Canvas Top Header -->
+        <div class="px-3.5 py-2 border-b border-slate-200 bg-slate-50/90 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span id="canvas-title" class="ml-1.5 text-sm sm:text-base font-bold text-slate-800">
+              Mô phỏng: Nguyên mẫu hàm (Function Prototype)
+            </span>
+          </div>
+          <!-- Legend -->
+          <div class="flex flex-wrap items-center gap-2.5 text-xs font-medium text-slate-600">
+            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-blue-600 inline-block"></i> Hàm đang chạy</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-emerald-600 inline-block"></i> Giá trị / Kết quả</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block"></i> Tham chiếu / Đối số</span>
+          </div>
+        </div>
+
+        <!-- Canvas Container -->
+        <div id="canvas-wrapper" class="relative flex-1 w-full h-full min-h-[260px] bg-[#f8fafc]">
+          <canvas id="func-canvas" class="block w-full h-full"></canvas>
+        </div>
+
+        <!-- Bottom Shortcut Hint -->
+        <div class="px-3.5 py-1.5 border-t border-slate-200 bg-slate-50/90 flex items-center justify-between text-xs text-slate-500 shrink-0">
+          <span>Phím tắt: <kbd class="px-1.5 py-0.5 bg-white text-slate-700 rounded border border-slate-300 font-code font-bold">Space</kbd> Chạy/Dừng, <kbd class="px-1.5 py-0.5 bg-white text-slate-700 rounded border border-slate-300 font-code font-bold">←</kbd> <kbd class="px-1.5 py-0.5 bg-white text-slate-700 rounded border border-slate-300 font-code font-bold">→</kbd> Chuyển bước</span>
+          <span id="status-badge" class="font-code font-bold text-blue-600">Sẵn sàng</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Step Explanation, Key Takeaway, Console Output, C++ Code (6 cols) -->
+    <div class="lg:col-span-6 flex flex-col gap-2.5 min-h-0">
+      
+      <!-- 1. Step Explanation Card -->
+      <div class="bg-white border border-slate-200 rounded-2xl px-4 py-2.5 shadow-sm shrink-0">
+        <div class="flex items-center justify-between mb-1">
+          <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-blue-600 flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Giải thích luồng thực thi &amp; bộ nhớ
+          </h2>
+          <span id="step-phase-badge" class="text-xs font-code font-bold px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
+            Khởi tạo
+          </span>
+        </div>
+        <p id="step-explanation" class="text-sm sm:text-base text-slate-800 leading-snug font-medium">
+          Nhấn "Chạy" hoặc "Bước tiếp" để xem cách C++ gọi hàm và quản lý vùng nhớ.
+        </p>
+      </div>
+
+      <!-- 2. Key Takeaway & Console Output Row -->
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 shrink-0">
+        <!-- Key Concept Box -->
+        <div class="sm:col-span-7 bg-white border border-slate-200 rounded-2xl px-3.5 py-2 shadow-sm">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-amber-600 mb-1">
+            Điểm cốt lõi cần nhớ
+          </div>
+          <p id="concept-takeaway" class="text-xs sm:text-sm text-slate-700 font-medium leading-snug">
+            Nguyên mẫu hàm giúp trình biên dịch biết tên, kiểu trả về và danh sách tham số trước khi hàm được định nghĩa.
+          </p>
+        </div>
+        <!-- Console Output -->
+        <div class="sm:col-span-5 bg-white border border-slate-200 rounded-2xl px-3.5 py-2 shadow-sm flex flex-col justify-between">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-1">
+            Màn hình kết quả (cout)
+          </div>
+          <div id="console-output" class="font-code text-xs sm:text-sm font-bold text-slate-800 bg-slate-100/90 border border-slate-200 rounded-lg px-2.5 py-1 min-h-[30px] overflow-x-auto whitespace-nowrap">
+            (chưa in ra gì)
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. C++ Demo Code Panel -->
+      <div class="flex-1 min-h-[210px] bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm flex flex-col">
+        <div class="px-4 py-2 border-b border-slate-200 bg-slate-50 flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 font-code text-xs font-bold">C++17</span>
+            <span id="cpp-filename" class="text-sm font-code font-bold text-slate-700">functionPrototype.cpp</span>
+          </div>
+          <button id="btn-copy-code" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs text-slate-700 hover:text-slate-900 font-semibold transition-colors flex items-center gap-1.5 shadow-2xs">
+            <svg class="w-3.5 h-3.5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span id="copy-label">Copy C++</span>
+          </button>
+        </div>
+        <div id="cpp-code-container" class="flex-1 overflow-auto py-1.5 font-code text-[15px] sm:text-[16px] leading-[1.48] select-text bg-[#f8fafc]/70">
+          <!-- Code lines injected dynamically -->
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. WEB AUDIO API SOUND FX
+     * ============================================================================
+     */
+    class SoundFX {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq = 440, type = 'sine', duration = 0.07, gainVal = 0.05) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          gain.gain.setValueAtTime(gainVal, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + duration);
+        } catch (e) {}
+      }
+
+      step() {
+        this.playTone(520, 'sine', 0.055, 0.035);
+      }
+
+      success() {
+        this.playTone(587.33, 'triangle', 0.09, 0.05);
+        setTimeout(() => this.playTone(880, 'triangle', 0.14, 0.05), 75);
+      }
+
+      click() {
+        this.playTone(380, 'sine', 0.04, 0.03);
+      }
+    }
+
+    const sfx = new SoundFX();
+
+    /**
+     * ============================================================================
+     * 2. TOAST HELPER
+     * ============================================================================
+     */
+    let toastTimer = null;
+    function showToast(message, type = 'info') {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-msg');
+      const iconEl = document.getElementById('toast-icon');
+      msgEl.textContent = message;
+
+      iconEl.className = 'w-2.5 h-2.5 rounded-full ';
+      if (type === 'error') iconEl.className += 'bg-rose-500';
+      else if (type === 'success') iconEl.className += 'bg-emerald-500';
+      else iconEl.className += 'bg-blue-600';
+
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-3');
+      }, 2600);
+    }
+
+    /**
+     * ============================================================================
+     * 3. APPLICATION STATE & DEFAULT PARAMETERS
+     * ============================================================================
+     */
+    const state = {
+      concept: 'prototype',
+      params: {
+        prototype: { numA: 6, numB: 9 },
+        passByValue: { origVal: 10 },
+        passByRef: { origVal: 10 },
+        defaultParam: { basePrice: 100, callMode: 'default' }, // 'default' or 'custom'
+        overloading: { callType: 'twoInts' } // 'twoInts', 'threeInts', 'twoDoubles'
+      },
+      steps: [],
+      stepIndex: 0,
+      isPlaying: false,
+      playTimer: null,
+      speed: 1.0,
+      animProgress: 1
+    };
+
+    /**
+     * ============================================================================
+     * 4. C++ CODE TEMPLATES (lowerCamelCase) & SYNTAX HIGHLIGHTER
+     * ============================================================================
+     */
+    const CPP_META = {
+      prototype: {
+        filename: 'functionPrototype.cpp',
+        title: 'Mô phỏng: Nguyên mẫu hàm (Function Prototype)',
+        category: 'Khai báo & Định nghĩa',
+        takeaway: 'Nguyên mẫu hàm khai báo chữ ký hàm phía trên main(), giúp trình biên dịch nhận diện lời gọi hàm dù phần thân định nghĩa nằm bên dưới main().',
+        buildCode: (p) => [
+          '#include <iostream>',
+          'using namespace std;',
+          '',
+          '// 1. Nguyen mau ham (Function Prototype)',
+          'int calcSum(int firstNum, int secondNum);',
+          '',
+          'int main() {',
+          `    int numA = ${p.prototype.numA}, numB = ${p.prototype.numB};`,
+          '    int totalVal = calcSum(numA, numB);',
+          '    cout << "Tong = " << totalVal;',
+          '    return 0;',
+          '}',
+          '',
+          '// 2. Dinh nghia than ham ben duoi main()',
+          'int calcSum(int firstNum, int secondNum) {',
+          '    return firstNum + secondNum;',
+          '}'
+        ]
+      },
+      passByValue: {
+        filename: 'passByValue.cpp',
+        title: 'Mô phỏng: Truyền tham trị (Pass by Value)',
+        category: 'Sao chép giá trị',
+        takeaway: 'Tham số copyNum nhận một BẢN SAO độc lập ở ô nhớ khác. Mọi thay đổi bên trong hàm KHÔNG làm thay đổi biến origVal ở main().',
+        buildCode: (p) => [
+          '#include <iostream>',
+          'using namespace std;',
+          '',
+          'void addTenValue(int copyNum) {',
+          '    copyNum = copyNum + 10;',
+          '}',
+          '',
+          'int main() {',
+          `    int origVal = ${p.passByValue.origVal};`,
+          '    addTenValue(origVal);',
+          '    cout << "origVal = " << origVal;',
+          '    return 0;',
+          '}'
+        ]
+      },
+      passByRef: {
+        filename: 'passByReference.cpp',
+        title: 'Mô phỏng: Truyền tham chiếu (Pass by Reference &)',
+        category: 'Bí danh cùng ô nhớ',
+        takeaway: 'Ký hiệu & biến refNum thành BÍ DANH trỏ trực tiếp vào ô nhớ của origVal. Thay đổi refNum chính là thay đổi trực tiếp origVal trong main()!',
+        buildCode: (p) => [
+          '#include <iostream>',
+          'using namespace std;',
+          '',
+          'void addTenRef(int &refNum) {',
+          '    refNum = refNum + 10;',
+          '}',
+          '',
+          'int main() {',
+          `    int origVal = ${p.passByRef.origVal};`,
+          '    addTenRef(origVal);',
+          '    cout << "origVal = " << origVal;',
+          '    return 0;',
+          '}'
+        ]
+      },
+      defaultParam: {
+        filename: 'defaultParameter.cpp',
+        title: 'Mô phỏng: Tham số mặc định (Default Arguments)',
+        category: 'Giá trị dự phòng',
+        takeaway: 'Tham số mặc định phải đặt từ phải sang trái. Nếu người gọi bỏ trống đối số tương ứng, C++ tự động điền giá trị mặc định đã khai báo.',
+        buildCode: (p) => {
+          const callLine = p.defaultParam.callMode === 'default'
+            ? '    int finalPrice = calcBill(basePrice);'
+            : '    int finalPrice = calcBill(basePrice, 25);';
+          return [
+            '#include <iostream>',
+            'using namespace std;',
+            '',
+            'int calcBill(int price, int taxFee = 10) {',
+            '    return price + taxFee;',
+            '}',
+            '',
+            'int main() {',
+            `    int basePrice = ${p.defaultParam.basePrice};`,
+            callLine,
+            '    cout << "Thanh toan = " << finalPrice;',
+            '    return 0;',
+            '}'
+          ];
+        }
+      },
+      overloading: {
+        filename: 'functionOverloading.cpp',
+        title: 'Mô phỏng: Nạp chồng hàm (Function Overloading)',
+        category: 'Đa hình tĩnh',
+        takeaway: 'Các hàm cùng tên nhưng KHÁC SỐ LƯỢNG hoặc KHÁC KIỂU DỮ LIỆU tham số. Trình biên dịch dựa vào đối số truyền vào để chọn đúng phiên bản.',
+        buildCode: (p) => {
+          let callLine = '    cout << addVal(4, 7);';
+          if (p.overloading.callType === 'threeInts') {
+            callLine = '    cout << addVal(2, 5, 8);';
+          } else if (p.overloading.callType === 'twoDoubles') {
+            callLine = '    cout << addVal(2.5, 4.2);';
+          }
+          return [
+            '#include <iostream>',
+            'using namespace std;',
+            '',
+            'int addVal(int a, int b) { return a + b; }',
+            'int addVal(int a, int b, int c) { return a + b + c; }',
+            'double addVal(double a, double b) { return a + b; }',
+            '',
+            'int main() {',
+            callLine,
+            '    return 0;',
+            '}'
+          ];
+        }
+      }
+    };
+
+    function highlightCppLine(line) {
+      let escaped = line
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      if (escaped.trim().startsWith('//')) {
+        return `<span class="text-slate-400 italic">${escaped}</span>`;
+      }
+      if (escaped.trim().startsWith('#')) {
+        return `<span class="text-purple-600 font-medium">${escaped}</span>`;
+      }
+
+      escaped = escaped.replace(/(&quot;|")(.*?)(&quot;|")/g, '<span class="text-amber-700">$1$2$3</span>');
+
+      const keywords = /\b(int|double|void|using|namespace|std|return)\b/g;
+      escaped = escaped.replace(keywords, '<span class="text-blue-700 font-semibold">$1</span>');
+
+      escaped = escaped.replace(/\b(main|cout|calcSum|addTenValue|addTenRef|calcBill|addVal)\b/g, '<span class="text-emerald-700 font-semibold">$1</span>');
+
+      return escaped;
+    }
+
+    /**
+     * ============================================================================
+     * 5. STEP GENERATORS FOR EACH FUNCTION CONCEPT
+     * ============================================================================
+     */
+
+    // 5.1 FUNCTION PROTOTYPE
+    function generatePrototypeSteps(p) {
+      const { numA, numB } = p;
+      const sum = numA + numB;
+      return [
+        {
+          phase: '1. Trình biên dịch quét Prototype',
+          line: 5,
+          visual: {
+            stage: 'prototype_scan',
+            prototypeKnown: true,
+            mainVars: [],
+            fnVars: [],
+            activeFrame: 'compiler',
+            banner: 'Trình biên dịch ghi nhận chữ ký: int calcSum(int, int)'
+          },
+          output: '',
+          explanation: 'Trình biên dịch đọc từ trên xuống dưới, gặp dòng 5 (Nguyên mẫu hàm) nên biết trước hàm calcSum nhận 2 số int và trả về int.'
+        },
+        {
+          phase: '2. Khởi tạo biến trong main()',
+          line: 8,
+          visual: {
+            stage: 'main_init',
+            prototypeKnown: true,
+            mainVars: [
+              { name: 'numA', val: numA, addr: '0x100' },
+              { name: 'numB', val: numB, addr: '0x104' },
+              { name: 'totalVal', val: '?', addr: '0x108' }
+            ],
+            fnVars: [],
+            activeFrame: 'main',
+            banner: `main() tạo biến cục bộ numA = ${numA}, numB = ${numB}`
+          },
+          output: '',
+          explanation: `Hàm main() bắt đầu thực thi, cấp phát bộ nhớ cho numA = ${numA} và numB = ${numB}.`
+        },
+        {
+          phase: '3. Gọi hàm calcSum(numA, numB)',
+          line: 9,
+          visual: {
+            stage: 'call_jump',
+            prototypeKnown: true,
+            mainVars: [
+              { name: 'numA', val: numA, addr: '0x100' },
+              { name: 'numB', val: numB, addr: '0x104' },
+              { name: 'totalVal', val: '?', addr: '0x108' }
+            ],
+            fnVars: [
+              { name: 'firstNum', val: numA, addr: '0x200' },
+              { name: 'secondNum', val: numB, addr: '0x204' }
+            ],
+            activeFrame: 'fn',
+            linkType: 'copy',
+            banner: `Nhảy xuống định nghĩa calcSum() bên dưới main()`
+          },
+          output: '',
+          explanation: `Nhờ có nguyên mẫu ở dòng 5, lời gọi calcSum(${numA}, ${numB}) hợp lệ! Luồng chạy nhảy xuống thân hàm calcSum() ở dòng 15.`
+        },
+        {
+          phase: '4. Tính toán & trả về kết quả',
+          line: 16,
+          visual: {
+            stage: 'return_val',
+            prototypeKnown: true,
+            mainVars: [
+              { name: 'numA', val: numA, addr: '0x100' },
+              { name: 'numB', val: numB, addr: '0x104' },
+              { name: 'totalVal', val: sum, addr: '0x108', highlight: 'green' }
+            ],
+            fnVars: [
+              { name: 'firstNum', val: numA, addr: '0x200' },
+              { name: 'secondNum', val: numB, addr: '0x204' }
+            ],
+            activeFrame: 'main',
+            linkType: 'return',
+            returnVal: sum,
+            banner: `calcSum trả về ${sum} ⇒ gán vào totalVal`
+          },
+          output: '',
+          explanation: `Hàm calcSum tính ${numA} + ${numB} = ${sum}, trả kết quả về dòng 9 để gán cho totalVal = ${sum}, đồng thời giải phóng khung hàm calcSum.`
+        },
+        {
+          phase: '5. In kết quả & Kết thúc',
+          line: 10,
+          isDone: true,
+          visual: {
+            stage: 'done',
+            prototypeKnown: true,
+            mainVars: [
+              { name: 'numA', val: numA, addr: '0x100' },
+              { name: 'numB', val: numB, addr: '0x104' },
+              { name: 'totalVal', val: sum, addr: '0x108', highlight: 'green' }
+            ],
+            fnVars: [],
+            activeFrame: 'main',
+            banner: `Hoàn tất! In ra: Tong = ${sum}`
+          },
+          output: `Tong = ${sum}`,
+          explanation: `In ra màn hình "Tong = ${sum}". Nếu xóa dòng nguyên mẫu số 5, trình biên dịch sẽ báo lỗi 'calcSum' was not declared in this scope.`
+        }
+      ];
+    }
+
+    // 5.2 PASS BY VALUE
+    function generatePassByValueSteps(p) {
+      const orig = p.origVal;
+      const copied = orig + 10;
+      return [
+        {
+          phase: '1. Khởi tạo origVal trong main()',
+          line: 9,
+          visual: {
+            mainVars: [{ name: 'origVal', val: orig, addr: '0x100', highlight: 'blue' }],
+            fnVars: [],
+            activeFrame: 'main',
+            banner: `main() cấp phát origVal tại địa chỉ 0x100 = ${orig}`
+          },
+          output: '',
+          explanation: `Biến origVal được tạo trong vùng nhớ của main() tại địa chỉ 0x100 với giá trị ${orig}.`
+        },
+        {
+          phase: '2. Sao chép giá trị sang tham số',
+          line: 10,
+          visual: {
+            mainVars: [{ name: 'origVal', val: orig, addr: '0x100' }],
+            fnVars: [{ name: 'copyNum', val: orig, addr: '0x208', highlight: 'amber' }],
+            activeFrame: 'fn',
+            linkType: 'copy',
+            banner: `Tạo ô nhớ MỚI 0x208 cho copyNum và chép giá trị ${orig}`
+          },
+          output: '',
+          explanation: `Khi gọi addTenValue(origVal), C++ tạo một biến MỚI hoàn toàn tên copyNum tại địa chỉ khác (0x208) và chép giá trị ${orig} sang.`
+        },
+        {
+          phase: '3. Thay đổi bản sao copyNum',
+          line: 5,
+          visual: {
+            mainVars: [{ name: 'origVal', val: orig, addr: '0x100' }],
+            fnVars: [{ name: 'copyNum', val: copied, addr: '0x208', highlight: 'green' }],
+            activeFrame: 'fn',
+            linkType: 'copy',
+            banner: `copyNum (0x208) tăng thành ${copied}, origVal (0x100) vẫn là ${orig}`
+          },
+          output: '',
+          explanation: `Câu lệnh copyNum = copyNum + 10 chỉ sửa ô nhớ 0x208 thành ${copied}. Ô nhớ gốc 0x100 của origVal không hề bị đụng tới!`
+        },
+        {
+          phase: '4. Hàm kết thúc & Hủy bản sao',
+          line: 11,
+          isDone: true,
+          visual: {
+            mainVars: [{ name: 'origVal', val: orig, addr: '0x100', highlight: 'blue' }],
+            fnVars: [],
+            activeFrame: 'main',
+            banner: `Hàm kết thúc: copyNum bị hủy, origVal vẫn giữ nguyên ${orig}!`
+          },
+          output: `origVal = ${orig}`,
+          explanation: `Hàm addTenValue kết thúc, biến copyNum bị giải phóng. Quay về main(), origVal vẫn giữ nguyên giá trị ban đầu là ${orig}.`
+        }
+      ];
+    }
+
+    // 5.3 PASS BY REFERENCE
+    function generatePassByRefSteps(p) {
+      const orig = p.origVal;
+      const updated = orig + 10;
+      return [
+        {
+          phase: '1. Khởi tạo origVal trong main()',
+          line: 9,
+          visual: {
+            mainVars: [{ name: 'origVal', val: orig, addr: '0x100', highlight: 'blue' }],
+            fnVars: [],
+            activeFrame: 'main',
+            banner: `main() cấp phát origVal tại địa chỉ 0x100 = ${orig}`
+          },
+          output: '',
+          explanation: `Biến origVal được tạo trong vùng nhớ của main() tại địa chỉ 0x100 với giá trị ${orig}.`
+        },
+        {
+          phase: '2. Tạo tham chiếu &refNum',
+          line: 10,
+          visual: {
+            mainVars: [{ name: 'origVal', val: orig, addr: '0x100', highlight: 'amber' }],
+            fnVars: [{ name: 'refNum (bí danh)', val: orig, addr: '0x100', highlight: 'amber', isAlias: true }],
+            activeFrame: 'fn',
+            linkType: 'ref',
+            banner: `refNum KHÔNG tạo ô nhớ mới — cùng trỏ vào 0x100!`
+          },
+          output: '',
+          explanation: `Nhờ dấu &, tham số refNum trở thành BÍ DANH (tên gọi thứ hai) trỏ thẳng vào chính địa chỉ 0x100 của origVal!`
+        },
+        {
+          phase: '3. Sửa đổi trực tiếp qua refNum',
+          line: 5,
+          visual: {
+            mainVars: [{ name: 'origVal', val: updated, addr: '0x100', highlight: 'green' }],
+            fnVars: [{ name: 'refNum (bí danh)', val: updated, addr: '0x100', highlight: 'green', isAlias: true }],
+            activeFrame: 'fn',
+            linkType: 'ref',
+            banner: `Sửa refNum ⇒ ô nhớ 0x100 đổi thành ${updated} ngay lập tức!`
+          },
+          output: '',
+          explanation: `Khi thực thi refNum = refNum + 10, giá trị tại địa chỉ 0x100 tăng lên ${updated}. Vì dùng chung ô nhớ nên origVal cũng thành ${updated}!`
+        },
+        {
+          phase: '4. Quay về main() với giá trị mới',
+          line: 11,
+          isDone: true,
+          visual: {
+            mainVars: [{ name: 'origVal', val: updated, addr: '0x100', highlight: 'green' }],
+            fnVars: [],
+            activeFrame: 'main',
+            banner: `Hoàn tất! origVal đã bị thay đổi thành ${updated}`
+          },
+          output: `origVal = ${updated}`,
+          explanation: `Hàm addTenRef kết thúc. Trong main(), biến origVal lúc này mang giá trị mới là ${updated}.`
+        }
+      ];
+    }
+
+    // 5.4 DEFAULT PARAMETER
+    function generateDefaultParamSteps(p) {
+      const { basePrice, callMode } = p;
+      const isDefault = callMode === 'default';
+      const usedTax = isDefault ? 10 : 25;
+      const total = basePrice + usedTax;
+
+      return [
+        {
+          phase: '1. Khai báo tham số mặc định',
+          line: 4,
+          visual: {
+            mainVars: [],
+            fnVars: [
+              { name: 'price', val: '(bắt buộc)', addr: 'param 1' },
+              { name: 'taxFee = 10', val: '10 (mặc định)', addr: 'param 2', highlight: 'amber' }
+            ],
+            activeFrame: 'fn',
+            banner: 'Tham số thứ 2 có giá trị dự phòng taxFee = 10'
+          },
+          output: '',
+          explanation: 'Hàm calcBill khai báo tham số đầu tiên price (bắt buộc) và tham số thứ hai taxFee = 10 (mặc định nếu người gọi không truyền).'
+        },
+        {
+          phase: '2. Khởi tạo basePrice ở main()',
+          line: 9,
+          visual: {
+            mainVars: [{ name: 'basePrice', val: basePrice, addr: '0x100', highlight: 'blue' }],
+            fnVars: [],
+            activeFrame: 'main',
+            banner: `Khởi tạo basePrice = ${basePrice} trong main()`
+          },
+          output: '',
+          explanation: `Hàm main() khởi tạo giá gốc basePrice = ${basePrice}.`
+        },
+        {
+          phase: isDefault ? '3. Gọi hàm thiếu đối số thứ 2' : '3. Gọi hàm truyền đủ 2 đối số',
+          line: 10,
+          visual: {
+            mainVars: [{ name: 'basePrice', val: basePrice, addr: '0x100' }],
+            fnVars: [
+              { name: 'price', val: basePrice, addr: 'đối số 1', highlight: 'blue' },
+              {
+                name: 'taxFee',
+                val: isDefault ? '10 (tự điền!)' : '25 (ghi đè!)',
+                addr: isDefault ? 'mặc định' : 'đối số 2',
+                highlight: isDefault ? 'amber' : 'green'
+              }
+            ],
+            activeFrame: 'fn',
+            linkType: 'copy',
+            banner: isDefault
+              ? `calcBill(${basePrice}) ⇒ C++ tự điền taxFee = 10`
+              : `calcBill(${basePrice}, 25) ⇒ taxFee nhận 25 (bỏ qua 10)`
+          },
+          output: '',
+          explanation: isDefault
+            ? `Lời gọi calcBill(basePrice) chỉ truyền 1 đối số. C++ tự động sử dụng giá trị mặc định taxFee = 10.`
+            : `Lời gọi calcBill(basePrice, 25) truyền đủ 2 đối số, nên giá trị 25 được dùng thay thế cho giá trị mặc định 10.`
+        },
+        {
+          phase: '4. Trả kết quả & In màn hình',
+          line: 11,
+          isDone: true,
+          visual: {
+            mainVars: [
+              { name: 'basePrice', val: basePrice, addr: '0x100' },
+              { name: 'finalPrice', val: total, addr: '0x104', highlight: 'green' }
+            ],
+            fnVars: [],
+            activeFrame: 'main',
+            banner: `Kết quả: ${basePrice} + ${usedTax} = ${total}`
+          },
+          output: `Thanh toan = ${total}`,
+          explanation: `Hàm tính ${basePrice} + ${usedTax} = ${total} và gán vào finalPrice. In ra: "Thanh toan = ${total}".`
+        }
+      ];
+    }
+
+    // 5.5 FUNCTION OVERLOADING
+    function generateOverloadingSteps(p) {
+      const { callType } = p;
+      const overloadList = [
+        { id: 'twoInts', sig: 'int addVal(int a, int b)', line: 4, args: '4, 7', res: '11' },
+        { id: 'threeInts', sig: 'int addVal(int a, int b, int c)', line: 5, args: '2, 5, 8', res: '15' },
+        { id: 'twoDoubles', sig: 'double addVal(double a, double b)', line: 6, args: '2.5, 4.2', res: '6.7' }
+      ];
+      const chosen = overloadList.find(o => o.id === callType) || overloadList[0];
+
+      return [
+        {
+          phase: '1. Ba hàm cùng tên addVal',
+          line: 4,
+          visual: {
+            isOverload: true,
+            overloads: overloadList,
+            matchedId: null,
+            callExpr: `addVal(${chosen.args})`,
+            banner: 'C++ cho phép nhiều hàm trùng tên nếu khác chữ ký tham số'
+          },
+          output: '',
+          explanation: 'Chương trình định nghĩa 3 hàm đều tên là addVal nhưng khác nhau về số lượng tham số (2 vs 3) hoặc kiểu dữ liệu (int vs double).'
+        },
+        {
+          phase: '2. Phân tích đối số lời gọi hàm',
+          line: 9,
+          visual: {
+            isOverload: true,
+            overloads: overloadList,
+            matchedId: chosen.id,
+            callExpr: `addVal(${chosen.args})`,
+            banner: `So khớp chữ ký: addVal(${chosen.args}) ⇒ Chọn dòng ${chosen.line}`
+          },
+          output: '',
+          explanation: `Tại dòng 9, lời gọi addVal(${chosen.args}) được trình biên dịch đối chiếu kiểu & số lượng đối số để khớp chính xác với: ${chosen.sig}.`
+        },
+        {
+          phase: '3. Thực thi hàm được chọn',
+          line: chosen.line,
+          visual: {
+            isOverload: true,
+            overloads: overloadList,
+            matchedId: chosen.id,
+            callExpr: `addVal(${chosen.args})`,
+            resultVal: chosen.res,
+            banner: `Thực thi ${chosen.sig} ⇒ Trả về ${chosen.res}`
+          },
+          output: `${chosen.res}`,
+          explanation: `Hàm ${chosen.sig} thực thi phép cộng và trả về kết quả ${chosen.res}.`
+        },
+        {
+          phase: '4. Hoàn tất chương trình',
+          line: 10,
+          isDone: true,
+          visual: {
+            isOverload: true,
+            overloads: overloadList,
+            matchedId: chosen.id,
+            callExpr: `addVal(${chosen.args})`,
+            resultVal: chosen.res,
+            banner: `Hoàn tất! Kết quả in ra màn hình: ${chosen.res}`
+          },
+          output: `${chosen.res}`,
+          explanation: `Quá trình phân giải nạp chồng hàm (Overload Resolution) diễn ra ngay lúc biên dịch (Compile-time) nên không tốn chi phí lúc chạy.`
+        }
+      ];
+    }
+
+    /**
+     * ============================================================================
+     * 6. DYNAMIC UI CONTROLS & RENDERING
+     * ============================================================================
+     */
+    function renderDynamicParams() {
+      const container = document.getElementById('dynamic-params');
+      container.innerHTML = '';
+
+      if (state.concept === 'prototype') {
+        container.innerHTML = `
+          <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-xl px-2.5 py-1 shadow-2xs">
+            <label class="text-xs sm:text-sm font-code font-bold text-slate-600">numA:</label>
+            <input id="inp-numA" type="number" min="-50" max="50" value="${state.params.prototype.numA}" class="bg-transparent text-xs sm:text-sm font-code font-bold text-blue-600 w-12 focus:outline-none" />
+          </div>
+          <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-xl px-2.5 py-1 shadow-2xs">
+            <label class="text-xs sm:text-sm font-code font-bold text-slate-600">numB:</label>
+            <input id="inp-numB" type="number" min="-50" max="50" value="${state.params.prototype.numB}" class="bg-transparent text-xs sm:text-sm font-code font-bold text-blue-600 w-12 focus:outline-none" />
+          </div>
+        `;
+      } else if (state.concept === 'passByValue') {
+        container.innerHTML = `
+          <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-xl px-2.5 py-1 shadow-2xs">
+            <label class="text-xs sm:text-sm font-code font-bold text-slate-600">origVal:</label>
+            <input id="inp-origVal" type="number" min="-50" max="90" value="${state.params.passByValue.origVal}" class="bg-transparent text-xs sm:text-sm font-code font-bold text-blue-600 w-14 focus:outline-none" />
+          </div>
+        `;
+      } else if (state.concept === 'passByRef') {
+        container.innerHTML = `
+          <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-xl px-2.5 py-1 shadow-2xs">
+            <label class="text-xs sm:text-sm font-code font-bold text-slate-600">origVal:</label>
+            <input id="inp-origRef" type="number" min="-50" max="90" value="${state.params.passByRef.origVal}" class="bg-transparent text-xs sm:text-sm font-code font-bold text-blue-600 w-14 focus:outline-none" />
+          </div>
+        `;
+      } else if (state.concept === 'defaultParam') {
+        const mode = state.params.defaultParam.callMode;
+        container.innerHTML = `
+          <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-xl px-2.5 py-1 shadow-2xs">
+            <label class="text-xs sm:text-sm font-code font-bold text-slate-600">basePrice:</label>
+            <input id="inp-price" type="number" min="10" max="500" value="${state.params.defaultParam.basePrice}" class="bg-transparent text-xs sm:text-sm font-code font-bold text-blue-600 w-14 focus:outline-none" />
+          </div>
+          <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-xl px-2.5 py-1 shadow-2xs">
+            <label class="text-xs sm:text-sm font-code font-bold text-slate-600">Cách gọi:</label>
+            <select id="inp-callMode" class="bg-transparent text-xs sm:text-sm font-code font-bold text-amber-700 focus:outline-none cursor-pointer">
+              <option value="default" ${mode === 'default' ? 'selected' : ''}>calcBill(basePrice) [1 đối số]</option>
+              <option value="custom" ${mode === 'custom' ? 'selected' : ''}>calcBill(basePrice, 25) [2 đối số]</option>
+            </select>
+          </div>
+        `;
+      } else if (state.concept === 'overloading') {
+        const ct = state.params.overloading.callType;
+        container.innerHTML = `
+          <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-xl px-2.5 py-1 shadow-2xs">
+            <label class="text-xs sm:text-sm font-code font-bold text-slate-600">Lời gọi hàm:</label>
+            <select id="inp-overloadType" class="bg-transparent text-xs sm:text-sm font-code font-bold text-blue-700 focus:outline-none cursor-pointer">
+              <option value="twoInts" ${ct === 'twoInts' ? 'selected' : ''}>addVal(4, 7) [2 int]</option>
+              <option value="threeInts" ${ct === 'threeInts' ? 'selected' : ''}>addVal(2, 5, 8) [3 int]</option>
+              <option value="twoDoubles" ${ct === 'twoDoubles' ? 'selected' : ''}>addVal(2.5, 4.2) [2 double]</option>
+            </select>
+          </div>
+        `;
+      }
+    }
+
+    function renderCppCode() {
+      const meta = CPP_META[state.concept];
+      const codeLines = meta.buildCode(state.params);
+      document.getElementById('cpp-filename').textContent = meta.filename;
+      document.getElementById('canvas-title').textContent = meta.title;
+      document.getElementById('badge-category').textContent = meta.category;
+      document.getElementById('concept-takeaway').textContent = meta.takeaway;
+
+      const container = document.getElementById('cpp-code-container');
+      container.innerHTML = codeLines
+        .map((line, idx) => {
+          const lineNum = idx + 1;
+          return `
+            <div id="code-line-${lineNum}" class="code-line px-3 py-0.5 flex items-start gap-3 border-l-[4px] border-transparent">
+              <span class="text-slate-400 select-none w-5 text-right shrink-0">${lineNum}</span>
+              <pre class="whitespace-pre font-code text-slate-900 overflow-x-visible">${highlightCppLine(line) || ' '}</pre>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function updateRightPanel() {
+      const step = state.steps[state.stepIndex];
+      if (!step) return;
+
+      document.getElementById('step-current').textContent = state.stepIndex + 1;
+      document.getElementById('step-total').textContent = state.steps.length;
+
+      const phaseBadge = document.getElementById('step-phase-badge');
+      phaseBadge.textContent = step.phase;
+      phaseBadge.className = step.isDone
+        ? 'text-xs font-code font-bold px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200'
+        : 'text-xs font-code font-bold px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200';
+
+      document.getElementById('step-explanation').textContent = step.explanation;
+      document.getElementById('status-badge').textContent = step.isDone ? 'Hoàn thành' : 'Đang mô phỏng';
+      document.getElementById('status-badge').className = step.isDone
+        ? 'font-code text-emerald-600 font-bold'
+        : 'font-code text-blue-600 font-bold';
+
+      const outEl = document.getElementById('console-output');
+      outEl.textContent = step.output ? step.output : '(chưa in ra gì)';
+      outEl.className = step.output
+        ? 'font-code text-xs sm:text-sm font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1 min-h-[30px] overflow-x-auto whitespace-nowrap'
+        : 'font-code text-xs sm:text-sm font-bold text-slate-400 bg-slate-100/90 border border-slate-200 rounded-lg px-2.5 py-1 min-h-[30px] overflow-x-auto whitespace-nowrap';
+
+      document.querySelectorAll('.code-line').forEach(el => el.classList.remove('code-line-active'));
+      if (step.line) {
+        const activeEl = document.getElementById(`code-line-${step.line}`);
+        if (activeEl) {
+          activeEl.classList.add('code-line-active');
+          activeEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+      }
+    }
+
+    function rebuildSteps(resetIndex = true) {
+      pausePlayback();
+      if (state.concept === 'prototype') {
+        state.steps = generatePrototypeSteps(state.params.prototype);
+      } else if (state.concept === 'passByValue') {
+        state.steps = generatePassByValueSteps(state.params.passByValue);
+      } else if (state.concept === 'passByRef') {
+        state.steps = generatePassByRefSteps(state.params.passByRef);
+      } else if (state.concept === 'defaultParam') {
+        state.steps = generateDefaultParamSteps(state.params.defaultParam);
+      } else if (state.concept === 'overloading') {
+        state.steps = generateOverloadingSteps(state.params.overloading);
+      }
+
+      if (resetIndex) state.stepIndex = 0;
+      state.animProgress = 0;
+      renderCppCode();
+      updateRightPanel();
+    }
+
+    /**
+     * ============================================================================
+     * 7. HIGH-DPI MEMORY & CALL STACK CANVAS RENDERER
+     * ============================================================================
+     */
+    const canvas = document.getElementById('func-canvas');
+    const ctx = canvas.getContext('2d');
+    const canvasWrapper = document.getElementById('canvas-wrapper');
+
+    function resizeCanvas() {
+      const rect = canvasWrapper.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(260, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    function drawRoundBox(x, y, w, h, r, fill, stroke, lw = 2) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      if (fill) {
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+      if (stroke) {
+        ctx.lineWidth = lw;
+        ctx.strokeStyle = stroke;
+        ctx.stroke();
+      }
+    }
+
+    function drawMemoryVariable(x, y, w, h, v) {
+      let bg = '#ffffff';
+      let border = '#cbd5e1';
+      let valCol = '#0f172a';
+
+      if (v.highlight === 'blue') {
+        bg = '#dbeafe';
+        border = '#2563eb';
+        valCol = '#1e3a8a';
+      } else if (v.highlight === 'green') {
+        bg = '#d1fae5';
+        border = '#059669';
+        valCol = '#065f46';
+      } else if (v.highlight === 'amber') {
+        bg = '#fef3c7';
+        border = '#d97706';
+        valCol = '#92400e';
+      }
+
+      drawRoundBox(x, y, w, h, 10, bg, border, v.highlight ? 2.5 : 1.75);
+
+      // Variable Name
+      ctx.fillStyle = '#334155';
+      ctx.font = '700 13px "Courier New", Courier, monospace';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(v.name, x + 12, y + h * 0.34);
+
+      // Memory Address Badge
+      ctx.fillStyle = v.isAlias ? '#b45309' : '#64748b';
+      ctx.font = '700 11px "Courier New", Courier, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(`Addr: ${v.addr}`, x + w - 12, y + h * 0.34);
+
+      // Value
+      ctx.fillStyle = valCol;
+      ctx.font = '700 16px "Courier New", Courier, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(`= ${v.val}`, x + 12, y + h * 0.72);
+    }
+
+    function drawArrowBetween(x1, y1, x2, y2, label, color, dashed = false) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 2.5;
+      if (dashed) ctx.setLineDash([6, 4]);
+
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      const head = 9;
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+
+      if (label) {
+        const mx = (x1 + x2) / 2;
+        const my = (y1 + y2) / 2;
+        drawRoundBox(mx - 68, my - 12, 136, 24, 6, '#ffffff', color, 1.5);
+        ctx.fillStyle = color;
+        ctx.font = '700 11px "Courier New", Courier, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, mx, my);
+      }
+      ctx.restore();
+    }
+
+    function renderCanvasFrame() {
+      const width = canvasWrapper.clientWidth;
+      const height = canvasWrapper.clientHeight;
+      ctx.clearRect(0, 0, width, height);
+
+      // Light engineering grid
+      ctx.strokeStyle = 'rgba(203, 213, 225, 0.45)';
+      ctx.lineWidth = 1;
+      const gridSize = 28;
+      for (let gx = 0; gx < width; gx += gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, height);
+        ctx.stroke();
+      }
+      for (let gy = 0; gy < height; gy += gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(width, gy);
+        ctx.stroke();
+      }
+
+      const step = state.steps[state.stepIndex];
+      if (!step || !step.visual) {
+        requestAnimationFrame(renderCanvasFrame);
+        return;
+      }
+
+      const vis = step.visual;
+
+      // Top Status Banner
+      if (vis.banner) {
+        const bw = Math.min(width - 28, 700);
+        const bx = (width - bw) / 2;
+        drawRoundBox(bx, 12, bw, 36, 10, '#ffffff', '#bfdbfe', 1.5);
+        ctx.fillStyle = '#1e40af';
+        ctx.font = `700 ${width < 520 ? 12 : 14}px "Courier New", Courier, monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(vis.banner, width / 2, 30);
+      }
+
+      // SPECIAL VIEW FOR FUNCTION OVERLOADING
+      if (vis.isOverload) {
+        const callBoxW = Math.min(width * 0.72, 340);
+        const callBoxX = (width - callBoxW) / 2;
+        const callBoxY = 64;
+
+        drawRoundBox(callBoxX, callBoxY, callBoxW, 54, 12, '#dbeafe', '#2563eb', 2.5);
+        ctx.fillStyle = '#1e3a8a';
+        ctx.font = '700 12px "Inter", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Lời gọi hàm trong main()', width / 2, callBoxY + 17);
+        ctx.font = '700 16px "Courier New", Courier, monospace';
+        ctx.fillText(vis.callExpr, width / 2, callBoxY + 38);
+
+        const listStartY = 158;
+        const cardW = Math.min(width - 48, 460);
+        const cardX = (width - cardW) / 2;
+        const cardH = 54;
+        const gap = 16;
+
+        vis.overloads.forEach((ov, idx) => {
+          const cy = listStartY + idx * (cardH + gap);
+          const isMatched = vis.matchedId === ov.id;
+          const isDimmed = vis.matchedId && !isMatched;
+
+          const bg = isMatched ? '#d1fae5' : isDimmed ? '#f1f5f9' : '#ffffff';
+          const border = isMatched ? '#059669' : isDimmed ? '#cbd5e1' : '#94a3b8';
+          const textCol = isMatched ? '#065f46' : isDimmed ? '#94a3b8' : '#0f172a';
+
+          drawRoundBox(cardX, cy, cardW, cardH, 12, bg, border, isMatched ? 3 : 1.75);
+
+          ctx.fillStyle = textCol;
+          ctx.font = '700 14px "Courier New", Courier, monospace';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(ov.sig, cardX + 14, cy + cardH / 2);
+
+          if (isMatched) {
+            ctx.fillStyle = '#059669';
+            ctx.font = '700 12px "Inter", sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText(vis.resultVal ? `⇒ ${vis.resultVal}` : 'KHỚP!', cardX + cardW - 14, cy + cardH / 2);
+
+            drawArrowBetween(width / 2, callBoxY + 54, width / 2, cy - 2, 'Overload Match', '#059669', false);
+          }
+        });
+
+        requestAnimationFrame(renderCanvasFrame);
+        return;
+      }
+
+      // STANDARD CALL STACK & MEMORY FRAMES VIEW
+      const frameW = Math.min(width * 0.43, 310);
+      const leftFrameX = width * 0.05;
+      const rightFrameX = width - frameW - width * 0.05;
+      const frameTopY = 66;
+      const frameH = height - frameTopY - 18;
+
+      // Left Frame: main() Stack Frame
+      const mainActive = vis.activeFrame === 'main';
+      drawRoundBox(
+        leftFrameX,
+        frameTopY,
+        frameW,
+        frameH,
+        14,
+        mainActive ? 'rgba(219, 234, 254, 0.35)' : '#ffffff',
+        mainActive ? '#2563eb' : '#cbd5e1',
+        mainActive ? 2.5 : 1.75
+      );
+      ctx.fillStyle = mainActive ? '#1d4ed8' : '#475569';
+      ctx.font = '700 14px "Courier New", Courier, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('Stack Frame: main()', leftFrameX + 14, frameTopY + 22);
+
+      // Render main() variables
+      const varW = frameW - 28;
+      const varH = 54;
+      (vis.mainVars || []).forEach((v, idx) => {
+        drawMemoryVariable(leftFrameX + 14, frameTopY + 42 + idx * (varH + 12), varW, varH, v);
+      });
+
+      // Right Frame: Called Function Frame
+      const fnActive = vis.activeFrame === 'fn' || vis.activeFrame === 'compiler';
+      drawRoundBox(
+        rightFrameX,
+        frameTopY,
+        frameW,
+        frameH,
+        14,
+        fnActive ? 'rgba(254, 243, 199, 0.42)' : '#ffffff',
+        fnActive ? '#d97706' : '#cbd5e1',
+        fnActive ? 2.5 : 1.75
+      );
+      ctx.fillStyle = fnActive ? '#b45309' : '#475569';
+      ctx.font = '700 14px "Courier New", Courier, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('Khung hàm được gọi', rightFrameX + 14, frameTopY + 22);
+
+      if (vis.prototypeKnown && (!vis.fnVars || vis.fnVars.length === 0)) {
+        drawRoundBox(rightFrameX + 14, frameTopY + 44, varW, 64, 10, '#eff6ff', '#93c5fd', 1.5);
+        ctx.fillStyle = '#1e40af';
+        ctx.font = '700 12px "Courier New", Courier, monospace';
+        ctx.fillText('Prototype đã đăng ký:', rightFrameX + 24, frameTopY + 66);
+        ctx.fillText('int calcSum(int, int)', rightFrameX + 24, frameTopY + 88);
+      }
+
+      (vis.fnVars || []).forEach((v, idx) => {
+        drawMemoryVariable(rightFrameX + 14, frameTopY + 42 + idx * (varH + 12), varW, varH, v);
+      });
+
+      if (!vis.prototypeKnown && (!vis.fnVars || vis.fnVars.length === 0)) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = 'italic 13px "Inter", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('(Chưa gọi hàm / Đã giải phóng)', rightFrameX + frameW / 2, frameTopY + frameH / 2);
+      }
+
+      // Draw Connecting Arrow between Left and Right Frames
+      const midY = frameTopY + 70;
+      if (vis.linkType === 'copy') {
+        drawArrowBetween(
+          leftFrameX + frameW + 4,
+          midY,
+          rightFrameX - 4,
+          midY,
+          'Sao chép giá trị',
+          '#2563eb',
+          false
+        );
+      } else if (vis.linkType === 'ref') {
+        drawArrowBetween(
+          rightFrameX - 4,
+          midY,
+          leftFrameX + frameW + 4,
+          midY,
+          'Tham chiếu (&)',
+          '#d97706',
+          true
+        );
+      } else if (vis.linkType === 'return') {
+        drawArrowBetween(
+          rightFrameX - 4,
+          midY + 65,
+          leftFrameX + frameW + 4,
+          midY + 65,
+          `return ${vis.returnVal}`,
+          '#059669',
+          false
+        );
+      }
+
+      requestAnimationFrame(renderCanvasFrame);
+    }
+
+    /**
+     * ============================================================================
+     * 8. PLAYBACK & INTERACTION CONTROLS
+     * ============================================================================
+     */
+    function updatePlayButtonUI() {
+      const iconPlay = document.getElementById('icon-play');
+      const iconPause = document.getElementById('icon-pause');
+      const label = document.getElementById('play-label');
+      if (state.isPlaying) {
+        iconPlay.classList.add('hidden');
+        iconPause.classList.remove('hidden');
+        label.textContent = 'Tạm dừng';
+      } else {
+        iconPlay.classList.remove('hidden');
+        iconPause.classList.add('hidden');
+        label.textContent = 'Chạy';
+      }
+    }
+
+    function pausePlayback() {
+      state.isPlaying = false;
+      clearInterval(state.playTimer);
+      state.playTimer = null;
+      updatePlayButtonUI();
+    }
+
+    function startPlayback() {
+      if (state.stepIndex >= state.steps.length - 1) {
+        state.stepIndex = 0;
+        updateRightPanel();
+      }
+      state.isPlaying = true;
+      updatePlayButtonUI();
+      clearInterval(state.playTimer);
+
+      const intervalMs = Math.max(250, Math.round(1150 / state.speed));
+      state.playTimer = setInterval(() => {
+        if (state.stepIndex < state.steps.length - 1) {
+          state.stepIndex++;
+          updateRightPanel();
+          if (state.steps[state.stepIndex]?.isDone) {
+            sfx.success();
+            pausePlayback();
+          } else {
+            sfx.step();
+          }
+        } else {
+          pausePlayback();
+        }
+      }, intervalMs);
+    }
+
+    function nextStep() {
+      pausePlayback();
+      if (state.stepIndex < state.steps.length - 1) {
+        state.stepIndex++;
+        updateRightPanel();
+        if (state.steps[state.stepIndex]?.isDone) sfx.success();
+        else sfx.step();
+      }
+    }
+
+    function prevStep() {
+      pausePlayback();
+      if (state.stepIndex > 0) {
+        state.stepIndex--;
+        updateRightPanel();
+        sfx.step();
+      }
+    }
+
+    function resetSteps() {
+      pausePlayback();
+      state.stepIndex = 0;
+      updateRightPanel();
+      sfx.click();
+    }
+
+    function parseAndApplyInputs() {
+      if (state.concept === 'prototype') {
+        let a = parseInt(document.getElementById('inp-numA')?.value ?? '6', 10);
+        let b = parseInt(document.getElementById('inp-numB')?.value ?? '9', 10);
+        if (Number.isNaN(a)) a = 6;
+        if (Number.isNaN(b)) b = 9;
+        state.params.prototype.numA = Math.max(-50, Math.min(50, a));
+        state.params.prototype.numB = Math.max(-50, Math.min(50, b));
+      } else if (state.concept === 'passByValue') {
+        let v = parseInt(document.getElementById('inp-origVal')?.value ?? '10', 10);
+        if (Number.isNaN(v)) v = 10;
+        state.params.passByValue.origVal = Math.max(-50, Math.min(90, v));
+      } else if (state.concept === 'passByRef') {
+        let v = parseInt(document.getElementById('inp-origRef')?.value ?? '10', 10);
+        if (Number.isNaN(v)) v = 10;
+        state.params.passByRef.origVal = Math.max(-50, Math.min(90, v));
+      } else if (state.concept === 'defaultParam') {
+        let p = parseInt(document.getElementById('inp-price')?.value ?? '100', 10);
+        if (Number.isNaN(p)) p = 100;
+        state.params.defaultParam.basePrice = Math.max(10, Math.min(500, p));
+        state.params.defaultParam.callMode = document.getElementById('inp-callMode')?.value || 'default';
+      } else if (state.concept === 'overloading') {
+        state.params.overloading.callType = document.getElementById('inp-overloadType')?.value || 'twoInts';
+      }
+
+      renderDynamicParams();
+      rebuildSteps(true);
+      sfx.click();
+      showToast('Đã cập nhật tham số và đồng bộ code C++!', 'success');
+    }
+
+    function generateRandomData() {
+      if (state.concept === 'prototype') {
+        state.params.prototype.numA = Math.floor(Math.random() * 20) + 1;
+        state.params.prototype.numB = Math.floor(Math.random() * 20) + 1;
+      } else if (state.concept === 'passByValue') {
+        state.params.passByValue.origVal = Math.floor(Math.random() * 30) + 5;
+      } else if (state.concept === 'passByRef') {
+        state.params.passByRef.origVal = Math.floor(Math.random() * 30) + 5;
+      } else if (state.concept === 'defaultParam') {
+        state.params.defaultParam.basePrice = (Math.floor(Math.random() * 15) + 5) * 10;
+        state.params.defaultParam.callMode = state.params.defaultParam.callMode === 'default' ? 'custom' : 'default';
+      } else if (state.concept === 'overloading') {
+        const types = ['twoInts', 'threeInts', 'twoDoubles'];
+        const curIdx = types.indexOf(state.params.overloading.callType);
+        state.params.overloading.callType = types[(curIdx + 1) % types.length];
+      }
+
+      renderDynamicParams();
+      rebuildSteps(true);
+      sfx.click();
+      showToast('Đã tạo ví dụ ngẫu nhiên mới!', 'info');
+    }
+
+    function switchConcept(conceptKey) {
+      if (!CPP_META[conceptKey]) return;
+      pausePlayback();
+      state.concept = conceptKey;
+
+      document.querySelectorAll('.concept-tab').forEach(btn => {
+        if (btn.dataset.concept === conceptKey) {
+          btn.className = 'concept-tab px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap bg-blue-600 text-white font-semibold shadow-sm';
+        } else {
+          btn.className = 'concept-tab px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-white/80';
+        }
+      });
+
+      renderDynamicParams();
+      rebuildSteps(true);
+      sfx.click();
+    }
+
+    function copyCppToClipboard() {
+      const codeLines = CPP_META[state.concept].buildCode(state.params);
+      const text = codeLines.join('\n');
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        const label = document.getElementById('copy-label');
+        label.textContent = 'Đã chép!';
+        showToast('Đã sao chép code C++ vào bộ nhớ tạm!', 'success');
+        sfx.success();
+        setTimeout(() => {
+          label.textContent = 'Copy C++';
+        }, 1800);
+      } catch (err) {
+        showToast('Không thể sao chép tự động, vui lòng bôi đen code.', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // Bind Event Listeners
+    document.querySelectorAll('.concept-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchConcept(btn.dataset.concept));
+    });
+
+    document.getElementById('btn-apply').addEventListener('click', parseAndApplyInputs);
+    document.getElementById('btn-random').addEventListener('click', generateRandomData);
+    document.getElementById('btn-play').addEventListener('click', () => {
+      if (state.isPlaying) pausePlayback();
+      else startPlayback();
+    });
+    document.getElementById('btn-next').addEventListener('click', nextStep);
+    document.getElementById('btn-prev').addEventListener('click', prevStep);
+    document.getElementById('btn-reset').addEventListener('click', resetSteps);
+    document.getElementById('btn-copy-code').addEventListener('click', copyCppToClipboard);
+
+    document.getElementById('speed-slider').addEventListener('input', e => {
+      state.speed = parseFloat(e.target.value);
+      document.getElementById('speed-label').textContent = state.speed.toFixed(2).replace(/\.00$/, '.0') + 'x';
+      if (state.isPlaying) {
+        startPlayback();
+      }
+    });
+
+    document.getElementById('btn-sound').addEventListener('click', () => {
+      sfx.enabled = !sfx.enabled;
+      document.getElementById('icon-sound-on').classList.toggle('hidden', !sfx.enabled);
+      document.getElementById('icon-sound-off').classList.toggle('hidden', sfx.enabled);
+      if (sfx.enabled) sfx.click();
+    });
+
+    document.addEventListener('keydown', e => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+        if (e.key === 'Enter') parseAndApplyInputs();
+        return;
+      }
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (state.isPlaying) pausePlayback();
+        else startPlayback();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        nextStep();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        prevStep();
+      }
+    });
+
+    window.onload = function () {
+      resizeCanvas();
+      renderDynamicParams();
+      rebuildSteps(true);
+      requestAnimationFrame(renderCanvasFrame);
+    };
+  </script>
+</body>
+</html>
