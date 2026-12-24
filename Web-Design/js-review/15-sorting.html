@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sorting (Sắp xếp) — JavaScript Exercise</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --code-bg: #1e293b;
+      --code-text: #f8fafc;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+    .container { max-width: 900px; margin: 0 auto; }
+    .top-nav { margin-bottom: 1.25rem; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.5rem 0.9rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s;
+    }
+    .btn:hover { background: #f1f5f9; }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .exercise-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.75rem;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      color: #fff;
+      margin-bottom: 0.5rem;
+    }
+    h1 { font-size: 1.6rem; margin-bottom: 1rem; }
+    h2 {
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      margin-bottom: 0.65rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    @media (max-width: 760px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    ol { padding-left: 1.25rem; font-size: 0.93rem; }
+    ol li { margin-bottom: 0.45rem; }
+    .demo-box {
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      padding: 1rem;
+    }
+    .demo-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.75rem;
+    }
+    .demo-box input, .demo-box select {
+      padding: 0.42rem 0.65rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      background: #fff;
+    }
+    .demo-list { list-style: none; margin-top: 0.5rem; }
+    .demo-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.65rem;
+      border-radius: 6px;
+      margin-bottom: 0.4rem;
+      font-size: 0.9rem;
+    }
+    .code-box {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .code-box summary {
+      padding: 0.7rem 1rem;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      background: #0f172a;
+      color: #93c5fd;
+      user-select: none;
+    }
+    .code-box pre {
+      padding: 1rem;
+      overflow-x: auto;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-nav">
+      <a href="index.html" class="btn">&larr; Back to Mindmap</a>
+    </div>
+    <article class="exercise-card">
+      <span class="badge" style="background: #0284c7;">1. Data &amp; State</span>
+      <h1>Sorting (Sắp xếp)</h1>
+      <div class="grid">
+        <div>
+          <h2>Step-by-Step Instructions</h2>
+          <ol>
+            <li>Store items in an array of objects: <code>{ name, price }</code>.</li>
+            <li>Make a copy of the array using <code>items.slice()</code> before sorting so the original order stays intact.</li>
+            <li>Use <code>.sort(compareFn)</code>:
+              <ul>
+                <li>For numbers: <code>a.price - b.price</code> (ascending) or <code>b.price - a.price</code> (descending).</li>
+                <li>For strings: <code>a.name.localeCompare(b.name)</code> (A–Z) or reverse (Z–A).</li>
+              </ul>
+            </li>
+            <li>Call <code>renderSorted()</code> whenever the user changes the <code>&lt;select&gt;</code> dropdown.</li>
+          </ol>
+        </div>
+        <div class="demo-box">
+          <h2>Live Demo</h2>
+          <div class="demo-row">
+            <select id="sortSelect" onchange="renderSorted()" style="flex:1;">
+              <option value="default">Default Order</option>
+              <option value="price-asc">Price: Low &rarr; High</option>
+              <option value="price-desc">Price: High &rarr; Low</option>
+              <option value="name-asc">Name: A &rarr; Z</option>
+              <option value="name-desc">Name: Z &rarr; A</option>
+            </select>
+          </div>
+          <ul class="demo-list" id="sortList"></ul>
+        </div>
+      </div>
+      <details class="code-box" open>
+        <summary>Simple JavaScript Source Code</summary>
+        <pre><code>const products = [
+  { name: "Keyboard", price: 45 },
+  { name: "Mouse", price: 20 },
+  { name: "Monitor", price: 180 },
+  { name: "USB Cable", price: 10 }
+];
+
+function renderSorted() {
+  const mode = document.getElementById("sortSelect").value;
+  const list = products.slice(); // copy array
+
+  if (mode === "price-asc") {
+    list.sort(function(a, b) { return a.price - b.price; });
+  } else if (mode === "price-desc") {
+    list.sort(function(a, b) { return b.price - a.price; });
+  } else if (mode === "name-asc") {
+    list.sort(function(a, b) { return a.name.localeCompare(b.name); });
+  } else if (mode === "name-desc") {
+    list.sort(function(a, b) { return b.name.localeCompare(a.name); });
+  }
+
+  let html = "";
+  for (let i = 0; i &lt; list.length; i++) {
+    html += `&lt;li&gt;&lt;span&gt;${list[i].name}&lt;/span&gt;&lt;strong&gt;$${list[i].price}&lt;/strong&gt;&lt;/li&gt;`;
+  }
+  document.getElementById("sortList").innerHTML = html;
+}</code></pre>
+      </details>
+    </article>
+  </div>
+  <script>
+    const products = [
+      { name: "Keyboard", price: 45 },
+      { name: "Mouse", price: 20 },
+      { name: "Monitor", price: 180 },
+      { name: "USB Cable", price: 10 }
+    ];
+    function renderSorted() {
+      const mode = document.getElementById("sortSelect").value;
+      const list = products.slice();
+      if (mode === "price-asc") list.sort(function(a, b) { return a.price - b.price; });
+      else if (mode === "price-desc") list.sort(function(a, b) { return b.price - a.price; });
+      else if (mode === "name-asc") list.sort(function(a, b) { return a.name.localeCompare(b.name); });
+      else if (mode === "name-desc") list.sort(function(a, b) { return b.name.localeCompare(a.name); });
+      let html = "";
+      for (let i = 0; i < list.length; i++) {
+        html += `<li><span>${list[i].name}</span><strong>$${list[i].price}</strong></li>`;
+      }
+      document.getElementById("sortList").innerHTML = html;
+    }
+    renderSorted();
+  </script>
+</body>
+</html>
