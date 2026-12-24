@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expense Tracker — JavaScript Exercise</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --code-bg: #1e293b;
+      --code-text: #f8fafc;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+    .container { max-width: 900px; margin: 0 auto; }
+    .top-nav { margin-bottom: 1.25rem; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.5rem 0.9rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s;
+    }
+    .btn:hover { background: #f1f5f9; }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .exercise-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.75rem;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      color: #fff;
+      margin-bottom: 0.5rem;
+    }
+    h1 { font-size: 1.6rem; margin-bottom: 1rem; }
+    h2 {
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      margin-bottom: 0.65rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    @media (max-width: 760px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    ol { padding-left: 1.25rem; font-size: 0.93rem; }
+    ol li { margin-bottom: 0.45rem; }
+    .demo-box {
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      padding: 1rem;
+    }
+    .demo-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.75rem;
+    }
+    .demo-box input, .demo-box select {
+      padding: 0.42rem 0.65rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      background: #fff;
+    }
+    .demo-list { list-style: none; margin-top: 0.5rem; }
+    .demo-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.65rem;
+      border-radius: 6px;
+      margin-bottom: 0.4rem;
+      font-size: 0.9rem;
+    }
+    .done-text { text-decoration: line-through; color: var(--muted); }
+    .summary-row {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+    }
+    .code-box {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .code-box summary {
+      padding: 0.7rem 1rem;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      background: #0f172a;
+      color: #93c5fd;
+      user-select: none;
+    }
+    .code-box pre {
+      padding: 1rem;
+      overflow-x: auto;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+    .dark-preview {
+      background: #0f172a !important;
+      color: #f8fafc !important;
+      border-color: #334155 !important;
+    }
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-content {
+      background: #fff;
+      color: #0f172a;
+      padding: 1.5rem;
+      border-radius: 10px;
+      max-width: 400px;
+      width: 90%;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+    }
+    .tab-btns { display: flex; gap: 0.4rem; margin-bottom: 0.6rem; }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .acc-item { border: 1px solid var(--border); border-radius: 6px; margin-bottom: 0.4rem; background: #fff; }
+    .acc-q { width: 100%; text-align: left; padding: 0.5rem 0.75rem; background: none; border: none; font-weight: 600; cursor: pointer; }
+    .acc-a { display: none; padding: 0 0.75rem 0.6rem; font-size: 0.88rem; color: var(--muted); }
+    .acc-a.open { display: block; }
+    .err-msg { color: #dc2626; font-size: 0.8rem; margin-top: 0.2rem; display: block; }
+    .ok-msg { color: #059669; font-size: 0.85rem; font-weight: 600; margin-top: 0.4rem; }
+    .slider-stage {
+      height: 110px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-bottom: 0.6rem;
+    }
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-nav">
+      <a href="index.html" class="btn">&larr; Back to Mindmap</a>
+    </div>
+    <article class="exercise-card">
+      <span class="badge" style="background: #0284c7;">1. Data & State</span>
+      <h1>Expense Tracker</h1>
+      <div class="grid">
+        <div>
+          <h2>Step-by-Step Instructions</h2>
+          <ol>
+            <li>Store transactions in an array: <code>{ desc, amount, type }</code> where <code>type</code> is <code>"income"</code> or <code>"expense"</code>.</li>
+            <li>Convert the amount input with <code>Number()</code> and validate it is greater than <code>0</code>.</li>
+            <li>Loop through the array in <code>renderExpenses()</code> to sum <code>totalIncome</code> and <code>totalExpense</code>.</li>
+            <li>Display <code>totalIncome</code>, <code>totalExpense</code>, and <code>balance = totalIncome - totalExpense</code> formatted with <code>.toFixed(2)</code>.</li>
+          </ol>
+        </div>
+        <div class="demo-box">
+          <h2>Live Demo</h2>
+          <div class="demo-row">
+            <input type="text" id="expDesc" placeholder="Description" style="flex:1;" />
+            <input type="number" id="expAmt" placeholder="Amount" style="width:95px;" />
+            <select id="expType">
+              <option value="income">Income (+)</option>
+              <option value="expense">Expense (-)</option>
+            </select>
+            <button class="btn btn-primary" onclick="addExpense()">Add</button>
+          </div>
+          <div class="summary-row">
+            <span>Income: <strong style="color:#059669;">+$<span id="expIncome">0.00</span></strong></span>
+            <span>Expense: <strong style="color:#dc2626;">-$<span id="expExpense">0.00</span></strong></span>
+            <span>Balance: <strong>$<span id="expBalance">0.00</span></strong></span>
+          </div>
+          <ul class="demo-list" id="expList"></ul>
+        </div>
+      </div>
+      <details class="code-box" open>
+        <summary>Simple JavaScript Source Code</summary>
+        <pre><code>let transactions = [
+  { desc: "Allowance", amount: 100, type: "income" },
+  { desc: "Coffee", amount: 4.5, type: "expense" }
+];
+
+function addExpense() {
+  const desc = document.getElementById("expDesc").value.trim();
+  const amount = Number(document.getElementById("expAmt").value);
+  const type = document.getElementById("expType").value;
+  if (desc === "" || amount &lt;= 0) return;
+
+  transactions.push({ desc: desc, amount: amount, type: type });
+  document.getElementById("expDesc").value = "";
+  document.getElementById("expAmt").value = "";
+  renderExpenses();
+}
+
+function renderExpenses() {
+  let totalIncome = 0, totalExpense = 0, html = "";
+  for (let i = 0; i &lt; transactions.length; i++) {
+    const t = transactions[i];
+    if (t.type === "income") totalIncome += t.amount;
+    else totalExpense += t.amount;
+    const sign = t.type === "income" ? "+" : "-";
+    html += `&lt;li&gt;&lt;span&gt;${escapeHtml(t.desc)}&lt;/span&gt;&lt;strong&gt;${sign}$${t.amount.toFixed(2)}&lt;/strong&gt;&lt;/li&gt;`;
+  }
+  const balance = totalIncome - totalExpense;
+  document.getElementById("expIncome").textContent = totalIncome.toFixed(2);
+  document.getElementById("expExpense").textContent = totalExpense.toFixed(2);
+  document.getElementById("expBalance").textContent = balance.toFixed(2);
+  document.getElementById("expList").innerHTML = html;
+}</code></pre>
+      </details>
+    </article>
+  </div>
+  
+  <script>
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    }
+    let transactions = [
+      { desc: "Allowance", amount: 100, type: "income" },
+      { desc: "Coffee", amount: 4.5, type: "expense" }
+    ];
+    function addExpense() {
+      const desc = document.getElementById("expDesc").value.trim();
+      const amount = Number(document.getElementById("expAmt").value);
+      const type = document.getElementById("expType").value;
+      if (desc === "" || amount <= 0) return;
+      transactions.push({ desc: desc, amount: amount, type: type });
+      document.getElementById("expDesc").value = "";
+      document.getElementById("expAmt").value = "";
+      renderExpenses();
+    }
+    function renderExpenses() {
+      let totalIncome = 0, totalExpense = 0, html = "";
+      for (let i = 0; i < transactions.length; i++) {
+        const t = transactions[i];
+        if (t.type === "income") totalIncome += t.amount;
+        else totalExpense += t.amount;
+        html += `<li><span>${escapeHtml(t.desc)}</span><strong>${t.type === "income" ? "+" : "-"}$${t.amount.toFixed(2)}</strong></li>`;
+      }
+      const balance = totalIncome - totalExpense;
+      document.getElementById("expIncome").textContent = totalIncome.toFixed(2);
+      document.getElementById("expExpense").textContent = totalExpense.toFixed(2);
+      document.getElementById("expBalance").textContent = balance.toFixed(2);
+      document.getElementById("expList").innerHTML = html;
+    }
+    renderExpenses();
+  </script>
+</body>
+</html>
